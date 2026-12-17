@@ -1,6 +1,6 @@
 import 'package:eisn/app.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('starts on the today view', (tester) async {
