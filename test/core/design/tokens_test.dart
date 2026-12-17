@@ -91,24 +91,18 @@ void main() {
       expect(Sizes.navigationIcon, greaterThan(Sizes.icon));
     });
 
-    test('navigation highlights wrap the icon and fit a narrow phone', () {
+    test('the navigation dot block wraps the icon and fits a narrow phone', () {
       expect(Sizes.navigationHighlight, 44);
-      expect(Sizes.navigationHighlightSlimWidth, closeTo(46, 1));
-      expect(Sizes.navigationHighlightSlimHeight, closeTo(30, 1));
-      expect(
-        Sizes.navigationHighlightSlimWidth,
-        greaterThan(Sizes.navigationHighlightSlimHeight),
-      );
-      for (final side in [
-        Sizes.navigationHighlight,
-        Sizes.navigationHighlightSlimWidth,
-        Sizes.navigationHighlightSlimHeight,
-      ]) {
-        expect(side, greaterThan(Sizes.navigationIcon));
-        // Five items on a 360 dp wide phone are 72 dp each.
-        expect(side, lessThan(360 / 5));
-        expect(side, lessThan(Sizes.navigationBar));
-      }
+      expect(Sizes.navigationHighlight, greaterThan(Sizes.navigationIcon));
+      // Five items on a 360 dp wide phone are 72 dp each.
+      expect(Sizes.navigationHighlight, lessThan(360 / 5));
+      expect(Sizes.navigationHighlight, lessThan(Sizes.navigationBar));
+    });
+
+    test('the icon outline is thinner than the gap between dots', () {
+      const gap = Sizes.navigationDotPitch * (1 - Sizes.navigationDotFill);
+      expect(Sizes.navigationIconHalo, greaterThan(0));
+      expect(Sizes.navigationIconHalo, lessThanOrEqualTo(gap * 2));
     });
   });
 

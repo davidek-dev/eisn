@@ -66,19 +66,30 @@ abstract final class Sizes {
   /// bar shows icons only, without labels.
   static const double navigationIcon = 28;
 
-  /// Side of the square, circle and ring highlights behind the active
-  /// navigation icon, at rest (44): the icon plus [Space.s] on each side.
+  /// Side of the dot-matrix block behind the active navigation icon, at
+  /// rest (44): the icon plus [Space.s] on each side.
   static const double navigationHighlight = navigationIcon + 2 * Space.s;
 
-  /// The slim highlight at rest (47 x 31): a little wider than the square
-  /// and only [Space.xxs] taller than the icon.
-  static const double navigationHighlightSlimWidth =
-      navigationHighlight + Space.xxs;
-  static const double navigationHighlightSlimHeight =
-      navigationIcon + Space.xxs;
+  /// Dots along each side of the resting block.
+  static const int navigationDots = 8;
 
-  /// Outline of the ring highlight.
-  static const double navigationHighlightStroke = 2;
+  /// Distance between dot centres (5.5). Doto spaces its dots a tenth of
+  /// the em apart, so this is Doto's pitch at [Space.xxl], and the block
+  /// holds a whole number of dots.
+  static const double navigationDotPitch = navigationHighlight / navigationDots;
+
+  /// Dot diameter as a fraction of the pitch. 0.8 covers about half of the
+  /// block (pi x 0.8^2 / 4 = 0.50), between Doto's dots at weights 700 and
+  /// 800, so the field reads as solid enough behind the icon.
+  static const double navigationDotFill = 0.8;
+
+  /// Size of the dots under the active icon, as a fraction of the full
+  /// dot, so the icon reads clearly over a lighter field.
+  static const double navigationDotUnderIcon = 0.5;
+
+  /// Width of the accent outline around the active icon's strokes, so the
+  /// icon stays legible where it crosses the gaps between dots.
+  static const double navigationIconHalo = Space.xxs / 2;
 }
 
 /// Modular type scale with the golden ratio.

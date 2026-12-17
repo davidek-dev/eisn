@@ -1,3 +1,4 @@
+import 'package:eisn/core/design/dot_block.dart';
 import 'package:eisn/core/design/motion.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/theme.dart';
@@ -22,15 +23,11 @@ class _Harness extends StatefulWidget {
   const _Harness({
     this.disableAnimations = false,
     this.textDirection = TextDirection.ltr,
-    this.style,
     this.light = false,
   });
 
   final bool disableAnimations;
   final TextDirection textDirection;
-
-  /// Highlight style; null leaves the bar on its default.
-  final NavHighlightStyle? style;
   final bool light;
 
   @override
@@ -49,18 +46,11 @@ class _HarnessState extends State<_Harness> {
         child: MediaQuery(
           data: MediaQueryData(disableAnimations: widget.disableAnimations),
           child: Scaffold(
-            bottomNavigationBar: widget.style == null
-                ? EisnNavigationBar(
-                    items: _items,
-                    selectedIndex: index,
-                    onSelected: (i) => setState(() => index = i),
-                  )
-                : EisnNavigationBar(
-                    items: _items,
-                    selectedIndex: index,
-                    onSelected: (i) => setState(() => index = i),
-                    highlightStyle: widget.style!,
-                  ),
+            bottomNavigationBar: EisnNavigationBar(
+              items: _items,
+              selectedIndex: index,
+              onSelected: (i) => setState(() => index = i),
+            ),
           ),
         ),
       ),
@@ -68,9 +58,27 @@ class _HarnessState extends State<_Harness> {
   }
 }
 
-final _pill = find.byKey(EisnNavigationBar.highlightKey);
+final _block = find.byKey(EisnNavigationBar.highlightKey);
 
-Rect _pillRect(WidgetTester tester) => tester.getRect(_pill);
+Rect _pillRect(WidgetTester tester) => tester.getRect(_block);
+
+DotBlockPainter _painter(WidgetTester tester) =>
+    tester.widget<CustomPaint>(_block).painter! as DotBlockPainter;
+
+Size _restSize(WidgetTester tester) => _painter(tester).geometry.restSize;
+
+/// [size], give or take rounding.
+Matcher _about(Size size) => isA<Size>()
+    .having((s) => s.width, 'width', moreOrLessEquals(size.width))
+    .having((s) => s.height, 'height', moreOrLessEquals(size.height));
+
+/// Shrinks the test window to a narrow phone, [width] dp wide.
+void _narrow(WidgetTester tester, double width) {
+  tester.view
+    ..physicalSize = Size(width, 640)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
 
 double _iconCenterX(WidgetTester tester, IconData icon) =>
     tester.getCenter(find.byIcon(icon)).dx;
@@ -89,11 +97,12 @@ double _iconScale(WidgetTester tester, IconData icon) {
 Color? _iconColor(WidgetTester tester, IconData icon) =>
     tester.widget<Icon>(find.byIcon(icon)).color;
 
+List<Shadow> _iconHalo(WidgetTester tester, IconData icon) =>
+    tester.widget<Icon>(find.byIcon(icon)).shadows ?? const [];
+
 void main() {
   final dark = EisnTheme.dark();
   final scheme = dark.colorScheme;
-  // Default style: a filled square, so the active icon takes the background.
-  const square = NavHighlightStyle.square;
 
   testWidgets('shows large icons only, no visible labels', (tester) async {
     await tester.pumpWidget(const _Harness());
@@ -282,15 +291,21 @@ void main() {
     );
   });
 
-  testWidgets('defaults to the filled square highlight', (tester) async {
+  testWidgets('draws a dot-matrix block in the accent behind the icon', (
+    tester,
+  ) async {
     await tester.pumpWidget(const _Harness());
 
+    final painter = _painter(tester);
+    expect(painter.color, scheme.primary);
     final rect = _pillRect(tester);
-    expect(rect.size, Size(square.width, square.height));
-    final decoration =
-        tester.widget<DecoratedBox>(_pill).decoration as BoxDecoration;
-    expect(decoration.color, scheme.primary);
-    expect(decoration.borderRadius, BorderRadius.circular(Radii.m));
+    expect(rect.size, _about(_restSize(tester)));
+    expect(rect.height, Sizes.navigationHighlight);
+    expect(rect.width, closeTo(Sizes.navigationHighlight, 2));
+    expect(
+      painter.geometry.columns(painter.block),
+      hasLength(Sizes.navigationDots),
+    );
   });
 
   testWidgets('draws the active icon in the background colour, others muted', (
@@ -344,7 +359,7 @@ void main() {
       }
     }
 
-    expect(maxWidth, greaterThan(square.width));
+    expect(maxWidth, greaterThan(_restSize(tester).width));
     expect(sawLeadingStretch, isTrue);
     // A slight overshoot past the target, then it settles back.
     expect(maxCenter, greaterThan(target));
@@ -353,7 +368,7 @@ void main() {
     await tester.pumpAndSettle();
     final rest = _pillRect(tester);
     expect(rest.center.dx, moreOrLessEquals(target));
-    expect(square.width, square.width);
+    expect(rest.size, _about(_restSize(tester)));
   });
 
   testWidgets('settles within the spring duration budget', (tester) async {
@@ -418,7 +433,7 @@ void main() {
     final earlier = _pillRect(tester);
     await tester.pump(_frame);
     final before = _pillRect(tester);
-    expect(before.width, greaterThan(square.width));
+    expect(before.width, greaterThan(_restSize(tester).width));
 
     await tester.tap(find.byIcon(Icons.directions_run_outlined));
     await tester.pump(_frame);
@@ -434,7 +449,7 @@ void main() {
       _pillRect(tester).center.dx,
       moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
     );
-    expect(_pillRect(tester).width, square.width);
+    expect(_pillRect(tester).size, _about(_restSize(tester)));
   });
 
   testWidgets('follows the selected item in right-to-left layouts', (
@@ -454,8 +469,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
     // Mid-move, the extra width reaches ahead, toward the left.
     final moving = _pillRect(tester);
-    expect(moving.width, greaterThan(square.width));
-    expect(moving.right, lessThan(plan.dx + square.width / 2));
+    final rest = _restSize(tester);
+    expect(moving.width, greaterThan(rest.width));
+    expect(moving.right, lessThan(plan.dx + rest.width / 2));
 
     await tester.pumpAndSettle();
     expect(
@@ -479,7 +495,7 @@ void main() {
       rect.center.dx,
       moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
     );
-    expect(rect.width, square.width);
+    expect(rect.size, _about(_restSize(tester)));
     expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
     expect(
       _iconColor(tester, Icons.bedtime_outlined),
@@ -499,137 +515,183 @@ void main() {
     final mode = light ? 'light' : 'dark';
     final theme = light ? EisnTheme.light() : EisnTheme.dark();
 
-    for (final style in NavHighlightStyle.values) {
-      group('${style.name} highlight, $mode', () {
-        testWidgets('has its own shape, centred on the active icon', (
-          tester,
-        ) async {
-          await tester.pumpWidget(_Harness(style: style, light: light));
+    group('dot block, $mode', () {
+      testWidgets('is centred on the active icon and inside the bar', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_Harness(light: light));
 
+        final bar = tester.getRect(find.byType(EisnNavigationBar));
+        for (final item in _items) {
+          await tester.tap(find.byIcon(item.icon));
+          await tester.pumpAndSettle();
           final rect = _pillRect(tester);
-          expect(rect.size, Size(style.width, style.height));
           expect(
             rect.center,
-            offsetMoreOrLessEquals(
-              tester.getCenter(find.byIcon(Icons.calendar_today_outlined)),
-            ),
+            offsetMoreOrLessEquals(tester.getCenter(find.byIcon(item.icon))),
           );
-          // Fully inside the bar.
-          final bar = tester.getRect(find.byType(EisnNavigationBar));
           expect(bar.contains(rect.topLeft), isTrue);
           expect(bar.contains(rect.bottomRight), isTrue);
+        }
+        expect(_painter(tester).color, theme.colorScheme.primary);
+        expect(tester.takeException(), isNull);
+      });
 
-          final decoration =
-              tester.widget<DecoratedBox>(_pill).decoration as BoxDecoration;
-          expect(decoration.borderRadius, BorderRadius.circular(style.radius));
-          if (style.filled) {
-            expect(decoration.color, theme.colorScheme.primary);
-            expect(decoration.border, isNull);
-          } else {
-            expect(decoration.color, isNull);
-            final border = decoration.border! as Border;
-            expect(border.top.color, theme.colorScheme.primary);
-            expect(border.top.width, Sizes.navigationHighlightStroke);
-          }
-          expect(tester.takeException(), isNull);
-        });
+      testWidgets('draws the icon inside in the background colour', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_Harness(light: light));
 
-        testWidgets('colours the icon inside for the shape', (tester) async {
-          await tester.pumpWidget(_Harness(style: style, light: light));
-
-          final active = style.filled
-              ? theme.scaffoldBackgroundColor
-              : theme.colorScheme.primary;
-          expect(_iconColor(tester, Icons.calendar_today_outlined), active);
-          for (final item in _items.skip(1)) {
-            expect(
-              _iconColor(tester, item.icon),
-              theme.colorScheme.onSurfaceVariant,
-            );
-          }
-
-          await tester.tap(find.byIcon(Icons.bedtime_outlined));
-          await tester.pumpAndSettle();
-          expect(_iconColor(tester, Icons.bedtime_outlined), active);
+        expect(
+          _iconColor(tester, Icons.calendar_today_outlined),
+          theme.scaffoldBackgroundColor,
+        );
+        for (final item in _items.skip(1)) {
           expect(
-            _iconColor(tester, Icons.calendar_today_outlined),
+            _iconColor(tester, item.icon),
             theme.colorScheme.onSurfaceVariant,
           );
-        });
+          expect(_iconHalo(tester, item.icon), isEmpty);
+        }
 
-        testWidgets('stretches while moving and settles back to its shape', (
-          tester,
-        ) async {
-          await tester.pumpWidget(_Harness(style: style, light: light));
-          await tester.tap(find.byIcon(Icons.fitness_center_outlined));
-          await tester.pump();
-
-          var maxWidth = 0.0;
-          for (var t = 0; t < 40; t++) {
-            await tester.pump(_frame);
-            final rect = _pillRect(tester);
-            if (rect.width > maxWidth) maxWidth = rect.width;
-            expect(rect.height, style.height);
-          }
-          expect(maxWidth, greaterThan(style.width));
-          expect(
-            maxWidth,
-            lessThanOrEqualTo(style.width * (1 + Motion.pillStretch) + 0.01),
-          );
-
-          await tester.pumpAndSettle();
-          expect(_pillRect(tester).size, Size(style.width, style.height));
-          expect(tester.takeException(), isNull);
-        });
-
-        testWidgets('fits the focus ring around the shape', (tester) async {
-          await tester.pumpWidget(_Harness(style: style, light: light));
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.pump();
-
-          final ring = find.byKey(EisnNavigationBar.focusRingKey);
-          final rect = tester.getRect(ring);
-          expect(
-            rect.size,
-            Size(style.width + 2 * Space.xxs, style.height + 2 * Space.xxs),
-          );
-          expect(rect.center, offsetMoreOrLessEquals(_pillRect(tester).center));
-          final decoration =
-              tester.widget<DecoratedBox>(ring).decoration as BoxDecoration;
-          expect(
-            decoration.borderRadius,
-            BorderRadius.circular(
-              style.radius == Radii.pill
-                  ? Radii.pill
-                  : style.radius + Space.xxs,
-            ),
-          );
-        });
+        await tester.tap(find.byIcon(Icons.bedtime_outlined));
+        await tester.pumpAndSettle();
+        expect(
+          _iconColor(tester, Icons.bedtime_outlined),
+          theme.scaffoldBackgroundColor,
+        );
+        expect(
+          _iconColor(tester, Icons.calendar_today_outlined),
+          theme.colorScheme.onSurfaceVariant,
+        );
       });
-    }
+
+      testWidgets('outlines the active icon in the accent to keep it legible', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_Harness(light: light));
+
+        final halo = _iconHalo(tester, Icons.calendar_today_outlined);
+        expect(halo, isNotEmpty);
+        for (final shadow in halo) {
+          expect(shadow.color, theme.colorScheme.primary);
+          expect(
+            shadow.offset.distance,
+            moreOrLessEquals(Sizes.navigationIconHalo),
+          );
+        }
+        // Spread all around the glyph.
+        final sum = halo.fold(Offset.zero, (a, s) => a + s.offset);
+        expect(sum.distance, moreOrLessEquals(0));
+      });
+
+      testWidgets('keeps icons muted until the dots reach them', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_Harness(light: light));
+        await tester.tap(find.byIcon(Icons.accessibility_new_outlined));
+        await tester.pump();
+
+        var outlined = 0;
+        for (var t = 0; t < 30; t++) {
+          await tester.pump(_frame);
+          final block = _pillRect(tester);
+          for (final item in _items) {
+            final icon = tester.getRect(find.byIcon(item.icon));
+            if (_iconHalo(tester, item.icon).isNotEmpty) {
+              outlined++;
+              expect(block.inflate(0.5).overlaps(icon), isTrue);
+            }
+          }
+        }
+        expect(outlined, greaterThan(0));
+      });
+
+      testWidgets('stretches while moving and settles back to 8 x 8 dots', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_Harness(light: light));
+        final rest = _restSize(tester);
+        await tester.tap(find.byIcon(Icons.fitness_center_outlined));
+        await tester.pump();
+
+        var maxWidth = 0.0;
+        for (var t = 0; t < 40; t++) {
+          await tester.pump(_frame);
+          final rect = _pillRect(tester);
+          if (rect.width > maxWidth) maxWidth = rect.width;
+          expect(rect.height, moreOrLessEquals(rest.height));
+        }
+        expect(maxWidth, greaterThan(rest.width));
+        expect(
+          maxWidth,
+          lessThanOrEqualTo(rest.width * (1 + Motion.pillStretch) + 0.01),
+        );
+
+        await tester.pumpAndSettle();
+        expect(_pillRect(tester).size, _about(rest));
+        final painter = _painter(tester);
+        final columns = painter.geometry.columns(painter.block);
+        expect(columns, hasLength(Sizes.navigationDots));
+        expect(columns.every((c) => c.coverage == 1), isTrue);
+        expect(tester.takeException(), isNull);
+      });
+
+      for (final direction in TextDirection.values) {
+        testWidgets(
+          'stays inside a 360 dp bar while moving, ${direction.name}',
+          (tester) async {
+            _narrow(tester, 360);
+            await tester.pumpWidget(
+              _Harness(light: light, textDirection: direction),
+            );
+            final bar = tester.getRect(find.byType(EisnNavigationBar));
+
+            Future<void> moveTo(IconData icon) async {
+              await tester.tap(find.byIcon(icon));
+              await tester.pump();
+              for (var t = 0; t < 40; t++) {
+                await tester.pump(_frame);
+                final rect = _pillRect(tester);
+                expect(rect.left, greaterThanOrEqualTo(bar.left - 0.01));
+                expect(rect.right, lessThanOrEqualTo(bar.right + 0.01));
+              }
+              await tester.pumpAndSettle();
+              expect(
+                _pillRect(tester).center.dx,
+                moreOrLessEquals(_iconCenterX(tester, icon)),
+              );
+            }
+
+            await moveTo(Icons.accessibility_new_outlined);
+            await moveTo(Icons.calendar_today_outlined);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+
+      testWidgets('fits the focus ring around the block', (tester) async {
+        await tester.pumpWidget(_Harness(light: light));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+
+        final ring = tester.getRect(find.byKey(EisnNavigationBar.focusRingKey));
+        final block = _pillRect(tester);
+        expect(ring.center, offsetMoreOrLessEquals(block.center));
+        expect(ring.width, greaterThan(block.width));
+        expect(ring.height, greaterThan(block.height));
+        expect(
+          ring.size,
+          const Size.square(Sizes.navigationHighlight + 2 * Space.xxs),
+        );
+      });
+    });
   }
 
-  testWidgets('switches the highlight style without moving it', (tester) async {
-    await tester.pumpWidget(const _Harness(style: NavHighlightStyle.square));
-    final centre = _pillRect(tester).center;
-
-    await tester.pumpWidget(const _Harness(style: NavHighlightStyle.slim));
-    await tester.pump();
-    final rect = _pillRect(tester);
-    expect(
-      rect.size,
-      const Size(
-        Sizes.navigationHighlightSlimWidth,
-        Sizes.navigationHighlightSlimHeight,
-      ),
-    );
-    expect(rect.center, offsetMoreOrLessEquals(centre));
-  });
-
   group('active icon contrast on the highlight', () {
-    // Filled styles draw the background colour on the accent; the ring
-    // draws the accent on the background. Both pairs are the same two
-    // colours, so they share one ratio per mode.
+    // The active icon is drawn in the background colour on the accent dots
+    // and its accent outline. Between the dots the effective contrast is
+    // lower, so legibility is also checked by eye on the phone.
     double ratio(ThemeData theme) =>
         contrast(theme.scaffoldBackgroundColor, theme.colorScheme.primary);
 

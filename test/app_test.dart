@@ -1,5 +1,4 @@
 import 'package:eisn/app.dart';
-import 'package:eisn/core/design/highlight_style_picker.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/number_preview.dart';
 import 'package:eisn/core/design/theme.dart';
@@ -84,37 +83,11 @@ void main() {
 
     expect(find.text('today'), findsOneWidget);
     expect(find.byType(NumberPreview), findsOneWidget);
-    expect(find.byType(HighlightStylePicker), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.directions_run_outlined));
     await tester.pumpAndSettle();
 
     expect(find.byType(NumberPreview), findsNothing);
-    expect(find.byType(HighlightStylePicker), findsNothing);
-  });
-
-  testWidgets('switches the navigation highlight from the debug selector', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_shell(showNumberPreview: true));
-    await tester.pumpAndSettle();
-
-    NavHighlightStyle current() => tester
-        .widget<EisnNavigationBar>(find.byType(EisnNavigationBar))
-        .highlightStyle;
-    expect(current(), NavHighlightStyle.square);
-
-    for (final style in NavHighlightStyle.values.reversed) {
-      await tester.ensureVisible(find.text(style.name));
-      await tester.tap(find.text(style.name));
-      await tester.pumpAndSettle();
-      expect(current(), style);
-      expect(
-        tester.getSize(find.byKey(EisnNavigationBar.highlightKey)),
-        Size(style.width, style.height),
-      );
-    }
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('hides the number preview when disabled', (tester) async {
@@ -123,12 +96,5 @@ void main() {
 
     expect(find.text('today'), findsOneWidget);
     expect(find.byType(NumberPreview), findsNothing);
-    expect(find.byType(HighlightStylePicker), findsNothing);
-    expect(
-      tester
-          .widget<EisnNavigationBar>(find.byType(EisnNavigationBar))
-          .highlightStyle,
-      NavHighlightStyle.square,
-    );
   });
 }
