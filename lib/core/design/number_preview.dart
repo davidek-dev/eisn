@@ -4,8 +4,8 @@ import 'tokens.dart';
 import 'typography.dart';
 
 /// Debug-only sample of the [NumberTheme] styles, so the fonts can be
-/// judged on a real device: the thin display face for the hero number and
-/// the dot-matrix face for large and small numbers.
+/// judged on a real device: the thin display face for the hero number
+/// (about 72 dp) and the dot-matrix face for large and small numbers.
 ///
 /// Shown at the bottom of the plan tab in debug builds only. EIS-6 replaces
 /// it with the component gallery; delete it then.

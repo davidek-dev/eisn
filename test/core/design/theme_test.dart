@@ -90,16 +90,21 @@ void main() {
         );
       });
 
-      test('sets display numbers a quarter step below displayLarge', () {
-        final display = theme.extension<NumberTheme>()!.display;
-        expect(display.fontSize, TypeScale.displayNumber);
-        expect(TypeScale.displayNumber, TypeScale.step(3.75));
-        expect(
-          display.fontSize,
-          lessThan(theme.textTheme.displayLarge!.fontSize!),
-        );
-        expect(display.letterSpacing, Tracking.display);
-      });
+      test(
+        'sets display numbers three quarters of a step below displayLarge',
+        () {
+          final display = theme.extension<NumberTheme>()!.display;
+          expect(display.fontSize, TypeScale.displayNumber);
+          expect(TypeScale.displayNumber, TypeScale.step(3.25));
+          // About 72 dp: big enough to lead, small enough not to shout.
+          expect(TypeScale.displayNumber, closeTo(71.7, 0.1));
+          expect(
+            display.fontSize,
+            lessThan(theme.textTheme.displayLarge!.fontSize!),
+          );
+          expect(display.letterSpacing, Tracking.display);
+        },
+      );
 
       test('sets display numbers in the thin text face for readability', () {
         final display = theme.extension<NumberTheme>()!.display;

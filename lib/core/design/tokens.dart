@@ -100,9 +100,10 @@ abstract final class TypeScale {
   /// At body size each dot is about one pixel and the digits read as grey.
   static final double smallNumber = step(0.5);
 
-  /// Hero numbers: a quarter step below `displayLarge` (about 91), which
-  /// felt slightly too big on the phone.
-  static final double displayNumber = step(3.75);
+  /// Hero numbers: three quarters of a step below `displayLarge` (about
+  /// 72). A full `displayLarge` (about 103) and then about 91 both felt too
+  /// big on the phone.
+  static final double displayNumber = step(3.25);
 }
 
 /// Line heights, as multiples of the font size.

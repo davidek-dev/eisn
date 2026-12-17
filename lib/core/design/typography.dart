@@ -87,8 +87,8 @@ class NumberTheme extends ThemeExtension<NumberTheme> {
   );
 
   /// The hero number of a screen, such as today's distance. Thin text face,
-  /// same family, weight, leading and tracking as `displayLarge`, a quarter
-  /// step smaller ([TypeScale.displayNumber]).
+  /// same family, weight, leading and tracking as `displayLarge`, three
+  /// quarters of a step smaller ([TypeScale.displayNumber], about 72).
   final TextStyle display;
 
   /// Secondary metrics, such as pace or sets. Dot-matrix.
