@@ -96,6 +96,10 @@ abstract final class TypeScale {
   /// Captions and labels: half a step below body text (about 11.8).
   static final double caption = step(-0.5);
 
+  /// Small dot-matrix numbers: half a step above body text (about 19.1).
+  /// At body size each dot is about one pixel and the digits read as grey.
+  static final double smallNumber = step(0.5);
+
   /// Hero numbers: a quarter step below `displayLarge` (about 91), which
   /// felt slightly too big on the phone.
   static final double displayNumber = step(3.75);

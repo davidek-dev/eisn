@@ -10,15 +10,16 @@ import 'tokens.dart';
 /// not move the axis on every platform.
 ///
 /// Dot-matrix glyphs carry little ink, so thin dots read as grey at number
-/// sizes. The smaller the number, the heavier the dots.
+/// sizes. The smaller the number, the heavier the dots. Weights were
+/// picked from candidates on the Pixel 9 Pro in both modes.
 abstract final class DotMatrix {
   static const String fontFamily = 'Doto';
 
   /// Dot weight of [NumberTheme.large].
-  static const FontWeight largeWeight = FontWeight.w500;
+  static const FontWeight largeWeight = FontWeight.w600;
 
   /// Dot weight of [NumberTheme.small].
-  static const FontWeight smallWeight = FontWeight.w600;
+  static const FontWeight smallWeight = FontWeight.w700;
 
   /// Value of the `ROND` axis (0 square dots to 100 round dots).
   static const double roundness = 100;
@@ -79,7 +80,7 @@ class NumberTheme extends ThemeExtension<NumberTheme> {
       color: color,
     ),
     small: DotMatrix.style(
-      fontSize: TypeScale.step(0),
+      fontSize: TypeScale.smallNumber,
       weight: DotMatrix.smallWeight,
       color: color,
     ),

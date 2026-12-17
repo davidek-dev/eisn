@@ -80,6 +80,16 @@ void main() {
         }
       });
 
+      test('sets small numbers half a step above body text', () {
+        final small = theme.extension<NumberTheme>()!.small;
+        expect(small.fontSize, TypeScale.smallNumber);
+        expect(TypeScale.smallNumber, TypeScale.step(0.5));
+        expect(
+          small.fontSize,
+          greaterThan(theme.textTheme.bodyLarge!.fontSize!),
+        );
+      });
+
       test('sets display numbers a quarter step below displayLarge', () {
         final display = theme.extension<NumberTheme>()!.display;
         expect(display.fontSize, TypeScale.displayNumber);
