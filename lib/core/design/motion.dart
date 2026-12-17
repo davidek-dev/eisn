@@ -1,4 +1,4 @@
-import 'package:flutter/animation.dart';
+import 'package:flutter/widgets.dart';
 
 /// Motion tokens. Short, purposeful, never decorative.
 ///
@@ -17,4 +17,11 @@ abstract final class Motion {
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
   static const Curve move = Curves.easeInOutCubic;
+
+  /// Scale of a selected icon, such as the active navigation item.
+  static const double selectedIconScale = 1.15;
+
+  /// [duration], or zero when the platform asks for reduced motion.
+  static Duration of(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 }

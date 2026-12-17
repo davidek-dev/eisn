@@ -55,6 +55,13 @@ abstract final class Sizes {
 
   /// Default icon size, on the Fibonacci scale.
   static const double icon = Space.l;
+
+  /// Height of the bottom navigation bar, without the system inset.
+  static const double navigationBar = Space.xxl + Space.s;
+
+  /// The thin accent line under the active navigation icon.
+  static const double navigationIndicatorHeight = 2;
+  static const double navigationIndicatorWidth = icon;
 }
 
 /// Modular type scale with the golden ratio.
