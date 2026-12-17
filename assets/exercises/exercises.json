@@ -126,7 +126,7 @@
         "Stand with the balls of both feet on the edge of a step.",
         "Lower the heels deep, then rise up onto the toes."
       ],
-      "dosage": { "sets": 2, "reps": 12 },
+      "dosage": { "sets": 2, "reps": 15 },
       "contraindications": []
     },
     {
@@ -164,7 +164,7 @@
         "Eyes open.",
         "Progression: stand on a cushion."
       ],
-      "dosage": { "sets": 2, "holdSeconds": 20, "perSide": true },
+      "dosage": { "sets": 2, "holdSeconds": 30, "perSide": true },
       "contraindications": []
     },
     {
