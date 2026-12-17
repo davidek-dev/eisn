@@ -1,0 +1,144 @@
+# Architecture
+
+This document describes how eisn. is structured and why. Decisions with
+lasting impact are recorded as ADRs in [`docs/adr/`](adr/).
+
+## Goals
+
+1. **Useful every day.** The today view answers one question: what do I
+   do now, with exact values.
+2. **Zero running cost.** No backend, no paid APIs. Data stays on the
+   phone, AI runs on the phone.
+3. **Rules before models.** Training decisions come from a deterministic
+   rule engine. AI proposes, rules validate, the user confirms.
+4. **Private by default.** Health data and photos never leave the device
+   unless the user exports them.
+
+## Layers
+
+```mermaid
+flowchart TB
+    subgraph UI["presentation"]
+        screens["screens and widgets"]
+        ds["design system<br/>lib/core/design"]
+    end
+
+    subgraph APP["application"]
+        state["state (Riverpod)"]
+        usecases["use cases"]
+    end
+
+    subgraph DOMAIN["domain - pure Dart, no Flutter imports"]
+        plan["plan engine"]
+        rules["rule engine"]
+        paces["pace model (VDOT)"]
+    end
+
+    subgraph DATA["data"]
+        db[("local database<br/>Drift / SQLite")]
+        hc["Health Connect"]
+        hevy["Hevy API"]
+        cal["Google Calendar"]
+    end
+
+    subgraph AI["AI layer - on device"]
+        llm["local LLM"]
+        rag["embeddings + vector store"]
+        tools["tool calls"]
+    end
+
+    screens --> state --> usecases
+    usecases --> plan & rules & paces
+    usecases --> db & hc & hevy & cal
+    tools --> rules
+    llm --> tools
+    rag --> llm
+    db --> rag
+```
+
+The domain layer has no dependency on Flutter. The same code runs in the
+app, in unit tests and later in the MCP server.
+
+## Folder structure
+
+Code is grouped by feature, each feature with the same internal layers.
+
+```
+lib/
+  app.dart                 MaterialApp, theme, localization
+  main.dart
+  core/
+    design/                tokens, theme, wordmark, components
+  features/
+    plan/
+      domain/              plan engine, models (pure Dart)
+      data/                repositories, persistence
+      presentation/        today view, week view
+    run/
+    strength/
+    sleep/
+    body/
+    shell/                 navigation shell
+  l10n/                    ARB files, generated localizations
+test/                      mirrors lib/
+tool/                      scripts that are not part of the app
+docs/                      architecture, ADRs, assets
+```
+
+## Planned packages
+
+| Concern | Choice | Status |
+| --- | --- | --- |
+| State | Riverpod | proposed, EIS-3 |
+| Persistence | Drift (SQLite) | proposed, EIS-3 |
+| Navigation | go_router | proposed, EIS-7 |
+| Health data | `health` (Health Connect) | v0.2, EIS-17 |
+| Localization | `flutter_localizations` + `gen-l10n` | in place |
+| On-device LLM | flutter_gemma / LiteRT or ML Kit GenAI | spike, EIS-23 |
+| Pose detection | ML Kit Pose Detection | v0.4, EIS-27 |
+
+## Data sources and terms
+
+| Source | Access | Used for |
+| --- | --- | --- |
+| Strava | via Health Connect only | runs (time, distance, heart rate) |
+| Withings | via Health Connect | weight, body fat |
+| Pixel Watch | via Health Connect | heart rate, sleep |
+| Hevy | Hevy API (Pro) | strength workouts |
+| Google Calendar | Calendar API | blocking planned sessions |
+
+Strava's API agreement forbids passing API data to AI models. eisn. does
+not use the Strava API. Runs arrive through Health Connect, where the user
+has shared them.
+
+## AI guardrails
+
+```mermaid
+sequenceDiagram
+    actor U as user
+    participant L as local LLM
+    participant R as rule engine
+    participant P as plan
+
+    U->>L: "my knee hurts, what now?"
+    L->>R: propose(change)
+    R-->>R: check pain light, +10 % rule, deload
+    alt change passes the rules
+        R->>U: show proposal with reason
+        U->>P: confirm
+    else change violates a rule
+        R->>L: reject with reason
+        L->>U: explain and offer the safe option
+    end
+```
+
+The model never writes to the plan directly. Every change goes through the
+rule engine and needs a confirmation by the user.
+
+## Privacy
+
+- All data lives in the app's private storage.
+- Progress photos are encrypted at rest and excluded from Android backup,
+  exports and the MCP server.
+- No analytics, no crash reporting with personal data.
+- Secrets (API keys) live in secure storage and never in the repository.

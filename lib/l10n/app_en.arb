@@ -1,0 +1,45 @@
+{
+  "@@locale": "en",
+  "appTitle": "eisn.",
+  "@appTitle": {
+    "description": "App name as shown in the launcher and the app bar. Always lowercase with a trailing dot."
+  },
+  "sectionPlan": "plan",
+  "@sectionPlan": {
+    "description": "Navigation label for the training plan section. Lowercase by design."
+  },
+  "sectionRun": "run",
+  "@sectionRun": {
+    "description": "Navigation label for the running section. Lowercase by design."
+  },
+  "sectionStrength": "strength",
+  "@sectionStrength": {
+    "description": "Navigation label for the strength section. Lowercase by design."
+  },
+  "sectionSleep": "sleep",
+  "@sectionSleep": {
+    "description": "Navigation label for the sleep section. Lowercase by design."
+  },
+  "sectionBody": "body",
+  "@sectionBody": {
+    "description": "Navigation label for the body and progress photo section. Lowercase by design."
+  },
+  "todayTitle": "today",
+  "@todayTitle": {
+    "description": "Heading of the today view."
+  },
+  "comingSoon": "coming in {version}",
+  "@comingSoon": {
+    "description": "Empty state for sections that are not built yet.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "v0.2"
+      }
+    }
+  },
+  "restDay": "rest day",
+  "@restDay": {
+    "description": "Shown on days without training."
+  }
+}
