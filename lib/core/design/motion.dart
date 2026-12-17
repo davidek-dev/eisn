@@ -26,13 +26,18 @@ abstract final class Motion {
         bounce: 0.25,
       );
 
-  /// Extra width of the navigation pill halfway through a move, as a
-  /// fraction of its rest width. The pill stretches toward where it is
-  /// going and settles back.
+  /// Largest extra width of the moving navigation pill, as a fraction of
+  /// its rest width. The pill stretches toward where it is going and
+  /// settles back as it slows down.
   static const double pillStretch = 0.4;
 
+  /// Speed of the navigation pill, in items per second, at which it
+  /// reaches full stretch. About the peak speed of a one-item move on
+  /// [navigationSpring], so every move stretches fully once.
+  static const double pillStretchVelocity = 8;
+
   /// Peak scale of an icon when it becomes selected. It pops to this size
-  /// and returns to 1 as the pill arrives.
+  /// as the pill slides onto it and returns to 1 as the pill settles.
   static const double iconPop = 1.12;
 
   /// [duration], or zero when the platform asks for reduced motion.

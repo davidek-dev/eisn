@@ -63,9 +63,6 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
     value: widget.selectedIndex.toDouble(),
   );
 
-  /// Where the current move started, in item units.
-  late double _from = widget.selectedIndex.toDouble();
-
   @override
   void didUpdateWidget(EisnNavigationBar oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -73,11 +70,10 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
 
     final target = widget.selectedIndex.toDouble();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _from = target;
       _position.value = target;
       return;
     }
-    _from = _position.value;
+    // Starting from the current velocity keeps a re-tap mid-move smooth.
     unawaited(
       _position.animateWith(
         SpringSimulation(
@@ -119,15 +115,15 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
               return AnimatedBuilder(
                 animation: _position,
                 builder: (context, _) {
-                  final motion = _PillMotion(
-                    position: reduceMotion
-                        ? widget.selectedIndex.toDouble()
-                        : _position.value,
-                    from: reduceMotion
-                        ? widget.selectedIndex.toDouble()
-                        : _from,
-                    to: widget.selectedIndex.toDouble(),
-                  );
+                  final motion = reduceMotion
+                      ? _PillMotion(
+                          position: widget.selectedIndex.toDouble(),
+                          velocity: 0,
+                        )
+                      : _PillMotion(
+                          position: _position.value,
+                          velocity: _position.velocity,
+                        );
                   return Stack(
                     children: [
                       _Pill(
@@ -148,7 +144,7 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
                                     ),
                                 selected: i == widget.selectedIndex,
                                 scale: i == widget.selectedIndex
-                                    ? motion.iconScale
+                                    ? motion.iconScale(i)
                                     : 1,
                                 color: Color.lerp(
                                   theme.colorScheme.onSurfaceVariant,
@@ -172,37 +168,36 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
   }
 }
 
-/// Derives every animated value from the single spring position, so the
-/// slide, stretch, pop and colour stay in step.
+/// Derives every animated value from the single spring, so the slide,
+/// stretch, pop and colour stay in step. Position and velocity are both
+/// continuous when the target changes mid-move, so nothing jumps.
 class _PillMotion {
-  const _PillMotion({
-    required this.position,
-    required this.from,
-    required this.to,
-  });
+  const _PillMotion({required this.position, required this.velocity});
 
   /// Current pill centre, in item units.
   final double position;
-  final double from;
-  final double to;
 
-  /// 0 at the start of a move, 1 on arrival. Clamped, so the overshoot of
-  /// the spring neither stretches nor pops.
-  double get progress =>
-      to == from ? 1 : ((position - from) / (to - from)).clamp(0.0, 1.0);
-
-  /// Rises from 0 to 1 halfway through the move and back to 0.
-  double get _swell => math.sin(math.pi * progress);
+  /// Speed of the pill centre, in items per second.
+  final double velocity;
 
   /// -1 when moving toward the start edge, 1 toward the end edge.
-  double get direction => (to - from).sign;
+  double get direction => velocity.sign;
 
-  double get stretch => Sizes.navigationPillWidth * Motion.pillStretch * _swell;
-
-  double get iconScale => 1 + (Motion.iconPop - 1) * _swell;
+  /// Extra width, growing with speed up to [Motion.pillStretch] of the
+  /// rest width, and gone when the pill is still.
+  double get stretch =>
+      Sizes.navigationPillWidth *
+      Motion.pillStretch *
+      math.min(1, velocity.abs() / Motion.pillStretchVelocity);
 
   /// How far the pill covers item [index], from 0 (not at all) to 1.
   double coverage(int index) => (1 - (position - index).abs()).clamp(0.0, 1.0);
+
+  /// Scale of item [index] if it is the selected one: pops to
+  /// [Motion.iconPop] as the pill slides onto it and is back at 1 when the
+  /// pill is centred.
+  double iconScale(int index) =>
+      1 + (Motion.iconPop - 1) * math.sin(math.pi * coverage(index));
 }
 
 class _Pill extends StatelessWidget {

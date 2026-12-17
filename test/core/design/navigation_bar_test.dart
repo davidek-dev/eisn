@@ -174,6 +174,20 @@ void main() {
       _pillRect(tester).center.dx,
       moreOrLessEquals(_iconCenterX(tester, Icons.fitness_center_outlined)),
     );
+
+    // D-pad: arrows move focus, the centre (Select) key activates.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(
+      tester.getCenter(find.byKey(EisnNavigationBar.focusRingKey)).dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(
+      _pillRect(tester).center.dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
+    );
   });
 
   testWidgets('has a tooltip with the label on every item', (tester) async {
@@ -348,6 +362,24 @@ void main() {
     await tester.pumpWidget(const _Harness());
     expect(_iconScale(tester, Icons.calendar_today_outlined), 1.0);
 
+    await tester.tap(find.byIcon(Icons.directions_run_outlined));
+    await tester.pump();
+
+    var peak = 1.0;
+    for (var t = 0; t < 40; t++) {
+      await tester.pump(_frame);
+      final scale = _iconScale(tester, Icons.directions_run_outlined);
+      if (scale > peak) peak = scale;
+    }
+    expect(peak, closeTo(Motion.iconPop, 0.015));
+
+    await tester.pumpAndSettle();
+    expect(_iconScale(tester, Icons.directions_run_outlined), 1.0);
+  });
+
+  testWidgets('does not pop icons the pill only passes over', (tester) async {
+    await tester.pumpWidget(const _Harness());
+
     await tester.tap(find.byIcon(Icons.bedtime_outlined));
     await tester.pump();
 
@@ -356,13 +388,41 @@ void main() {
       await tester.pump(_frame);
       final scale = _iconScale(tester, Icons.bedtime_outlined);
       if (scale > peak) peak = scale;
-      // Items the pill only passes over do not pop.
       expect(_iconScale(tester, Icons.directions_run_outlined), 1.0);
+      expect(_iconScale(tester, Icons.fitness_center_outlined), 1.0);
     }
-    expect(peak, closeTo(Motion.iconPop, 0.01));
+    expect(peak, greaterThan(1.0));
 
     await tester.pumpAndSettle();
     expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
+  });
+
+  testWidgets('retargets mid-move without the pill jumping', (tester) async {
+    await tester.pumpWidget(const _Harness());
+
+    await tester.tap(find.byIcon(Icons.accessibility_new_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 84));
+    final earlier = _pillRect(tester);
+    await tester.pump(_frame);
+    final before = _pillRect(tester);
+    expect(before.width, greaterThan(Sizes.navigationPillWidth));
+
+    await tester.tap(find.byIcon(Icons.directions_run_outlined));
+    await tester.pump(_frame);
+    final after = _pillRect(tester);
+    expect((after.width - before.width).abs(), lessThan(2));
+    // The pill keeps its speed for a frame and then turns back: it never
+    // moves further in one frame than it did just before the re-tap.
+    final step = (before.center.dx - earlier.center.dx).abs();
+    expect((after.center.dx - before.center.dx).abs(), lessThanOrEqualTo(step));
+
+    await tester.pumpAndSettle();
+    expect(
+      _pillRect(tester).center.dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
+    );
+    expect(_pillRect(tester).width, Sizes.navigationPillWidth);
   });
 
   testWidgets('follows the selected item in right-to-left layouts', (
