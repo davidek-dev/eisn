@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../core/design/navigation_bar.dart';
 import '../../core/design/number_preview.dart';
@@ -45,25 +46,27 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: EisnNavigationBar(
         selectedIndex: _index,
         onSelected: (i) => setState(() => _index = i),
+        // Phosphor, light weight: thin geometric lines that match the
+        // wordmark.
         items: [
           EisnNavigationItem(
-            icon: Icons.calendar_today_outlined,
+            icon: PhosphorIconsLight.calendarBlank,
             label: l10n.sectionPlan,
           ),
           EisnNavigationItem(
-            icon: Icons.directions_run_outlined,
+            icon: PhosphorIconsLight.personSimpleRun,
             label: l10n.sectionRun,
           ),
           EisnNavigationItem(
-            icon: Icons.fitness_center_outlined,
+            icon: PhosphorIconsLight.barbell,
             label: l10n.sectionStrength,
           ),
           EisnNavigationItem(
-            icon: Icons.bedtime_outlined,
+            icon: PhosphorIconsLight.moon,
             label: l10n.sectionSleep,
           ),
           EisnNavigationItem(
-            icon: Icons.accessibility_new_outlined,
+            icon: PhosphorIconsLight.personSimple,
             label: l10n.sectionBody,
           ),
         ],
