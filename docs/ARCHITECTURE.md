@@ -69,6 +69,8 @@ lib/
   main.dart
   core/
     design/                tokens, theme, wordmark, components
+    database/              Drift database, tables, provider
+    time/                  clock provider (inject "now")
   features/
     plan/
       domain/              plan engine, models (pure Dart)
@@ -81,6 +83,7 @@ lib/
     shell/                 navigation shell
   l10n/                    ARB files, generated localizations
 test/                      mirrors lib/
+drift_schemas/             committed schema snapshots for migration tests
 tool/                      scripts that are not part of the app
 docs/                      architecture, ADRs, assets
 ```
@@ -90,8 +93,8 @@ docs/                      architecture, ADRs, assets
 | Concern | Choice | Status |
 | --- | --- | --- |
 | State | MVVM layers with Riverpod 3 (code generation) | decided, ADR 0002 |
-| Persistence | Drift (SQLite) | proposed, EIS-3 |
-| Navigation | go_router | proposed, EIS-7 |
+| Persistence | Drift (SQLite), `drift_flutter` | adopted, EIS-3 |
+| Navigation | go_router | dependency added in EIS-3, wired in EIS-7 |
 | Health data | `health` (Health Connect) | v0.2, EIS-17 |
 | Localization | `flutter_localizations` + `gen-l10n` | in place |
 | On-device LLM | flutter_gemma / LiteRT or ML Kit GenAI | spike, EIS-23 |
