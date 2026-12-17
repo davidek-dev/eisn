@@ -1,0 +1,412 @@
+{
+  "exercises": [
+    {
+      "id": "cat_cow",
+      "name": "Cat-cow",
+      "category": "mobility",
+      "target": "spine",
+      "cues": [
+        "Start on hands and knees.",
+        "Breathe in: let the belly sink and look forward.",
+        "Breathe out: round the back and bring the chin to the chest.",
+        "Move slowly."
+      ],
+      "dosage": { "sets": 1, "reps": 10 },
+      "contraindications": []
+    },
+    {
+      "id": "worlds_greatest_stretch",
+      "name": "World's greatest stretch",
+      "category": "mobility",
+      "target": "hips, hip flexors, thoracic spine",
+      "cues": [
+        "Step into a lunge and place the hand on the side of the front leg next to the foot.",
+        "Bring the elbow towards the ankle.",
+        "Then rotate and reach the arm up to the ceiling.",
+        "Hold each end position for 2 s."
+      ],
+      "dosage": { "sets": 1, "reps": 5, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "glute_bridge",
+      "name": "Glute bridge",
+      "category": "strength",
+      "target": "glutes, hamstrings",
+      "cues": [
+        "Lie on your back, feet hip-width apart.",
+        "Lift the hips until knees, hips and shoulders form one line.",
+        "Squeeze the glutes and hold 2 s at the top."
+      ],
+      "dosage": { "sets": 2, "reps": 12 },
+      "contraindications": []
+    },
+    {
+      "id": "single_leg_glute_bridge",
+      "name": "Single-leg glute bridge",
+      "category": "strength",
+      "target": "glutes, hamstrings",
+      "cues": [
+        "Lie on your back, one foot on the floor, the other leg straight in the air.",
+        "Lift the hips until knee, hip and shoulders form one line.",
+        "Squeeze the glutes and hold 2 s at the top."
+      ],
+      "dosage": { "sets": 2, "reps": 8, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "category": "core",
+      "target": "abdominals, trunk",
+      "cues": [
+        "Elbows under the shoulders.",
+        "Body straight like a board, hips not raised.",
+        "Draw the belly button towards the spine.",
+        "Breathe calmly."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 20 },
+      "contraindications": []
+    },
+    {
+      "id": "side_plank_knees",
+      "name": "Side plank on knees",
+      "category": "core",
+      "target": "obliques, lateral hip",
+      "cues": [
+        "Elbow under the shoulder, knees bent as the support.",
+        "Lift the hips so the body forms one line."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 15, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "side_plank",
+      "name": "Side plank",
+      "category": "core",
+      "target": "obliques, lateral hip",
+      "cues": [
+        "Elbow under the shoulder, legs straight, support on the feet.",
+        "Lift the hips so the body forms one line."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 20, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "side_plank_hip_dips",
+      "name": "Side plank with hip dips",
+      "category": "core",
+      "target": "obliques, lateral hip",
+      "cues": [
+        "Side plank on the feet, elbow under the shoulder.",
+        "During the hold, lower the hips with control and lift them back up 10 times."
+      ],
+      "dosage": { "sets": 3, "holdSeconds": 40, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "dead_bug",
+      "name": "Dead bug",
+      "category": "core",
+      "target": "deep abdominals",
+      "cues": [
+        "Lie on your back, arms to the ceiling, knees at 90 degrees above the hips.",
+        "Extend the opposite arm and leg.",
+        "Move slowly, the lower back stays on the floor."
+      ],
+      "dosage": { "sets": 2, "reps": 6, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "calf_raise",
+      "name": "Calf raise on a step",
+      "category": "strength",
+      "target": "calves",
+      "cues": [
+        "Stand with the balls of both feet on the edge of a step.",
+        "Lower the heels deep, then rise up onto the toes."
+      ],
+      "dosage": { "sets": 2, "reps": 12 },
+      "contraindications": []
+    },
+    {
+      "id": "single_leg_calf_raise",
+      "name": "Single-leg calf raise on a step",
+      "category": "strength",
+      "target": "calves",
+      "cues": [
+        "Ball of one foot on the edge of a step, hold on to a railing.",
+        "Lower the heel deep, then rise up onto the toes."
+      ],
+      "dosage": { "sets": 2, "reps": 10, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "single_leg_calf_raise_slow_lowering",
+      "name": "Single-leg calf raise, slow lowering",
+      "category": "strength",
+      "target": "calves",
+      "cues": [
+        "Ball of one foot on the edge of a step, hold on to a railing.",
+        "Rise up onto the toes.",
+        "Take 3 s to lower the heel deep."
+      ],
+      "dosage": { "sets": 3, "reps": 12, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "single_leg_stand",
+      "name": "Single-leg stand",
+      "category": "stability",
+      "target": "ankle and foot stability, balance",
+      "cues": [
+        "Barefoot, knee slightly bent.",
+        "Eyes open.",
+        "Progression: stand on a cushion."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 20, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "single_leg_stand_eyes_closed",
+      "name": "Single-leg stand, eyes closed",
+      "category": "stability",
+      "target": "ankle and foot stability, balance",
+      "cues": [
+        "Barefoot, knee slightly bent.",
+        "Close the eyes once you are steady."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 20, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "copenhagen_plank_short",
+      "name": "Short Copenhagen plank",
+      "category": "core",
+      "target": "adductors",
+      "cues": [
+        "Side plank with the top knee resting on a bench or sofa.",
+        "The bottom leg stays in the air.",
+        "Body in one line."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 15, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "plank_shoulder_taps",
+      "name": "Plank with shoulder taps",
+      "category": "core",
+      "target": "abdominals, anti-rotation, shoulders",
+      "cues": [
+        "Start in a push-up position.",
+        "Alternately touch the opposite shoulder with one hand.",
+        "The hips stay still."
+      ],
+      "dosage": { "sets": 2, "reps": 20 },
+      "contraindications": []
+    },
+    {
+      "id": "leg_swings",
+      "name": "Leg swings",
+      "category": "mobility",
+      "target": "hips",
+      "cues": [
+        "Stand on one leg, hold on to something if needed.",
+        "Swing the free leg forward and back, then sideways, 10 times each."
+      ],
+      "dosage": { "sets": 1, "reps": 10, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "bodyweight_squat",
+      "name": "Bodyweight squat",
+      "category": "strength",
+      "target": "quadriceps, glutes",
+      "cues": [
+        "Feet about shoulder-width apart.",
+        "Squat down with the knees over the toes and the back straight."
+      ],
+      "dosage": { "sets": 2, "reps": 10 },
+      "contraindications": []
+    },
+    {
+      "id": "calf_stretch_wall",
+      "name": "Calf stretch at the wall",
+      "category": "mobility",
+      "target": "calves",
+      "cues": [
+        "Hands on the wall, stretched leg behind, heel on the floor.",
+        "Do the sets with the back knee straight, then repeat with the knee bent."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 30, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "standing_hamstring_stretch",
+      "name": "Standing hamstring stretch",
+      "category": "mobility",
+      "target": "hamstrings",
+      "cues": [
+        "Standing, place the heel on a step.",
+        "Keep the back straight and lean forward until you feel the stretch at the back of the thigh."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 30, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "half_kneeling_hip_flexor_stretch",
+      "name": "Half-kneeling hip flexor stretch",
+      "category": "mobility",
+      "target": "hip flexors",
+      "cues": [
+        "Kneel on one knee, the other foot in front.",
+        "Squeeze the glute of the kneeling leg and shift the hips forward until you feel the stretch at the front of the hip."
+      ],
+      "dosage": { "sets": 2, "holdSeconds": 30, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "pigeon_stretch",
+      "name": "Pigeon stretch",
+      "category": "mobility",
+      "target": "glutes, hip rotators",
+      "cues": [
+        "On the floor, front leg bent in front of the body, back leg stretched behind.",
+        "Keep the hips level and breathe calmly."
+      ],
+      "dosage": { "sets": 1, "holdSeconds": 60, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "open_book",
+      "name": "Open book",
+      "category": "mobility",
+      "target": "thoracic spine",
+      "cues": [
+        "Lie on your side, knees bent, arms stretched in front.",
+        "Open the top arm to the other side like a book, follow the hand with your eyes.",
+        "Knees stay together."
+      ],
+      "dosage": { "sets": 1, "reps": 8, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "bird_dog",
+      "name": "Bird dog",
+      "category": "stability",
+      "target": "trunk, glutes, back extensors",
+      "cues": [
+        "Start on hands and knees.",
+        "Extend the opposite arm and leg and hold 3 s.",
+        "The pelvis stays level."
+      ],
+      "dosage": { "sets": 2, "reps": 8, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "lateral_band_walk",
+      "name": "Lateral band walk",
+      "category": "stability",
+      "target": "glutes, lateral hip",
+      "cues": [
+        "Mini band just above the knees, knees slightly bent.",
+        "Take small steps to the side and keep tension in the band.",
+        "Reps are steps in each direction."
+      ],
+      "dosage": { "sets": 2, "reps": 15, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "pallof_press",
+      "name": "Pallof press",
+      "category": "core",
+      "target": "abdominals, anti-rotation",
+      "cues": [
+        "Stand side-on to the cable, handle in front of the chest.",
+        "Press the arms straight forward.",
+        "Do not let the trunk rotate towards the cable."
+      ],
+      "dosage": { "sets": 2, "reps": 12, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "goblet_squat",
+      "name": "Goblet squat",
+      "category": "strength",
+      "target": "quadriceps, glutes",
+      "cues": [
+        "Hold a dumbbell upright in front of the chest.",
+        "Squat deep, knees over the toes, back straight.",
+        "Technique before weight."
+      ],
+      "dosage": { "sets": 3, "reps": 12 },
+      "contraindications": []
+    },
+    {
+      "id": "romanian_deadlift",
+      "name": "Romanian deadlift with dumbbells",
+      "category": "strength",
+      "target": "hamstrings, glutes",
+      "cues": [
+        "Slide the weights down along the thighs.",
+        "Push the hips back, knees slightly bent, back neutral.",
+        "Go down until you feel the stretch at the back of the thigh.",
+        "Technique before weight."
+      ],
+      "dosage": { "sets": 3, "reps": 12 },
+      "contraindications": []
+    },
+    {
+      "id": "reverse_lunge",
+      "name": "Reverse lunge with dumbbells",
+      "category": "strength",
+      "target": "quadriceps, glutes",
+      "cues": [
+        "Step back and lower the back knee towards the floor.",
+        "Push back up through the front leg.",
+        "Technique before weight."
+      ],
+      "dosage": { "sets": 2, "reps": 10, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "step_up",
+      "name": "Step-up",
+      "category": "strength",
+      "target": "quadriceps, glutes",
+      "cues": [
+        "Box at about knee height, whole foot on the box.",
+        "Push up with the top leg only, do not push off from below."
+      ],
+      "dosage": { "sets": 3, "reps": 8, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "bulgarian_split_squat",
+      "name": "Bulgarian split squat",
+      "category": "strength",
+      "target": "quadriceps, glutes",
+      "cues": [
+        "Back foot on a bench, the front leg carries the load.",
+        "Lower straight down until the back knee almost touches the floor."
+      ],
+      "dosage": { "sets": 3, "reps": 8, "perSide": true },
+      "contraindications": []
+    },
+    {
+      "id": "pogo_jumps",
+      "name": "Pogo jumps",
+      "category": "strength",
+      "target": "calves, Achilles tendon, foot stiffness",
+      "cues": [
+        "Small, quick jumps from the ankles only, knees almost straight.",
+        "Keep ground contact as short as possible."
+      ],
+      "dosage": { "sets": 3, "reps": 20 },
+      "contraindications": [
+        "Stop as soon as technique or landing gets sloppy.",
+        "Skip with point pain on a bone (shin, foot): pause and see a doctor."
+      ]
+    }
+  ]
+}
