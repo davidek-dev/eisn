@@ -1,27 +1,26 @@
 # CLAUDE.md
 
-Context for AI coding agents working in this repository.
+eisn. is a personal training hub for running and strength. Flutter, Android
+first (Pixel 9 Pro), iOS later. Owner: David Lech Zeplin. Issues live in
+Linear, team `eisn`, keys `EIS-n`.
 
-## Project
+## Non-negotiable
 
-eisn. is a personal training hub for running and strength, built with
-Flutter for Android (Pixel 9 Pro) and later iOS. Owner: David Lech Zeplin.
-Issues are tracked in Linear, team `eisn`, keys `EIS-n`.
+- Never commit health data, progress photos, keystores, `key.properties`,
+  `.env` files or API keys.
+- No paid APIs and no backend (`docs/adr/0001-on-device-first.md`).
+- Ask before deleting files or rewriting git history.
+- Default branch is `main`, never `master`.
 
-## Rules
+## Conventions
 
 - English everywhere: code, comments, commits, docs, UI strings.
-- User-facing strings go into `lib/l10n/app_en.arb`. Never hardcode them.
-- The product name is always written `eisn.` (lowercase, trailing dot).
-  Section names are lowercase: plan, run, strength, sleep, body.
-- Domain code under `features/*/domain/` is pure Dart. No Flutter imports.
-- Use design tokens from `lib/core/design/tokens.dart`. No magic numbers
-  for spacing, radius, font size or color.
-- No paid APIs, no backend. See `docs/adr/0001-on-device-first.md`.
-- Never commit health data, progress photos, keystores or API keys.
-- Default branch is `main`. Branch names come from Linear
-  (`<slug>-eis-<n>`). Commits follow Conventional Commits and mention the
-  issue key, for example `feat(plan): today view (EIS-11)`.
+- Product name is always `eisn.` (lowercase, trailing dot). Sections are
+  lowercase: plan, run, strength, sleep, body.
+- Branch names come from Linear (`<slug>-eis-<n>`). Commits follow
+  Conventional Commits with the issue key: `feat(plan): today view (EIS-11)`.
+- Area rules load automatically from `.claude/rules/` when you touch
+  matching files. Do not repeat them here.
 
 ## Commands
 
@@ -29,12 +28,17 @@ Issues are tracked in Linear, team `eisn`, keys `EIS-n`.
 flutter pub get
 flutter gen-l10n
 flutter analyze
-flutter test
-flutter run
+flutter test --reporter failures-only
 ```
+
+Prefer the Dart MCP server tools (analyze, run tests, hot reload) over
+shell commands when they are available.
 
 ## Where things are
 
 - Architecture and package choices: `docs/ARCHITECTURE.md`
 - Decisions: `docs/adr/`
-- README banner generator: `tool/brand/banner.py`
+- Facts and sources (training science, plan rules): `docs/sources/`
+- Original plan logic to port: `tool/reference/plan_generator/`
+- Agents: `.claude/agents/` (explorer, implementer, reviewer)
+- Workflow for one Linear issue: `/work-issue EIS-n`

@@ -151,7 +151,7 @@ The plan engine encodes established methods. Where the evidence is mixed, the mo
 | Layer | Technology |
 | --- | --- |
 | App | Flutter, Dart 3, Material 3 with a custom design system |
-| State and data | Riverpod, Drift (SQLite) |
+| State and data | Drift (SQLite), state management decided in EIS-3 |
 | Health data | Health Connect |
 | AI | LiteRT / flutter_gemma, ML Kit (pose detection, GenAI) |
 | Localization | `gen-l10n`, English default |
@@ -225,6 +225,25 @@ The interface uses thin type with generous spacing, a single accent color and do
 - All data is stored in the app's private storage.
 - Strava data is read through Health Connect only. It is never passed to the Strava API or to AI models outside the device.
 - Progress photos are encrypted at rest and never included in exports or the MCP server.
+
+## Working with AI agents
+
+The repository is set up so coding agents work from the same facts with as little context as possible.
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Project memory | [`CLAUDE.md`](CLAUDE.md) | short, only non-negotiables and conventions |
+| Path-scoped rules | [`.claude/rules/`](.claude/rules/) | load only when matching files are touched (domain, UI, l10n, hot reload) |
+| Agents | [`.claude/agents/`](.claude/agents/) | `explorer` (read-only search), `implementer` (one issue, tests first), `reviewer` (independent check, risk-scored findings) |
+| Workflow | [`.claude/skills/work-issue/`](.claude/skills/work-issue/SKILL.md) | `/work-issue EIS-n`: Linear issue to pull request |
+| Sources of truth | [`docs/sources/`](docs/sources/), [`tool/reference/`](tool/reference/) | training science and the original plan logic, as text instead of PDFs |
+| Flutter tooling | official Dart and Flutter plugin | Dart MCP server (analyzer, tests, hot reload) and official Flutter skills |
+
+Set up the official plugin once per machine:
+
+```bash
+claude plugin install dart-and-flutter@anthropic-plugin-directory
+```
 
 ## Development
 
