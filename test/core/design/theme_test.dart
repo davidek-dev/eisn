@@ -1,0 +1,111 @@
+import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/core/design/tokens.dart';
+import 'package:eisn/core/design/typography.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  final themes = {'dark': EisnTheme.dark(), 'light': EisnTheme.light()};
+
+  group('DotMatrix', () {
+    test('uses the bundled Doto family', () {
+      expect(DotMatrix.fontFamily, 'Doto');
+    });
+
+    test('pins the weight and roundness axes of the variable font', () {
+      final style = DotMatrix.style(fontSize: TypeScale.step(3));
+      expect(
+        style.fontVariations,
+        containsAll(const [
+          FontVariation('wght', DotMatrix.weight),
+          FontVariation('ROND', DotMatrix.roundness),
+        ]),
+      );
+      expect(style.fontFamily, DotMatrix.fontFamily);
+    });
+
+    test('keeps the dots thin', () {
+      expect(DotMatrix.weight, lessThanOrEqualTo(400));
+    });
+  });
+
+  for (final MapEntry(key: name, value: theme) in themes.entries) {
+    group('$name theme', () {
+      test('carries dot-matrix styles for numbers', () {
+        final numbers = theme.extension<NumberTheme>();
+        expect(numbers, isNotNull);
+        for (final style in [numbers!.display, numbers.large, numbers.small]) {
+          expect(style.fontFamily, DotMatrix.fontFamily);
+          expect(style.color, theme.colorScheme.onSurface);
+        }
+        expect(numbers.display.fontSize, greaterThan(numbers.large.fontSize!));
+        expect(numbers.large.fontSize, greaterThan(numbers.small.fontSize!));
+      });
+
+      test('never uses the dot-matrix face for text styles', () {
+        final text = theme.textTheme;
+        for (final style in [
+          text.displayLarge,
+          text.displayMedium,
+          text.headlineMedium,
+          text.titleLarge,
+          text.bodyLarge,
+          text.bodyMedium,
+          text.labelSmall,
+        ]) {
+          expect(style?.fontFamily, isNot(DotMatrix.fontFamily));
+        }
+      });
+
+      test('sets text on the golden-ratio type scale', () {
+        final text = theme.textTheme;
+        expect(text.bodyLarge!.fontSize, TypeScale.step(0));
+        expect(text.titleLarge!.fontSize, TypeScale.step(1));
+        expect(text.headlineMedium!.fontSize, TypeScale.step(2));
+        expect(text.displayMedium!.fontSize, TypeScale.step(3));
+        expect(text.labelSmall!.fontSize, TypeScale.caption);
+      });
+
+      test('uses thin weights and generous leading', () {
+        final text = theme.textTheme;
+        expect(text.displayLarge!.fontWeight, FontWeight.w200);
+        expect(text.bodyLarge!.fontWeight, FontWeight.w300);
+        expect(text.bodyLarge!.height, Leading.body);
+        expect(text.displayLarge!.height, Leading.display);
+      });
+
+      test('uses the single accent as primary', () {
+        expect(theme.colorScheme.primary, EisnColors.accent);
+      });
+    });
+  }
+
+  testWidgets('NumberTheme.of reads the styles from the ambient theme', (
+    tester,
+  ) async {
+    late NumberTheme numbers;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: EisnTheme.dark(),
+        home: Builder(
+          builder: (context) {
+            numbers = NumberTheme.of(context);
+            return Text('42', style: numbers.display);
+          },
+        ),
+      ),
+    );
+
+    expect(find.text('42'), findsOneWidget);
+    expect(numbers.display.fontFamily, DotMatrix.fontFamily);
+    final text = tester.widget<Text>(find.text('42'));
+    expect(text.style?.fontFamily, DotMatrix.fontFamily);
+  });
+
+  test('NumberTheme lerps between modes', () {
+    final dark = themes['dark']!.extension<NumberTheme>()!;
+    final light = themes['light']!.extension<NumberTheme>()!;
+    expect(dark.lerp(light, 0).display.color, dark.display.color);
+    expect(dark.lerp(light, 1).display.color, light.display.color);
+  });
+}
