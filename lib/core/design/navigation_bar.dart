@@ -29,6 +29,10 @@ class EisnNavigationItem {
 /// new icon pops and returns to rest. Icons take the on-accent colour as
 /// the pill covers them. No ink ripple. Taps give a light impact. With
 /// reduced motion the pill jumps without stretch, spring or pop.
+///
+/// Screen readers hear the label, the selected state and the tab position.
+/// With a keyboard or D-pad, Tab moves focus, Enter or Space selects, and
+/// the focused item shows an outline ring in the foreground colour.
 class EisnNavigationBar extends StatefulWidget {
   const EisnNavigationBar({
     required this.items,
@@ -39,6 +43,9 @@ class EisnNavigationBar extends StatefulWidget {
 
   /// Finds the accent pill in tests.
   static const Key pillKey = ValueKey('eisn-navigation-pill');
+
+  /// Finds the keyboard focus ring in tests.
+  static const Key focusRingKey = ValueKey('eisn-navigation-focus-ring');
 
   final List<EisnNavigationItem> items;
   final int selectedIndex;
@@ -134,6 +141,11 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
                             Expanded(
                               child: _NavigationButton(
                                 item: item,
+                                hint: MaterialLocalizations.of(context)
+                                    .tabLabel(
+                                      tabIndex: i + 1,
+                                      tabCount: widget.items.length,
+                                    ),
                                 selected: i == widget.selectedIndex,
                                 scale: i == widget.selectedIndex
                                     ? motion.iconScale
@@ -232,9 +244,10 @@ class _Pill extends StatelessWidget {
   }
 }
 
-class _NavigationButton extends StatelessWidget {
+class _NavigationButton extends StatefulWidget {
   const _NavigationButton({
     required this.item,
+    required this.hint,
     required this.selected,
     required this.scale,
     required this.color,
@@ -242,29 +255,79 @@ class _NavigationButton extends StatelessWidget {
   });
 
   final EisnNavigationItem item;
+
+  /// Position for screen readers, such as "Tab 2 of 5".
+  final String hint;
   final bool selected;
   final double scale;
   final Color color;
   final VoidCallback onTap;
 
   @override
+  State<_NavigationButton> createState() => _NavigationButtonState();
+}
+
+class _NavigationButtonState extends State<_NavigationButton> {
+  bool _showFocus = false;
+
+  late final Map<Type, Action<Intent>> _actions = {
+    ActivateIntent: CallbackAction<ActivateIntent>(
+      onInvoke: (_) {
+        widget.onTap();
+        return null;
+      },
+    ),
+  };
+
+  @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Semantics(
       container: true,
       button: true,
-      selected: selected,
+      selected: widget.selected,
       inMutuallyExclusiveGroup: true,
-      label: item.label,
+      label: widget.item.label,
+      hint: widget.hint,
       child: Tooltip(
-        message: item.label,
+        message: widget.item.label,
         excludeFromSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Center(
-            child: Transform.scale(
-              scale: scale,
-              child: Icon(item.icon, size: Sizes.navigationIcon, color: color),
+        child: FocusableActionDetector(
+          actions: _actions,
+          onShowFocusHighlight: (show) => setState(() => _showFocus = show),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: Center(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (_showFocus)
+                    SizedBox(
+                      width: Sizes.navigationPillWidth + 2 * Space.xxs,
+                      height: Sizes.navigationPillHeight + 2 * Space.xxs,
+                      child: DecoratedBox(
+                        key: EisnNavigationBar.focusRingKey,
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: scheme.onSurface,
+                            width: Sizes.focusOutline,
+                          ),
+                          borderRadius: BorderRadius.circular(Radii.pill),
+                        ),
+                      ),
+                    ),
+                  Transform.scale(
+                    scale: widget.scale,
+                    child: Icon(
+                      widget.item.icon,
+                      size: Sizes.navigationIcon,
+                      color: widget.color,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

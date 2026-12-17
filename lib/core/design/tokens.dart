@@ -59,6 +59,9 @@ abstract final class Sizes {
   /// Height of the bottom navigation bar, without the system inset.
   static const double navigationBar = Space.xxl + Space.s;
 
+  /// Stroke of the keyboard focus ring.
+  static const double focusOutline = 2;
+
   /// Icons in the bottom navigation bar. Larger than [icon] because the
   /// bar shows icons only, without labels.
   static const double navigationIcon = 28;

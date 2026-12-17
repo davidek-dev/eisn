@@ -122,6 +122,60 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('announces the tab position as a hint', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(const _Harness());
+
+    for (final (i, item) in _items.indexed) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(item.label)),
+        isSemantics(label: item.label, hint: 'Tab ${i + 1} of 5'),
+      );
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('works with the keyboard and shows a focus ring', (tester) async {
+    await tester.pumpWidget(const _Harness());
+    expect(find.byKey(EisnNavigationBar.focusRingKey), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    final ring = find.byKey(EisnNavigationBar.focusRingKey);
+    expect(ring, findsOneWidget);
+    expect(
+      tester.getCenter(ring).dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.calendar_today_outlined)),
+    );
+    final decoration =
+        tester.widget<DecoratedBox>(ring).decoration as BoxDecoration;
+    expect(decoration.color, isNull);
+    expect(decoration.border, isNotNull);
+    expect((decoration.border! as Border).top.color, scheme.onSurface);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(
+      tester.getCenter(find.byKey(EisnNavigationBar.focusRingKey)).dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(
+      _pillRect(tester).center.dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(
+      _pillRect(tester).center.dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.fitness_center_outlined)),
+    );
+  });
+
   testWidgets('has a tooltip with the label on every item', (tester) async {
     await tester.pumpWidget(const _Harness());
 
