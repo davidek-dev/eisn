@@ -77,6 +77,14 @@ void main() {
       test('uses the single accent as primary', () {
         expect(theme.colorScheme.primary, EisnColors.accent);
       });
+
+      test('labels on the accent meet WCAG AA', () {
+        final primary = theme.colorScheme.primary.computeLuminance();
+        final onPrimary = theme.colorScheme.onPrimary.computeLuminance();
+        final hi = primary > onPrimary ? primary : onPrimary;
+        final lo = primary > onPrimary ? onPrimary : primary;
+        expect((hi + 0.05) / (lo + 0.05), greaterThanOrEqualTo(4.5));
+      });
     });
   }
 

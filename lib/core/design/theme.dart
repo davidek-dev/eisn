@@ -41,7 +41,8 @@ abstract final class EisnTheme {
           brightness: brightness,
         ).copyWith(
           primary: EisnColors.accent,
-          onPrimary: Colors.white,
+          // White on the accent is only 3.3:1; near-black reaches 6:1.
+          onPrimary: EisnColors.darkBackground,
           surface: surface,
           onSurface: foreground,
           onSurfaceVariant: muted,
