@@ -59,9 +59,14 @@ abstract final class Sizes {
   /// Height of the bottom navigation bar, without the system inset.
   static const double navigationBar = Space.xxl + Space.s;
 
-  /// The thin accent line under the active navigation icon.
-  static const double navigationIndicatorHeight = 2;
-  static const double navigationIndicatorWidth = icon;
+  /// Icons in the bottom navigation bar. Larger than [icon] because the
+  /// bar shows icons only, without labels.
+  static const double navigationIcon = 28;
+
+  /// The accent pill behind the active navigation icon, at rest. The icon
+  /// plus a Fibonacci step of padding on each side.
+  static const double navigationPillWidth = navigationIcon + 2 * Space.m;
+  static const double navigationPillHeight = navigationIcon + 2 * Space.xs;
 }
 
 /// Modular type scale with the golden ratio.

@@ -1,5 +1,7 @@
+import 'package:eisn/core/design/motion.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/core/design/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,10 +14,16 @@ const _items = [
   EisnNavigationItem(icon: Icons.accessibility_new_outlined, label: 'body'),
 ];
 
+const _frame = Duration(milliseconds: 16);
+
 class _Harness extends StatefulWidget {
-  const _Harness({this.disableAnimations = false});
+  const _Harness({
+    this.disableAnimations = false,
+    this.textDirection = TextDirection.ltr,
+  });
 
   final bool disableAnimations;
+  final TextDirection textDirection;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -28,13 +36,16 @@ class _HarnessState extends State<_Harness> {
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: EisnTheme.dark(),
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: widget.disableAnimations),
-        child: Scaffold(
-          bottomNavigationBar: EisnNavigationBar(
-            items: _items,
-            selectedIndex: index,
-            onSelected: (i) => setState(() => index = i),
+      home: Directionality(
+        textDirection: widget.textDirection,
+        child: MediaQuery(
+          data: MediaQueryData(disableAnimations: widget.disableAnimations),
+          child: Scaffold(
+            bottomNavigationBar: EisnNavigationBar(
+              items: _items,
+              selectedIndex: index,
+              onSelected: (i) => setState(() => index = i),
+            ),
           ),
         ),
       ),
@@ -42,27 +53,40 @@ class _HarnessState extends State<_Harness> {
   }
 }
 
-double _indicatorCenterX(WidgetTester tester) =>
-    tester.getCenter(find.byKey(EisnNavigationBar.indicatorKey)).dx;
+final _pill = find.byKey(EisnNavigationBar.pillKey);
+
+Rect _pillRect(WidgetTester tester) => tester.getRect(_pill);
 
 double _iconCenterX(WidgetTester tester, IconData icon) =>
     tester.getCenter(find.byIcon(icon)).dx;
 
 double _iconScale(WidgetTester tester, IconData icon) {
-  final scale = find.ancestor(
+  final transform = find.ancestor(
     of: find.byIcon(icon),
-    matching: find.byType(ScaleTransition),
+    matching: find.byType(Transform),
   );
-  return tester.widget<ScaleTransition>(scale.first).scale.value;
+  return tester
+      .widget<Transform>(transform.first)
+      .transform
+      .getMaxScaleOnAxis();
 }
 
+Color? _iconColor(WidgetTester tester, IconData icon) =>
+    tester.widget<Icon>(find.byIcon(icon)).color;
+
 void main() {
-  testWidgets('shows icons only, no visible labels', (tester) async {
+  final scheme = EisnTheme.dark().colorScheme;
+
+  testWidgets('shows large icons only, no visible labels', (tester) async {
     await tester.pumpWidget(const _Harness());
 
     for (final item in _items) {
       expect(find.byIcon(item.icon), findsOneWidget);
       expect(find.text(item.label), findsNothing);
+      expect(
+        tester.widget<Icon>(find.byIcon(item.icon)).size,
+        Sizes.navigationIcon,
+      );
     }
   });
 
@@ -143,7 +167,7 @@ void main() {
     expect(material, paintsExactlyCountTimes(#drawCircle, 0));
   });
 
-  testWidgets('selects the tapped item with a selection click', (tester) async {
+  testWidgets('selects the tapped item with a light impact', (tester) async {
     final haptics = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -165,47 +189,154 @@ void main() {
     await tester.tap(find.byIcon(Icons.directions_run_outlined));
     await tester.pumpAndSettle();
 
-    expect(haptics, ['HapticFeedbackType.selectionClick']);
+    expect(haptics, ['HapticFeedbackType.lightImpact']);
     expect(
-      _indicatorCenterX(tester),
+      _pillRect(tester).center.dx,
       moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
     );
   });
 
-  testWidgets('animates the icon scale and the accent line', (tester) async {
+  testWidgets('puts a rounded accent pill behind the active icon', (
+    tester,
+  ) async {
     await tester.pumpWidget(const _Harness());
-    final start = _indicatorCenterX(tester);
-    final target = _iconCenterX(tester, Icons.fitness_center_outlined);
 
-    expect(_iconScale(tester, Icons.calendar_today_outlined), 1.15);
-    expect(_iconScale(tester, Icons.fitness_center_outlined), 1.0);
+    final rect = _pillRect(tester);
+    expect(rect.width, Sizes.navigationPillWidth);
+    expect(rect.height, Sizes.navigationPillHeight);
+    expect(
+      rect.center,
+      offsetMoreOrLessEquals(
+        tester.getCenter(find.byIcon(Icons.calendar_today_outlined)),
+      ),
+    );
+    expect(rect.width, greaterThan(Sizes.navigationIcon));
+    expect(rect.height, greaterThan(Sizes.navigationIcon));
+
+    final box = tester.widget<DecoratedBox>(_pill);
+    final decoration = box.decoration as BoxDecoration;
+    expect(decoration.color, scheme.primary);
+    expect(decoration.borderRadius, BorderRadius.circular(Radii.pill));
+  });
+
+  testWidgets('colors the active icon for the accent, others muted', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const _Harness());
+
+    expect(_iconColor(tester, Icons.calendar_today_outlined), scheme.onPrimary);
+    for (final item in _items.skip(1)) {
+      expect(_iconColor(tester, item.icon), scheme.onSurfaceVariant);
+    }
+
+    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.pumpAndSettle();
+
+    expect(_iconColor(tester, Icons.bedtime_outlined), scheme.onPrimary);
+    expect(
+      _iconColor(tester, Icons.calendar_today_outlined),
+      scheme.onSurfaceVariant,
+    );
+  });
+
+  testWidgets('slides the pill on a spring and stretches it while moving', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const _Harness());
+    final start = _pillRect(tester);
+    final target = _iconCenterX(tester, Icons.fitness_center_outlined);
 
     await tester.tap(find.byIcon(Icons.fitness_center_outlined));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
 
-    final midway = _indicatorCenterX(tester);
-    expect(midway, greaterThan(start));
-    expect(midway, lessThan(target));
-    final scale = _iconScale(tester, Icons.fitness_center_outlined);
-    expect(scale, greaterThan(1.0));
-    expect(scale, lessThan(1.15));
+    var maxWidth = 0.0;
+    var maxCenter = start.center.dx;
+    var sawLeadingStretch = false;
+    for (var t = 0; t < 40; t++) {
+      await tester.pump(_frame);
+      final rect = _pillRect(tester);
+      if (rect.width > maxWidth) maxWidth = rect.width;
+      if (rect.center.dx > maxCenter) maxCenter = rect.center.dx;
+      // Stretching toward the travel direction: the leading (right) edge
+      // has moved further than the trailing (left) edge.
+      if (rect.right - start.right > rect.left - start.left + 1) {
+        sawLeadingStretch = true;
+      }
+    }
+
+    expect(maxWidth, greaterThan(Sizes.navigationPillWidth));
+    expect(sawLeadingStretch, isTrue);
+    // A slight overshoot past the target, then it settles back.
+    expect(maxCenter, greaterThan(target));
+    expect(maxCenter - target, lessThan((target - start.center.dx) * 0.05));
 
     await tester.pumpAndSettle();
-    expect(_indicatorCenterX(tester), moreOrLessEquals(target));
-    expect(_iconScale(tester, Icons.fitness_center_outlined), 1.15);
-    expect(_iconScale(tester, Icons.calendar_today_outlined), 1.0);
+    final rest = _pillRect(tester);
+    expect(rest.center.dx, moreOrLessEquals(target));
+    expect(rest.width, Sizes.navigationPillWidth);
   });
 
-  testWidgets('colors the selected icon with the accent', (tester) async {
+  testWidgets('settles within the spring duration budget', (tester) async {
     await tester.pumpWidget(const _Harness());
-    final scheme = EisnTheme.dark().colorScheme;
+    final target = _iconCenterX(tester, Icons.directions_run_outlined);
 
-    Color? colorOf(IconData icon) =>
-        tester.widget<Icon>(find.byIcon(icon)).color;
+    await tester.tap(find.byIcon(Icons.directions_run_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 380));
 
-    expect(colorOf(Icons.calendar_today_outlined), scheme.primary);
-    expect(colorOf(Icons.directions_run_outlined), scheme.onSurfaceVariant);
+    // Visually settled: within a pixel of the target.
+    expect(_pillRect(tester).center.dx, moreOrLessEquals(target, epsilon: 1));
+  });
+
+  testWidgets('pops the newly selected icon and returns it to rest', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const _Harness());
+    expect(_iconScale(tester, Icons.calendar_today_outlined), 1.0);
+
+    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.pump();
+
+    var peak = 1.0;
+    for (var t = 0; t < 40; t++) {
+      await tester.pump(_frame);
+      final scale = _iconScale(tester, Icons.bedtime_outlined);
+      if (scale > peak) peak = scale;
+      // Items the pill only passes over do not pop.
+      expect(_iconScale(tester, Icons.directions_run_outlined), 1.0);
+    }
+    expect(peak, closeTo(Motion.iconPop, 0.01));
+
+    await tester.pumpAndSettle();
+    expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
+  });
+
+  testWidgets('follows the selected item in right-to-left layouts', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const _Harness(textDirection: TextDirection.rtl));
+
+    final plan = tester.getCenter(find.byIcon(Icons.calendar_today_outlined));
+    final body = tester.getCenter(
+      find.byIcon(Icons.accessibility_new_outlined),
+    );
+    expect(plan.dx, greaterThan(body.dx));
+    expect(_pillRect(tester).center.dx, moreOrLessEquals(plan.dx));
+
+    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    // Mid-move, the extra width reaches ahead, toward the left.
+    final moving = _pillRect(tester);
+    expect(moving.width, greaterThan(Sizes.navigationPillWidth));
+    expect(moving.right, lessThan(plan.dx + Sizes.navigationPillWidth / 2));
+
+    await tester.pumpAndSettle();
+    expect(
+      _pillRect(tester).center.dx,
+      moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
+    );
+    expect(_iconColor(tester, Icons.bedtime_outlined), scheme.onPrimary);
   });
 
   testWidgets('changes instantly when animations are disabled', (tester) async {
@@ -214,19 +345,21 @@ void main() {
     await tester.tap(find.byIcon(Icons.bedtime_outlined));
     await tester.pump();
 
-    final indicator = _indicatorCenterX(tester);
+    final rect = _pillRect(tester);
     expect(
-      indicator,
+      rect.center.dx,
       moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
     );
-    expect(_iconScale(tester, Icons.bedtime_outlined), 1.15);
-    expect(_iconScale(tester, Icons.calendar_today_outlined), 1.0);
+    expect(rect.width, Sizes.navigationPillWidth);
+    expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
+    expect(_iconColor(tester, Icons.bedtime_outlined), scheme.onPrimary);
     expect(
-      tester.widget<Icon>(find.byIcon(Icons.bedtime_outlined)).color,
-      EisnTheme.dark().colorScheme.primary,
+      _iconColor(tester, Icons.calendar_today_outlined),
+      scheme.onSurfaceVariant,
     );
 
-    await tester.pumpAndSettle();
-    expect(_indicatorCenterX(tester), indicator);
+    await tester.pump(_frame);
+    expect(_pillRect(tester), rect);
+    expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
   });
 }

@@ -18,8 +18,22 @@ abstract final class Motion {
   static const Curve exit = Curves.easeInCubic;
   static const Curve move = Curves.easeInOutCubic;
 
-  /// Scale of a selected icon, such as the active navigation item.
-  static const double selectedIconScale = 1.15;
+  /// Spring for the navigation pill: settles in about 340 ms with a slight
+  /// overshoot.
+  static final SpringDescription navigationSpring =
+      SpringDescription.withDurationAndBounce(
+        duration: const Duration(milliseconds: 340),
+        bounce: 0.25,
+      );
+
+  /// Extra width of the navigation pill halfway through a move, as a
+  /// fraction of its rest width. The pill stretches toward where it is
+  /// going and settles back.
+  static const double pillStretch = 0.4;
+
+  /// Peak scale of an icon when it becomes selected. It pops to this size
+  /// and returns to 1 as the pill arrives.
+  static const double iconPop = 1.12;
 
   /// [duration], or zero when the platform asks for reduced motion.
   static Duration of(BuildContext context, Duration duration) =>

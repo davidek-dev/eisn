@@ -95,6 +95,22 @@ void main() {
     test('icons sit on the Fibonacci scale', () {
       expect(Sizes.icon, Space.l);
     });
+
+    test('navigation icons are larger than default icons', () {
+      expect(Sizes.navigationIcon, greaterThan(Sizes.icon));
+    });
+
+    test('the navigation pill wraps the icon and fits a narrow phone', () {
+      expect(Sizes.navigationPillWidth, greaterThan(Sizes.navigationIcon));
+      expect(Sizes.navigationPillHeight, greaterThan(Sizes.navigationIcon));
+      expect(
+        Sizes.navigationPillWidth,
+        greaterThan(Sizes.navigationPillHeight),
+      );
+      // Five items on a 360 dp wide phone are 72 dp each.
+      expect(Sizes.navigationPillWidth, lessThan(360 / 5));
+      expect(Sizes.navigationPillHeight, lessThan(Sizes.navigationBar));
+    });
   });
 
   group('EisnColors contrast (WCAG AA)', () {
