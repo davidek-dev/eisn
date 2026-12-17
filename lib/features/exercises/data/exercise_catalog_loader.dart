@@ -5,6 +5,11 @@ import 'package:flutter/services.dart';
 import '../domain/exercise.dart';
 
 /// Asset key of the seed exercise library.
+///
+/// Content comes from `tool/reference/plan_generator/` (`sessions.py`
+/// morning routine, short activation, stretching and gym blocks, `mk.py`
+/// post-run strength, exercise glossary in `build.py`). Default doses are
+/// the dose at the exercise's first appearance in that reference.
 const exerciseCatalogAsset = 'assets/exercises/exercises.json';
 
 /// Loads the exercise library from the app's asset bundle.
