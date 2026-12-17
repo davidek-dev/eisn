@@ -31,15 +31,33 @@ void main() {
 
   for (final MapEntry(key: name, value: theme) in themes.entries) {
     group('$name theme', () {
-      test('carries dot-matrix styles for numbers', () {
+      test('uses the dot-matrix face for large and small numbers only', () {
         final numbers = theme.extension<NumberTheme>();
         expect(numbers, isNotNull);
-        for (final style in [numbers!.display, numbers.large, numbers.small]) {
+        for (final style in [numbers!.large, numbers.small]) {
           expect(style.fontFamily, DotMatrix.fontFamily);
+        }
+        for (final style in [numbers.display, numbers.large, numbers.small]) {
           expect(style.color, theme.colorScheme.onSurface);
         }
         expect(numbers.display.fontSize, greaterThan(numbers.large.fontSize!));
         expect(numbers.large.fontSize, greaterThan(numbers.small.fontSize!));
+      });
+
+      test('sets display numbers in the thin text face for readability', () {
+        final display = theme.extension<NumberTheme>()!.display;
+        final text = theme.textTheme.displayLarge!;
+        expect(display.fontFamily, isNot(DotMatrix.fontFamily));
+        // No family of its own: it inherits the text face of the theme.
+        expect(display.fontFamily, isNull);
+        expect(display.fontVariations, isNull);
+        expect(display.fontWeight, text.fontWeight);
+        expect(display.fontSize, TypeScale.step(4));
+        expect(display.height, Leading.display);
+        expect(
+          display.fontFeatures,
+          contains(const FontFeature.tabularFigures()),
+        );
       });
 
       test('never uses the dot-matrix face for text styles', () {
@@ -105,9 +123,20 @@ void main() {
     );
 
     expect(find.text('42'), findsOneWidget);
-    expect(numbers.display.fontFamily, DotMatrix.fontFamily);
     final text = tester.widget<Text>(find.text('42'));
-    expect(text.style?.fontFamily, DotMatrix.fontFamily);
+    expect(text.style, EisnTheme.dark().extension<NumberTheme>()!.display);
+  });
+
+  test('NumberTheme compares by value', () {
+    final a = NumberTheme.withColor(EisnColors.darkForeground);
+    final b = NumberTheme.withColor(EisnColors.darkForeground);
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a, isNot(NumberTheme.withColor(EisnColors.lightForeground)));
+    expect(
+      EisnTheme.dark().extension<NumberTheme>(),
+      EisnTheme.dark().extension<NumberTheme>(),
+    );
   });
 
   test('NumberTheme lerps between modes', () {

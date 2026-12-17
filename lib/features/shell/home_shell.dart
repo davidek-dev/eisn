@@ -11,7 +11,7 @@ import 'placeholder_screen.dart';
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.showNumberPreview = kDebugMode});
 
-  /// Shows the dot-matrix [NumberPreview] under the plan tab. Debug builds
+  /// Shows the number style [NumberPreview] under the plan tab. Debug builds
   /// only; EIS-6 replaces it with the component gallery.
   final bool showNumberPreview;
 
