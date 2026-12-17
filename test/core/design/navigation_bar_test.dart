@@ -298,7 +298,10 @@ void main() {
   ) async {
     await tester.pumpWidget(const _Harness());
 
-    expect(_iconColor(tester, Icons.calendar_today_outlined), dark.scaffoldBackgroundColor);
+    expect(
+      _iconColor(tester, Icons.calendar_today_outlined),
+      dark.scaffoldBackgroundColor,
+    );
     for (final item in _items.skip(1)) {
       expect(_iconColor(tester, item.icon), scheme.onSurfaceVariant);
     }
@@ -306,7 +309,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.bedtime_outlined));
     await tester.pumpAndSettle();
 
-    expect(_iconColor(tester, Icons.bedtime_outlined), dark.scaffoldBackgroundColor);
+    expect(
+      _iconColor(tester, Icons.bedtime_outlined),
+      dark.scaffoldBackgroundColor,
+    );
     expect(
       _iconColor(tester, Icons.calendar_today_outlined),
       scheme.onSurfaceVariant,
@@ -456,7 +462,10 @@ void main() {
       _pillRect(tester).center.dx,
       moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
     );
-    expect(_iconColor(tester, Icons.bedtime_outlined), dark.scaffoldBackgroundColor);
+    expect(
+      _iconColor(tester, Icons.bedtime_outlined),
+      dark.scaffoldBackgroundColor,
+    );
   });
 
   testWidgets('changes instantly when animations are disabled', (tester) async {
@@ -472,7 +481,10 @@ void main() {
     );
     expect(rect.width, square.width);
     expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
-    expect(_iconColor(tester, Icons.bedtime_outlined), dark.scaffoldBackgroundColor);
+    expect(
+      _iconColor(tester, Icons.bedtime_outlined),
+      dark.scaffoldBackgroundColor,
+    );
     expect(
       _iconColor(tester, Icons.calendar_today_outlined),
       scheme.onSurfaceVariant,
@@ -597,9 +609,7 @@ void main() {
     }
   }
 
-  testWidgets('switches the highlight style without moving it', (
-    tester,
-  ) async {
+  testWidgets('switches the highlight style without moving it', (tester) async {
     await tester.pumpWidget(const _Harness(style: NavHighlightStyle.square));
     final centre = _pillRect(tester).center;
 
