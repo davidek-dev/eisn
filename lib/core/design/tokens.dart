@@ -86,6 +86,10 @@ abstract final class TypeScale {
 
   /// Captions and labels: half a step below body text (about 11.8).
   static final double caption = step(-0.5);
+
+  /// Hero numbers: a quarter step below `displayLarge` (about 91), which
+  /// felt slightly too big on the phone.
+  static final double displayNumber = step(3.75);
 }
 
 /// Line heights, as multiples of the font size.

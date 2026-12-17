@@ -8,22 +8,34 @@ import 'tokens.dart';
 /// `assets/fonts/doto/`. It is a single variable font, so the weight and
 /// roundness axes are set through [FontVariation]; `fontWeight` alone does
 /// not move the axis on every platform.
+///
+/// Dot-matrix glyphs carry little ink, so thin dots read as grey at number
+/// sizes. The smaller the number, the heavier the dots.
 abstract final class DotMatrix {
   static const String fontFamily = 'Doto';
 
-  /// Value of the `wght` axis (100 to 900). Thin dots.
-  static const double weight = 300;
+  /// Dot weight of [NumberTheme.large].
+  static const FontWeight largeWeight = FontWeight.w500;
+
+  /// Dot weight of [NumberTheme.small].
+  static const FontWeight smallWeight = FontWeight.w600;
 
   /// Value of the `ROND` axis (0 square dots to 100 round dots).
   static const double roundness = 100;
 
-  static TextStyle style({required double fontSize, Color? color}) => TextStyle(
+  /// Sets [weight] both as `fontWeight` and on the `wght` axis (100 to 900),
+  /// so the two never drift apart.
+  static TextStyle style({
+    required double fontSize,
+    required FontWeight weight,
+    Color? color,
+  }) => TextStyle(
     fontFamily: fontFamily,
     fontSize: fontSize,
-    fontWeight: FontWeight.w300,
-    fontVariations: const [
-      FontVariation('wght', weight),
-      FontVariation('ROND', roundness),
+    fontWeight: weight,
+    fontVariations: [
+      FontVariation('wght', weight.value.toDouble()),
+      const FontVariation('ROND', roundness),
     ],
     fontFeatures: const [FontFeature.tabularFigures()],
     height: Leading.display,
@@ -50,21 +62,32 @@ class NumberTheme extends ThemeExtension<NumberTheme> {
   });
 
   /// Builds the number styles in [color] on the golden-ratio type scale.
+  /// Pass the foreground colour of the mode: dot-matrix digits are too
+  /// faint in a muted colour.
   factory NumberTheme.withColor(Color color) => NumberTheme(
     display: TextStyle(
-      fontSize: TypeScale.step(4),
+      fontSize: TypeScale.displayNumber,
       fontWeight: FontWeight.w200,
       fontFeatures: const [FontFeature.tabularFigures()],
       height: Leading.display,
       letterSpacing: Tracking.display,
       color: color,
     ),
-    large: DotMatrix.style(fontSize: TypeScale.step(2), color: color),
-    small: DotMatrix.style(fontSize: TypeScale.step(0), color: color),
+    large: DotMatrix.style(
+      fontSize: TypeScale.step(2),
+      weight: DotMatrix.largeWeight,
+      color: color,
+    ),
+    small: DotMatrix.style(
+      fontSize: TypeScale.step(0),
+      weight: DotMatrix.smallWeight,
+      color: color,
+    ),
   );
 
   /// The hero number of a screen, such as today's distance. Thin text face,
-  /// same family and weight as `displayLarge`.
+  /// same family, weight, leading and tracking as `displayLarge`, a quarter
+  /// step smaller ([TypeScale.displayNumber]).
   final TextStyle display;
 
   /// Secondary metrics, such as pace or sets. Dot-matrix.

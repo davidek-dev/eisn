@@ -4,6 +4,8 @@ import 'package:eisn/core/design/typography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'contrast.dart';
+
 void main() {
   final themes = {'dark': EisnTheme.dark(), 'light': EisnTheme.light()};
 
@@ -13,19 +15,33 @@ void main() {
     });
 
     test('pins the weight and roundness axes of the variable font', () {
-      final style = DotMatrix.style(fontSize: TypeScale.step(3));
-      expect(
-        style.fontVariations,
-        containsAll(const [
-          FontVariation('wght', DotMatrix.weight),
-          FontVariation('ROND', DotMatrix.roundness),
-        ]),
-      );
-      expect(style.fontFamily, DotMatrix.fontFamily);
+      for (final weight in [FontWeight.w400, FontWeight.w600]) {
+        final style = DotMatrix.style(
+          fontSize: TypeScale.step(3),
+          weight: weight,
+        );
+        expect(
+          style.fontVariations,
+          containsAll([
+            FontVariation('wght', weight.value.toDouble()),
+            const FontVariation('ROND', DotMatrix.roundness),
+          ]),
+        );
+        // Both set, so the weight holds whether or not the platform reads
+        // the variation axis.
+        expect(style.fontWeight, weight);
+        expect(style.fontFamily, DotMatrix.fontFamily);
+      }
     });
 
-    test('keeps the dots thin', () {
-      expect(DotMatrix.weight, lessThanOrEqualTo(400));
+    test('gives smaller numbers heavier dots, so they keep their ink', () {
+      expect(
+        DotMatrix.smallWeight.value,
+        greaterThan(DotMatrix.largeWeight.value),
+      );
+      // Light dots read as grey at number sizes: at least regular weight.
+      expect(DotMatrix.largeWeight.value, greaterThanOrEqualTo(400));
+      expect(DotMatrix.smallWeight.value, lessThanOrEqualTo(700));
     });
   });
 
@@ -44,6 +60,37 @@ void main() {
         expect(numbers.large.fontSize, greaterThan(numbers.small.fontSize!));
       });
 
+      test('draws dot-matrix numbers in the foreground colour, readable', () {
+        final numbers = theme.extension<NumberTheme>()!;
+        for (final (style, weight) in [
+          (numbers.large, DotMatrix.largeWeight),
+          (numbers.small, DotMatrix.smallWeight),
+        ]) {
+          expect(style.color, theme.colorScheme.onSurface);
+          expect(style.color, isNot(theme.colorScheme.onSurfaceVariant));
+          expect(style.fontWeight, weight);
+          expect(
+            contrast(style.color!, theme.scaffoldBackgroundColor),
+            greaterThanOrEqualTo(4.5),
+          );
+          expect(
+            contrast(style.color!, theme.colorScheme.surface),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+      });
+
+      test('sets display numbers a quarter step below displayLarge', () {
+        final display = theme.extension<NumberTheme>()!.display;
+        expect(display.fontSize, TypeScale.displayNumber);
+        expect(TypeScale.displayNumber, TypeScale.step(3.75));
+        expect(
+          display.fontSize,
+          lessThan(theme.textTheme.displayLarge!.fontSize!),
+        );
+        expect(display.letterSpacing, Tracking.display);
+      });
+
       test('sets display numbers in the thin text face for readability', () {
         final display = theme.extension<NumberTheme>()!.display;
         final text = theme.textTheme.displayLarge!;
@@ -52,7 +99,6 @@ void main() {
         expect(display.fontFamily, isNull);
         expect(display.fontVariations, isNull);
         expect(display.fontWeight, text.fontWeight);
-        expect(display.fontSize, TypeScale.step(4));
         expect(display.height, Leading.display);
         expect(
           display.fontFeatures,
