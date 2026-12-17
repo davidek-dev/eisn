@@ -24,7 +24,7 @@ flowchart TB
     end
 
     subgraph APP["application"]
-        state["state"]
+        state["view models (Riverpod)"]
         usecases["use cases"]
     end
 
@@ -89,7 +89,7 @@ docs/                      architecture, ADRs, assets
 
 | Concern | Choice | Status |
 | --- | --- | --- |
-| State | Riverpod, or the official Flutter MVVM guide (ChangeNotifier + repositories) | open, EIS-3 |
+| State | MVVM layers with Riverpod 3 (code generation) | decided, ADR 0002 |
 | Persistence | Drift (SQLite) | proposed, EIS-3 |
 | Navigation | go_router | proposed, EIS-7 |
 | Health data | `health` (Health Connect) | v0.2, EIS-17 |

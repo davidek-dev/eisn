@@ -151,7 +151,7 @@ The plan engine encodes established methods. Where the evidence is mixed, the mo
 | Layer | Technology |
 | --- | --- |
 | App | Flutter, Dart 3, Material 3 with a custom design system |
-| State and data | Drift (SQLite), state management decided in EIS-3 |
+| State and data | Riverpod 3 (MVVM), Drift (SQLite) |
 | Health data | Health Connect |
 | AI | LiteRT / flutter_gemma, ML Kit (pose detection, GenAI) |
 | Localization | `gen-l10n`, English default |
