@@ -160,7 +160,7 @@ The plan engine encodes established methods. Where the evidence is mixed, the mo
 
 ## Getting started
 
-Requirements: Flutter (stable, 3.32 or newer), Android Studio with an Android SDK, a device or emulator.
+Requirements: Flutter (stable, 3.50.2 or newer), Android Studio with an Android SDK, a device or emulator.
 
 ```bash
 git clone https://github.com/davidek-dev/eisn.git

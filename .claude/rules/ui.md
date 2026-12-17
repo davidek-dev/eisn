@@ -23,3 +23,5 @@ paths:
 - Prefer composition of small widgets over large `build` methods. Mark
   widgets `const` wherever possible.
 - Add or update a widget test for every new screen.
+- Import Material from `package:material_ui/material_ui.dart`, never
+  `package:flutter/material.dart` (deprecated since Flutter 3.50).
