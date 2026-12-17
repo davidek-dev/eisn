@@ -41,5 +41,23 @@
   "restDay": "rest day",
   "@restDay": {
     "description": "Shown on days without training."
+  },
+  "planLoading": "loading today's sessions",
+  "@planLoading": {
+    "description": "Screen reader label for the progress indicator while the today view loads."
+  },
+  "planLoadError": "could not load today's sessions",
+  "@planLoadError": {
+    "description": "Shown on the today view when the sessions could not be read from the database."
+  },
+  "planSessionMinutes": "{minutes} min",
+  "@planSessionMinutes": {
+    "description": "Planned duration of a training session in minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "40"
+      }
+    }
   }
 }
