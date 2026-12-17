@@ -27,7 +27,7 @@ class TrainingSessionRepository {
               )
               ..orderBy([(s) => OrderingTerm.asc(s.scheduledAt)]))
             .get();
-    return rows.map(_toDomain).toList(growable: false);
+    return List.unmodifiable(rows.map(_toDomain));
   }
 
   /// Stores a new session and returns its id.

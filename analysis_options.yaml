@@ -8,7 +8,7 @@ analyzer:
   exclude:
     - lib/l10n/app_localizations*.dart
     - "**/*.g.dart"
-    - test/core/database/generated/**
+    - test/core/database/app_database/generated/**
     - build/**
     - android/**
     - ios/**
