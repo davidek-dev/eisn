@@ -127,6 +127,11 @@ void main() {
     expect(text.style, EisnTheme.dark().extension<NumberTheme>()!.display);
   });
 
+  test('themes built twice compare equal', () {
+    expect(EisnTheme.dark(), EisnTheme.dark());
+    expect(EisnTheme.light(), EisnTheme.light());
+  });
+
   test('NumberTheme compares by value', () {
     final a = NumberTheme.withColor(EisnColors.darkForeground);
     final b = NumberTheme.withColor(EisnColors.darkForeground);

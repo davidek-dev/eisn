@@ -111,27 +111,6 @@ abstract final class EisnTheme {
           spacing: Tracking.label,
         ).copyWith(color: muted),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: background,
-        indicatorColor: Colors.transparent,
-        elevation: 0,
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            fontSize: TypeScale.caption,
-            letterSpacing: Tracking.label,
-            fontWeight: FontWeight.w400,
-            color: states.contains(WidgetState.selected) ? foreground : muted,
-          ),
-        ),
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            size: Sizes.icon,
-            color: states.contains(WidgetState.selected)
-                ? EisnColors.accent
-                : muted,
-          ),
-        ),
-      ),
     );
   }
 }
