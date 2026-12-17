@@ -156,8 +156,12 @@ void main() {
 
     test('marathon pace is the marathon race time per km', () {
       final paces = RunPaces.fromFiveKm(const Duration(minutes: 20));
-      final expected = raceTimeMinutes(paces.vdot, 42195) * 60 / 42.195;
-      expect(paces.marathonSecondsPerKm, closeTo(expected, 1e-9));
+      // gen_lib.race_time(vdot, 42195) for a 20:00 5 km, run in Python.
+      const marathonMinutes = 191.28645901475744;
+      expect(
+        paces.marathonSecondsPerKm,
+        closeTo(marathonMinutes * 60 / 42.195, 1e-7),
+      );
     });
 
     test('paces are ordered from fast to slow', () {
