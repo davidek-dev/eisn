@@ -66,10 +66,19 @@ abstract final class Sizes {
   /// bar shows icons only, without labels.
   static const double navigationIcon = 28;
 
-  /// The accent pill behind the active navigation icon, at rest. The icon
-  /// plus a Fibonacci step of padding on each side.
-  static const double navigationPillWidth = navigationIcon + 2 * Space.m;
-  static const double navigationPillHeight = navigationIcon + 2 * Space.xs;
+  /// Side of the square, circle and ring highlights behind the active
+  /// navigation icon, at rest (44): the icon plus [Space.s] on each side.
+  static const double navigationHighlight = navigationIcon + 2 * Space.s;
+
+  /// The slim highlight at rest (47 x 31): a little wider than the square
+  /// and only [Space.xxs] taller than the icon.
+  static const double navigationHighlightSlimWidth =
+      navigationHighlight + Space.xxs;
+  static const double navigationHighlightSlimHeight =
+      navigationIcon + Space.xxs;
+
+  /// Outline of the ring highlight.
+  static const double navigationHighlightStroke = 2;
 }
 
 /// Modular type scale with the golden ratio.

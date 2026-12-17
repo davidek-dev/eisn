@@ -91,16 +91,24 @@ void main() {
       expect(Sizes.navigationIcon, greaterThan(Sizes.icon));
     });
 
-    test('the navigation pill wraps the icon and fits a narrow phone', () {
-      expect(Sizes.navigationPillWidth, greaterThan(Sizes.navigationIcon));
-      expect(Sizes.navigationPillHeight, greaterThan(Sizes.navigationIcon));
+    test('navigation highlights wrap the icon and fit a narrow phone', () {
+      expect(Sizes.navigationHighlight, 44);
+      expect(Sizes.navigationHighlightSlimWidth, closeTo(46, 1));
+      expect(Sizes.navigationHighlightSlimHeight, closeTo(30, 1));
       expect(
-        Sizes.navigationPillWidth,
-        greaterThan(Sizes.navigationPillHeight),
+        Sizes.navigationHighlightSlimWidth,
+        greaterThan(Sizes.navigationHighlightSlimHeight),
       );
-      // Five items on a 360 dp wide phone are 72 dp each.
-      expect(Sizes.navigationPillWidth, lessThan(360 / 5));
-      expect(Sizes.navigationPillHeight, lessThan(Sizes.navigationBar));
+      for (final side in [
+        Sizes.navigationHighlight,
+        Sizes.navigationHighlightSlimWidth,
+        Sizes.navigationHighlightSlimHeight,
+      ]) {
+        expect(side, greaterThan(Sizes.navigationIcon));
+        // Five items on a 360 dp wide phone are 72 dp each.
+        expect(side, lessThan(360 / 5));
+        expect(side, lessThan(Sizes.navigationBar));
+      }
     });
   });
 
