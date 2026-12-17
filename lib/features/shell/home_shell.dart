@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design/highlight_style_picker.dart';
 import '../../core/design/navigation_bar.dart';
 import '../../core/design/number_preview.dart';
 import '../../l10n/app_localizations.dart';
@@ -11,8 +12,9 @@ import 'placeholder_screen.dart';
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.showNumberPreview = kDebugMode});
 
-  /// Shows the number style [NumberPreview] under the plan tab. Debug builds
-  /// only; EIS-6 replaces it with the component gallery.
+  /// Shows the [HighlightStylePicker] and the number style [NumberPreview]
+  /// under the plan tab. Debug builds only; EIS-6 replaces them with the
+  /// component gallery.
   final bool showNumberPreview;
 
   @override
@@ -21,16 +23,24 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  NavHighlightStyle _highlightStyle = NavHighlightStyle.square;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     final Widget body = switch (_index) {
-      0 when widget.showNumberPreview => const SingleChildScrollView(
+      0 when widget.showNumberPreview => SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [TodayScreen(), NumberPreview()],
+          children: [
+            const TodayScreen(),
+            HighlightStylePicker(
+              value: _highlightStyle,
+              onChanged: (style) => setState(() => _highlightStyle = style),
+            ),
+            const NumberPreview(),
+          ],
         ),
       ),
       0 => const TodayScreen(),
@@ -44,6 +54,7 @@ class _HomeShellState extends State<HomeShell> {
       body: SafeArea(child: body),
       bottomNavigationBar: EisnNavigationBar(
         selectedIndex: _index,
+        highlightStyle: _highlightStyle,
         onSelected: (i) => setState(() => _index = i),
         items: [
           EisnNavigationItem(
