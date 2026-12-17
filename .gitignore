@@ -34,6 +34,10 @@ migrate_working_dir/
 # Generated localizations
 lib/l10n/app_localizations*.dart
 
+# Generated code (build_runner). Drift schema snapshots in drift_schemas/
+# and test/**/generated/ are committed on purpose.
+*.g.dart
+
 # Symbolication and obfuscation
 app.*.symbols
 app.*.map.json

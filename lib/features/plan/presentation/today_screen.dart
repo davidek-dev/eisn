@@ -1,20 +1,22 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/tokens.dart';
 import '../../../core/design/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
+import '../domain/training_session.dart';
+import 'today_view_model.dart';
 
-/// First screen of the app. Filled with real sessions in EIS-11.
-class TodayScreen extends StatelessWidget {
+/// First screen of the app: the date and the sessions planned for today.
+class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final now = DateTime.now();
-    final isRestDay = now.weekday == DateTime.friday;
+    final today = ref.watch(todayViewModelProvider);
 
     return Padding(
       padding: const EdgeInsets.all(Space.l),
@@ -24,17 +26,68 @@ class TodayScreen extends StatelessWidget {
           const Wordmark(),
           const SizedBox(height: Space.xxl),
           Text(l10n.todayTitle, style: text.headlineMedium),
-          const SizedBox(height: Space.xs),
-          Text(
-            DateFormat.MMMMEEEEd().format(now).toLowerCase(),
-            style: text.bodyMedium,
-          ),
-          if (isRestDay) ...[
-            const SizedBox(height: Space.xl),
-            Text(l10n.restDay, style: text.titleLarge),
-          ],
+          ...switch (today) {
+            AsyncData(:final value) => _content(value, l10n, text),
+            AsyncError() => [
+              const SizedBox(height: Space.xl),
+              Text(l10n.planLoadError, style: text.bodyMedium),
+            ],
+            _ => [
+              const SizedBox(height: Space.xl),
+              Semantics(
+                label: l10n.planLoading,
+                child: const CircularProgressIndicator(),
+              ),
+            ],
+          },
         ],
       ),
+    );
+  }
+
+  List<Widget> _content(
+    TodayState state,
+    AppLocalizations l10n,
+    TextTheme text,
+  ) {
+    return [
+      const SizedBox(height: Space.xs),
+      Text(
+        DateFormat.MMMMEEEEd().format(state.date).toLowerCase(),
+        style: text.bodyMedium,
+      ),
+      if (state.isRestDay) ...[
+        const SizedBox(height: Space.xl),
+        Text(l10n.restDay, style: text.titleLarge),
+      ],
+      for (final session in state.sessions) ...[
+        const SizedBox(height: Space.l),
+        _SessionTile(session: session),
+      ],
+    ];
+  }
+}
+
+class _SessionTile extends StatelessWidget {
+  const _SessionTile({required this.session});
+
+  final TrainingSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final minutes = session.plannedMinutes;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(session.title, style: text.titleLarge),
+        if (minutes != null) ...[
+          const SizedBox(height: Space.xxs),
+          Text(l10n.planSessionMinutes(minutes), style: text.bodyMedium),
+        ],
+      ],
     );
   }
 }
