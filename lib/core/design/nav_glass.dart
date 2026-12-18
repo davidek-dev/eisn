@@ -162,22 +162,28 @@ class _GlassEdgePainter extends CustomPainter {
   final Color high;
   final Color low;
 
+  final Paint _edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = Sizes.hairline;
+  Size? _shaderSize;
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
+    if (_shaderSize != size) {
+      _shaderSize = size;
+      _edge.shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [high, low],
+      ).createShader(rect);
+    }
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         rect.deflate(Sizes.hairline / 2),
         Radius.circular(radius),
       ),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = Sizes.hairline
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [high, low],
-        ).createShader(rect),
+      _edge,
     );
   }
 

@@ -211,31 +211,35 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
                       ),
                     ),
                   ),
-                  AnimatedBuilder(
-                    animation: _position,
-                    builder: (context, _) {
-                      final motion = _currentMotion(
-                        reduceMotion: reduceMotion,
-                        restWidth: rest.width,
-                        itemWidth: itemWidth,
-                      );
-                      return _buttons(
-                        motion: motion,
-                        ringSize: rest,
-                        ringRadius: painter.ringRadius,
-                        color: (i) {
-                          final cover = motion.coverage(i);
-                          final selected =
-                              i == widget.selectedIndex &&
-                              style != NavHighlightStyle.dot;
-                          return Color.lerp(
-                            scheme.onSurfaceVariant,
-                            selected ? scheme.primary : scheme.onSurface,
-                            cover,
-                          )!;
-                        },
-                      );
-                    },
+                  // Icons repaint every spring frame; keep that off the
+                  // glass and the content behind it.
+                  RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: _position,
+                      builder: (context, _) {
+                        final motion = _currentMotion(
+                          reduceMotion: reduceMotion,
+                          restWidth: rest.width,
+                          itemWidth: itemWidth,
+                        );
+                        return _buttons(
+                          motion: motion,
+                          ringSize: rest,
+                          ringRadius: painter.ringRadius,
+                          color: (i) {
+                            final cover = motion.coverage(i);
+                            final selected =
+                                i == widget.selectedIndex &&
+                                style != NavHighlightStyle.dot;
+                            return Color.lerp(
+                              scheme.onSurfaceVariant,
+                              selected ? scheme.primary : scheme.onSurface,
+                              cover,
+                            )!;
+                          },
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -258,49 +262,52 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
         top: false,
         child: SizedBox(
           height: Sizes.navigationBar,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final geometry = DotBlockGeometry(
-                barWidth: constraints.maxWidth,
-                barHeight: Sizes.navigationBar,
-                itemCount: widget.items.length,
-              );
-              return AnimatedBuilder(
-                animation: _position,
-                builder: (context, _) {
-                  final motion = _currentMotion(
-                    reduceMotion: reduceMotion,
-                    restWidth: geometry.restSize.width,
-                    itemWidth: geometry.itemWidth,
-                  );
-                  return Stack(
-                    children: [
-                      _Highlight(
-                        motion: motion,
-                        geometry: geometry,
-                        direction: direction,
-                        color: accent,
-                      ),
-                      _buttons(
-                        motion: motion,
-                        ringSize: geometry.restSize,
-                        ringRadius: Radii.s,
-                        color: (i) => Color.lerp(
-                          theme.colorScheme.onSurfaceVariant,
-                          theme.scaffoldBackgroundColor,
-                          motion.overlap(i),
-                        )!,
-                        halo: (i) => motion.overlap(i) > 0
-                            ? accent.withValues(
-                                alpha: accent.a * motion.overlap(i),
-                              )
-                            : null,
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
+          // The block and icons repaint every spring frame.
+          child: RepaintBoundary(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final geometry = DotBlockGeometry(
+                  barWidth: constraints.maxWidth,
+                  barHeight: Sizes.navigationBar,
+                  itemCount: widget.items.length,
+                );
+                return AnimatedBuilder(
+                  animation: _position,
+                  builder: (context, _) {
+                    final motion = _currentMotion(
+                      reduceMotion: reduceMotion,
+                      restWidth: geometry.restSize.width,
+                      itemWidth: geometry.itemWidth,
+                    );
+                    return Stack(
+                      children: [
+                        _Highlight(
+                          motion: motion,
+                          geometry: geometry,
+                          direction: direction,
+                          color: accent,
+                        ),
+                        _buttons(
+                          motion: motion,
+                          ringSize: geometry.restSize,
+                          ringRadius: Radii.s,
+                          color: (i) => Color.lerp(
+                            theme.colorScheme.onSurfaceVariant,
+                            theme.scaffoldBackgroundColor,
+                            motion.overlap(i),
+                          )!,
+                          halo: (i) => motion.overlap(i) > 0
+                              ? accent.withValues(
+                                  alpha: accent.a * motion.overlap(i),
+                                )
+                              : null,
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       ),
