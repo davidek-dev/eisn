@@ -1,4 +1,5 @@
 import 'package:eisn/app.dart';
+import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/number_preview.dart';
 import 'package:eisn/core/design/theme.dart';
@@ -8,7 +9,6 @@ import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import 'features/plan/fake_training_session_repository.dart';
 
@@ -35,6 +35,9 @@ Widget _shell({required bool showNumberPreview}) => ProviderScope(
   ),
 );
 
+Finder _icon(EisnIconData icon) =>
+    find.byWidgetPredicate((w) => w is EisnIcon && w.icon == icon);
+
 void main() {
   testWidgets('starts on the today view', (tester) async {
     await tester.pumpWidget(_app());
@@ -52,14 +55,13 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final (icon, label) in [
-      (PhosphorIconsLight.calendarBlank, 'plan'),
-      (PhosphorIconsLight.personSimpleRun, 'run'),
-      (PhosphorIconsLight.barbell, 'strength'),
-      (PhosphorIconsLight.moon, 'sleep'),
-      (PhosphorIconsLight.personSimple, 'body'),
+      (EisnIcons.plan, 'plan'),
+      (EisnIcons.run, 'run'),
+      (EisnIcons.strength, 'strength'),
+      (EisnIcons.sleep, 'sleep'),
+      (EisnIcons.body, 'body'),
     ]) {
-      expect(find.byIcon(icon), findsOneWidget);
-      expect(icon.fontFamily, 'PhosphorLight');
+      expect(_icon(icon), findsOneWidget);
       expect(find.bySemanticsLabel(label), findsOneWidget);
     }
     semantics.dispose();
@@ -71,7 +73,7 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(PhosphorIconsLight.personSimpleRun));
+    await tester.tap(_icon(EisnIcons.run));
     await tester.pumpAndSettle();
 
     expect(find.text('coming in v0.3'), findsOneWidget);
@@ -86,7 +88,7 @@ void main() {
     expect(find.text('today'), findsOneWidget);
     expect(find.byType(NumberPreview), findsOneWidget);
 
-    await tester.tap(find.byIcon(PhosphorIconsLight.personSimpleRun));
+    await tester.tap(_icon(EisnIcons.run));
     await tester.pumpAndSettle();
 
     expect(find.byType(NumberPreview), findsNothing);

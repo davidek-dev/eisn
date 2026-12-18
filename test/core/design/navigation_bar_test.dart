@@ -1,4 +1,5 @@
 import 'package:eisn/core/design/dot_block.dart';
+import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/motion.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/theme.dart';
@@ -10,12 +11,15 @@ import 'package:material_ui/material_ui.dart';
 import 'contrast.dart';
 
 const _items = [
-  EisnNavigationItem(icon: Icons.calendar_today_outlined, label: 'plan'),
-  EisnNavigationItem(icon: Icons.directions_run_outlined, label: 'run'),
-  EisnNavigationItem(icon: Icons.fitness_center_outlined, label: 'strength'),
-  EisnNavigationItem(icon: Icons.bedtime_outlined, label: 'sleep'),
-  EisnNavigationItem(icon: Icons.accessibility_new_outlined, label: 'body'),
+  EisnNavigationItem(icon: EisnIcons.plan, label: 'plan'),
+  EisnNavigationItem(icon: EisnIcons.run, label: 'run'),
+  EisnNavigationItem(icon: EisnIcons.strength, label: 'strength'),
+  EisnNavigationItem(icon: EisnIcons.sleep, label: 'sleep'),
+  EisnNavigationItem(icon: EisnIcons.body, label: 'body'),
 ];
+
+Finder _icon(EisnIconData icon) =>
+    find.byWidgetPredicate((w) => w is EisnIcon && w.icon == icon);
 
 const _frame = Duration(milliseconds: 16);
 
@@ -80,12 +84,12 @@ void _narrow(WidgetTester tester, double width) {
   addTearDown(tester.view.reset);
 }
 
-double _iconCenterX(WidgetTester tester, IconData icon) =>
-    tester.getCenter(find.byIcon(icon)).dx;
+double _iconCenterX(WidgetTester tester, EisnIconData icon) =>
+    tester.getCenter(_icon(icon)).dx;
 
-double _iconScale(WidgetTester tester, IconData icon) {
+double _iconScale(WidgetTester tester, EisnIconData icon) {
   final transform = find.ancestor(
-    of: find.byIcon(icon),
+    of: _icon(icon),
     matching: find.byType(Transform),
   );
   return tester
@@ -94,11 +98,11 @@ double _iconScale(WidgetTester tester, IconData icon) {
       .getMaxScaleOnAxis();
 }
 
-Color? _iconColor(WidgetTester tester, IconData icon) =>
-    tester.widget<Icon>(find.byIcon(icon)).color;
+Color? _iconColor(WidgetTester tester, EisnIconData icon) =>
+    tester.widget<EisnIcon>(_icon(icon)).color;
 
-List<Shadow> _iconHalo(WidgetTester tester, IconData icon) =>
-    tester.widget<Icon>(find.byIcon(icon)).shadows ?? const [];
+Color? _iconHalo(WidgetTester tester, EisnIconData icon) =>
+    tester.widget<EisnIcon>(_icon(icon)).halo;
 
 void main() {
   final dark = EisnTheme.dark();
@@ -108,10 +112,10 @@ void main() {
     await tester.pumpWidget(const _Harness());
 
     for (final item in _items) {
-      expect(find.byIcon(item.icon), findsOneWidget);
+      expect(_icon(item.icon), findsOneWidget);
       expect(find.text(item.label), findsNothing);
       expect(
-        tester.widget<Icon>(find.byIcon(item.icon)).size,
+        tester.widget<EisnIcon>(_icon(item.icon)).size,
         Sizes.navigationIcon,
       );
     }
@@ -135,7 +139,7 @@ void main() {
       );
     }
 
-    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.tap(_icon(EisnIcons.sleep));
     await tester.pumpAndSettle();
 
     expect(
@@ -172,7 +176,7 @@ void main() {
     expect(ring, findsOneWidget);
     expect(
       tester.getCenter(ring).dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.calendar_today_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.plan)),
     );
     final decoration =
         tester.widget<DecoratedBox>(ring).decoration as BoxDecoration;
@@ -184,14 +188,14 @@ void main() {
     await tester.pump();
     expect(
       tester.getCenter(find.byKey(EisnNavigationBar.focusRingKey)).dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.run)),
     );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(
       _pillRect(tester).center.dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.run)),
     );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -199,7 +203,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       _pillRect(tester).center.dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.fitness_center_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.strength)),
     );
 
     // D-pad: arrows move focus, the centre (Select) key activates.
@@ -207,13 +211,13 @@ void main() {
     await tester.pump();
     expect(
       tester.getCenter(find.byKey(EisnNavigationBar.focusRingKey)).dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.sleep)),
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(
       _pillRect(tester).center.dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.sleep)),
     );
   });
 
@@ -236,7 +240,7 @@ void main() {
       final size = tester.getSize(
         find
             .ancestor(
-              of: find.byIcon(item.icon),
+              of: _icon(item.icon),
               matching: find.byType(GestureDetector),
             )
             .first,
@@ -255,7 +259,7 @@ void main() {
       findsNothing,
     );
 
-    await tester.press(find.byIcon(Icons.directions_run_outlined));
+    await tester.press(_icon(EisnIcons.run));
     await tester.pump(const Duration(milliseconds: 50));
 
     final material = Material.of(tester.element(bar));
@@ -281,13 +285,13 @@ void main() {
     );
 
     await tester.pumpWidget(const _Harness());
-    await tester.tap(find.byIcon(Icons.directions_run_outlined));
+    await tester.tap(_icon(EisnIcons.run));
     await tester.pumpAndSettle();
 
     expect(haptics, ['HapticFeedbackType.lightImpact']);
     expect(
       _pillRect(tester).center.dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.run)),
     );
   });
 
@@ -313,25 +317,16 @@ void main() {
   ) async {
     await tester.pumpWidget(const _Harness());
 
-    expect(
-      _iconColor(tester, Icons.calendar_today_outlined),
-      dark.scaffoldBackgroundColor,
-    );
+    expect(_iconColor(tester, EisnIcons.plan), dark.scaffoldBackgroundColor);
     for (final item in _items.skip(1)) {
       expect(_iconColor(tester, item.icon), scheme.onSurfaceVariant);
     }
 
-    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.tap(_icon(EisnIcons.sleep));
     await tester.pumpAndSettle();
 
-    expect(
-      _iconColor(tester, Icons.bedtime_outlined),
-      dark.scaffoldBackgroundColor,
-    );
-    expect(
-      _iconColor(tester, Icons.calendar_today_outlined),
-      scheme.onSurfaceVariant,
-    );
+    expect(_iconColor(tester, EisnIcons.sleep), dark.scaffoldBackgroundColor);
+    expect(_iconColor(tester, EisnIcons.plan), scheme.onSurfaceVariant);
   });
 
   testWidgets('slides the pill on a spring and stretches it while moving', (
@@ -339,9 +334,9 @@ void main() {
   ) async {
     await tester.pumpWidget(const _Harness());
     final start = _pillRect(tester);
-    final target = _iconCenterX(tester, Icons.fitness_center_outlined);
+    final target = _iconCenterX(tester, EisnIcons.strength);
 
-    await tester.tap(find.byIcon(Icons.fitness_center_outlined));
+    await tester.tap(_icon(EisnIcons.strength));
     await tester.pump();
 
     var maxWidth = 0.0;
@@ -373,9 +368,9 @@ void main() {
 
   testWidgets('settles within the spring duration budget', (tester) async {
     await tester.pumpWidget(const _Harness());
-    final target = _iconCenterX(tester, Icons.directions_run_outlined);
+    final target = _iconCenterX(tester, EisnIcons.run);
 
-    await tester.tap(find.byIcon(Icons.directions_run_outlined));
+    await tester.tap(_icon(EisnIcons.run));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 380));
 
@@ -387,47 +382,47 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const _Harness());
-    expect(_iconScale(tester, Icons.calendar_today_outlined), 1.0);
+    expect(_iconScale(tester, EisnIcons.plan), 1.0);
 
-    await tester.tap(find.byIcon(Icons.directions_run_outlined));
+    await tester.tap(_icon(EisnIcons.run));
     await tester.pump();
 
     var peak = 1.0;
     for (var t = 0; t < 40; t++) {
       await tester.pump(_frame);
-      final scale = _iconScale(tester, Icons.directions_run_outlined);
+      final scale = _iconScale(tester, EisnIcons.run);
       if (scale > peak) peak = scale;
     }
     expect(peak, closeTo(Motion.iconPop, 0.015));
 
     await tester.pumpAndSettle();
-    expect(_iconScale(tester, Icons.directions_run_outlined), 1.0);
+    expect(_iconScale(tester, EisnIcons.run), 1.0);
   });
 
   testWidgets('does not pop icons the pill only passes over', (tester) async {
     await tester.pumpWidget(const _Harness());
 
-    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.tap(_icon(EisnIcons.sleep));
     await tester.pump();
 
     var peak = 1.0;
     for (var t = 0; t < 40; t++) {
       await tester.pump(_frame);
-      final scale = _iconScale(tester, Icons.bedtime_outlined);
+      final scale = _iconScale(tester, EisnIcons.sleep);
       if (scale > peak) peak = scale;
-      expect(_iconScale(tester, Icons.directions_run_outlined), 1.0);
-      expect(_iconScale(tester, Icons.fitness_center_outlined), 1.0);
+      expect(_iconScale(tester, EisnIcons.run), 1.0);
+      expect(_iconScale(tester, EisnIcons.strength), 1.0);
     }
     expect(peak, greaterThan(1.0));
 
     await tester.pumpAndSettle();
-    expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
+    expect(_iconScale(tester, EisnIcons.sleep), 1.0);
   });
 
   testWidgets('retargets mid-move without the pill jumping', (tester) async {
     await tester.pumpWidget(const _Harness());
 
-    await tester.tap(find.byIcon(Icons.accessibility_new_outlined));
+    await tester.tap(_icon(EisnIcons.body));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 84));
     final earlier = _pillRect(tester);
@@ -435,7 +430,7 @@ void main() {
     final before = _pillRect(tester);
     expect(before.width, greaterThan(_restSize(tester).width));
 
-    await tester.tap(find.byIcon(Icons.directions_run_outlined));
+    await tester.tap(_icon(EisnIcons.run));
     await tester.pump(_frame);
     final after = _pillRect(tester);
     expect((after.width - before.width).abs(), lessThan(2));
@@ -447,7 +442,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       _pillRect(tester).center.dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.directions_run_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.run)),
     );
     expect(_pillRect(tester).size, _about(_restSize(tester)));
   });
@@ -457,14 +452,12 @@ void main() {
   ) async {
     await tester.pumpWidget(const _Harness(textDirection: TextDirection.rtl));
 
-    final plan = tester.getCenter(find.byIcon(Icons.calendar_today_outlined));
-    final body = tester.getCenter(
-      find.byIcon(Icons.accessibility_new_outlined),
-    );
+    final plan = tester.getCenter(_icon(EisnIcons.plan));
+    final body = tester.getCenter(_icon(EisnIcons.body));
     expect(plan.dx, greaterThan(body.dx));
     expect(_pillRect(tester).center.dx, moreOrLessEquals(plan.dx));
 
-    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.tap(_icon(EisnIcons.sleep));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
     // Mid-move, the extra width reaches ahead, toward the left.
@@ -476,39 +469,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       _pillRect(tester).center.dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.sleep)),
     );
-    expect(
-      _iconColor(tester, Icons.bedtime_outlined),
-      dark.scaffoldBackgroundColor,
-    );
+    expect(_iconColor(tester, EisnIcons.sleep), dark.scaffoldBackgroundColor);
   });
 
   testWidgets('changes instantly when animations are disabled', (tester) async {
     await tester.pumpWidget(const _Harness(disableAnimations: true));
 
-    await tester.tap(find.byIcon(Icons.bedtime_outlined));
+    await tester.tap(_icon(EisnIcons.sleep));
     await tester.pump();
 
     final rect = _pillRect(tester);
     expect(
       rect.center.dx,
-      moreOrLessEquals(_iconCenterX(tester, Icons.bedtime_outlined)),
+      moreOrLessEquals(_iconCenterX(tester, EisnIcons.sleep)),
     );
     expect(rect.size, _about(_restSize(tester)));
-    expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
-    expect(
-      _iconColor(tester, Icons.bedtime_outlined),
-      dark.scaffoldBackgroundColor,
-    );
-    expect(
-      _iconColor(tester, Icons.calendar_today_outlined),
-      scheme.onSurfaceVariant,
-    );
+    expect(_iconScale(tester, EisnIcons.sleep), 1.0);
+    expect(_iconColor(tester, EisnIcons.sleep), dark.scaffoldBackgroundColor);
+    expect(_iconColor(tester, EisnIcons.plan), scheme.onSurfaceVariant);
 
     await tester.pump(_frame);
     expect(_pillRect(tester), rect);
-    expect(_iconScale(tester, Icons.bedtime_outlined), 1.0);
+    expect(_iconScale(tester, EisnIcons.sleep), 1.0);
   });
 
   for (final light in [false, true]) {
@@ -523,12 +507,12 @@ void main() {
 
         final bar = tester.getRect(find.byType(EisnNavigationBar));
         for (final item in _items) {
-          await tester.tap(find.byIcon(item.icon));
+          await tester.tap(_icon(item.icon));
           await tester.pumpAndSettle();
           final rect = _pillRect(tester);
           expect(
             rect.center,
-            offsetMoreOrLessEquals(tester.getCenter(find.byIcon(item.icon))),
+            offsetMoreOrLessEquals(tester.getCenter(_icon(item.icon))),
           );
           expect(bar.contains(rect.topLeft), isTrue);
           expect(bar.contains(rect.bottomRight), isTrue);
@@ -543,7 +527,7 @@ void main() {
         await tester.pumpWidget(_Harness(light: light));
 
         expect(
-          _iconColor(tester, Icons.calendar_today_outlined),
+          _iconColor(tester, EisnIcons.plan),
           theme.scaffoldBackgroundColor,
         );
         for (final item in _items.skip(1)) {
@@ -551,17 +535,17 @@ void main() {
             _iconColor(tester, item.icon),
             theme.colorScheme.onSurfaceVariant,
           );
-          expect(_iconHalo(tester, item.icon), isEmpty);
+          expect(_iconHalo(tester, item.icon), isNull);
         }
 
-        await tester.tap(find.byIcon(Icons.bedtime_outlined));
+        await tester.tap(_icon(EisnIcons.sleep));
         await tester.pumpAndSettle();
         expect(
-          _iconColor(tester, Icons.bedtime_outlined),
+          _iconColor(tester, EisnIcons.sleep),
           theme.scaffoldBackgroundColor,
         );
         expect(
-          _iconColor(tester, Icons.calendar_today_outlined),
+          _iconColor(tester, EisnIcons.plan),
           theme.colorScheme.onSurfaceVariant,
         );
       });
@@ -571,25 +555,14 @@ void main() {
       ) async {
         await tester.pumpWidget(_Harness(light: light));
 
-        final halo = _iconHalo(tester, Icons.calendar_today_outlined);
-        expect(halo, isNotEmpty);
-        for (final shadow in halo) {
-          expect(shadow.color, theme.colorScheme.primary);
-          expect(
-            shadow.offset.distance,
-            moreOrLessEquals(Sizes.navigationIconHalo),
-          );
-        }
-        // Spread all around the glyph.
-        final sum = halo.fold(Offset.zero, (a, s) => a + s.offset);
-        expect(sum.distance, moreOrLessEquals(0));
+        expect(_iconHalo(tester, EisnIcons.plan), theme.colorScheme.primary);
       });
 
       testWidgets('keeps icons muted until the dots reach them', (
         tester,
       ) async {
         await tester.pumpWidget(_Harness(light: light));
-        await tester.tap(find.byIcon(Icons.accessibility_new_outlined));
+        await tester.tap(_icon(EisnIcons.body));
         await tester.pump();
 
         var outlined = 0;
@@ -597,8 +570,8 @@ void main() {
           await tester.pump(_frame);
           final block = _pillRect(tester);
           for (final item in _items) {
-            final icon = tester.getRect(find.byIcon(item.icon));
-            if (_iconHalo(tester, item.icon).isNotEmpty) {
+            final icon = tester.getRect(_icon(item.icon));
+            if (_iconHalo(tester, item.icon) != null) {
               outlined++;
               expect(block.inflate(0.5).overlaps(icon), isTrue);
             }
@@ -614,7 +587,7 @@ void main() {
         final centres = [
           for (final item in _items) _iconCenterX(tester, item.icon),
         ];
-        await tester.tap(find.byIcon(Icons.bedtime_outlined));
+        await tester.tap(_icon(EisnIcons.sleep));
         await tester.pump();
 
         var sawGap = false;
@@ -648,7 +621,7 @@ void main() {
       ) async {
         await tester.pumpWidget(_Harness(light: light));
         final rest = _restSize(tester);
-        await tester.tap(find.byIcon(Icons.fitness_center_outlined));
+        await tester.tap(_icon(EisnIcons.strength));
         await tester.pump();
 
         var maxWidth = 0.0;
@@ -683,8 +656,8 @@ void main() {
             );
             final bar = tester.getRect(find.byType(EisnNavigationBar));
 
-            Future<void> moveTo(IconData icon) async {
-              await tester.tap(find.byIcon(icon));
+            Future<void> moveTo(EisnIconData icon) async {
+              await tester.tap(_icon(icon));
               await tester.pump();
               for (var t = 0; t < 40; t++) {
                 await tester.pump(_frame);
@@ -699,8 +672,8 @@ void main() {
               );
             }
 
-            await moveTo(Icons.accessibility_new_outlined);
-            await moveTo(Icons.calendar_today_outlined);
+            await moveTo(EisnIcons.body);
+            await moveTo(EisnIcons.plan);
             expect(tester.takeException(), isNull);
           },
         );

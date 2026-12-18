@@ -18,7 +18,6 @@ dependencies:
   go_router: ^18.2.1
   intl: any
   material_ui: ^1.11.0
-  phosphoricons_flutter: ^1.1.1
   riverpod_annotation: ^4.0.8
 
 dev_dependencies:
@@ -35,6 +34,8 @@ flutter:
 
   assets:
     - assets/fonts/doto/OFL.txt
+    - assets/icons/phosphor/LICENSE
+    - assets/icons/hugeicons/LICENSE
 
   # Dot-matrix face for numbers and accents only. SIL OFL 1.1, see
   # assets/fonts/doto/OFL.txt.

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../core/design/icons.dart';
 import '../../core/design/navigation_bar.dart';
 import '../../core/design/number_preview.dart';
 import '../../l10n/app_localizations.dart';
@@ -46,29 +46,16 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: EisnNavigationBar(
         selectedIndex: _index,
         onSelected: (i) => setState(() => _index = i),
-        // Phosphor, light weight: thin geometric lines that match the
-        // wordmark.
+        // Thin line icons that match the wordmark, see [EisnIcons].
         items: [
+          EisnNavigationItem(icon: EisnIcons.plan, label: l10n.sectionPlan),
+          EisnNavigationItem(icon: EisnIcons.run, label: l10n.sectionRun),
           EisnNavigationItem(
-            icon: PhosphorIconsLight.calendarBlank,
-            label: l10n.sectionPlan,
-          ),
-          EisnNavigationItem(
-            icon: PhosphorIconsLight.personSimpleRun,
-            label: l10n.sectionRun,
-          ),
-          EisnNavigationItem(
-            icon: PhosphorIconsLight.barbell,
+            icon: EisnIcons.strength,
             label: l10n.sectionStrength,
           ),
-          EisnNavigationItem(
-            icon: PhosphorIconsLight.moon,
-            label: l10n.sectionSleep,
-          ),
-          EisnNavigationItem(
-            icon: PhosphorIconsLight.personSimple,
-            label: l10n.sectionBody,
-          ),
+          EisnNavigationItem(icon: EisnIcons.sleep, label: l10n.sectionSleep),
+          EisnNavigationItem(icon: EisnIcons.body, label: l10n.sectionBody),
         ],
       ),
     );

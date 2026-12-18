@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'dot_block.dart';
+import 'icons.dart';
 import 'motion.dart';
 import 'tokens.dart';
 
@@ -16,7 +17,7 @@ class EisnNavigationItem {
 
   /// Outlined icon. Muted when inactive; drawn inside the highlight when
   /// active.
-  final IconData icon;
+  final EisnIconData icon;
 
   /// Read by screen readers and shown as a tooltip; never drawn in the bar.
   final String label;
@@ -297,15 +298,6 @@ class _Highlight extends StatelessWidget {
   }
 }
 
-/// Offsets of the outline copies, evenly around the glyph.
-final List<Offset> _haloOffsets = [
-  for (var i = 0; i < Sizes.navigationIconHaloSteps; i++)
-    Offset.fromDirection(
-      i * 2 * math.pi / Sizes.navigationIconHaloSteps,
-      Sizes.navigationIconHalo,
-    ),
-];
-
 class _NavigationButton extends StatefulWidget {
   const _NavigationButton({
     required this.item,
@@ -393,16 +385,11 @@ class _NavigationButtonState extends State<_NavigationButton> {
                     ),
                   Transform.scale(
                     scale: widget.scale,
-                    child: Icon(
+                    child: EisnIcon(
                       widget.item.icon,
                       size: Sizes.navigationIcon,
                       color: widget.color,
-                      shadows: halo == null
-                          ? null
-                          : [
-                              for (final offset in _haloOffsets)
-                                Shadow(color: halo, offset: offset),
-                            ],
+                      halo: halo,
                     ),
                   ),
                 ],
