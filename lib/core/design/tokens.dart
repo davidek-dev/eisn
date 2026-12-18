@@ -94,6 +94,75 @@ abstract final class Sizes {
   /// Crisp copies that trace the icon outline, evenly around the glyph.
   /// Sixteen keep diagonal edges smooth without a blur.
   static const int navigationIconHaloSteps = 16;
+
+  /// Diameter of the eisn. dot under the active navigation icon.
+  static const double navigationDot = Space.xs;
+
+  /// Height of the accent light strip along the bottom edge of a backlit
+  /// navigation segment.
+  static const double navigationLightStrip = 2;
+
+  /// Thin line for glass edges and segment dividers.
+  static const double hairline = 0.75;
+}
+
+/// Frosted glass for the floating navigation bar.
+///
+/// The bar blurs what scrolls behind it and lays a translucent fill on
+/// top. The selected segment is a lens: a brighter, clearer piece of glass.
+/// Fills are chosen so the accent and the foreground keep 3:1 or more
+/// against the glass over the background of their mode
+/// (`test/core/design/navigation_glass_test.dart` checks this).
+abstract final class Glass {
+  /// Blur of the content behind the bar, as a Gaussian sigma.
+  static const double blur = Space.m;
+
+  /// Dark mode: the surface at about 62 %.
+  static const Color darkFill = Color(0x9E141416);
+
+  /// Dark mode lens: white at 10 % over the fill.
+  static const Color darkLens = Color(0x1AFFFFFF);
+
+  /// Dark mode edge light at the top of the glass, fading to [darkEdgeLow]
+  /// at the bottom.
+  static const Color darkEdgeHigh = Color(0x47FFFFFF);
+  static const Color darkEdgeLow = Color(0x0DFFFFFF);
+
+  /// Dark mode segment dividers.
+  static const Color darkDivider = Color(0x1FFFFFFF);
+
+  /// Dark mode drop shadow under the bar.
+  static const Color darkShadow = Color(0x8C000000);
+
+  /// Light mode: white at about 72 %.
+  static const Color lightFill = Color(0xB8FFFFFF);
+
+  /// Light mode lens: almost opaque white, lifted by a soft shadow.
+  static const Color lightLens = Color(0xF2FFFFFF);
+
+  /// Light mode edge: bright at the top, a faint dark line at the bottom.
+  static const Color lightEdgeHigh = Color(0xFFFFFFFF);
+  static const Color lightEdgeLow = Color(0x1A000000);
+
+  /// Light mode segment dividers.
+  static const Color lightDivider = Color(0x1A000000);
+
+  /// Light mode drop shadow under the bar and the lens.
+  static const Color lightShadow = Color(0x24000000);
+
+  /// Blur of the drop shadow, as a Gaussian sigma.
+  static const double shadowBlur = Space.m;
+
+  /// How far the drop shadow sits below the bar.
+  static const double shadowOffset = Space.xs;
+
+  /// Strongest accent alpha of the backlight, at the bottom edge of the
+  /// segment, in dark mode. It fades out at the icon's centre.
+  static const double darkBacklight = 0.55;
+
+  /// Light mode backlight: weaker, so the accent icon keeps its contrast
+  /// where it reaches into the glow.
+  static const double lightBacklight = 0.3;
 }
 
 /// Modular type scale with the golden ratio.

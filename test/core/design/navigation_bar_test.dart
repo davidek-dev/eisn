@@ -1,6 +1,7 @@
 import 'package:eisn/core/design/dot_block.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/motion.dart';
+import 'package:eisn/core/design/nav_highlight_style.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/design/tokens.dart';
@@ -51,6 +52,9 @@ class _HarnessState extends State<_Harness> {
           data: MediaQueryData(disableAnimations: widget.disableAnimations),
           child: Scaffold(
             bottomNavigationBar: EisnNavigationBar(
+              // Candidate D; the glass candidates are covered in
+              // navigation_glass_test.dart.
+              style: NavHighlightStyle.dotMatrix,
               items: _items,
               selectedIndex: index,
               onSelected: (i) => setState(() => index = i),
