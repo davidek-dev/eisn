@@ -1,10 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/design/backdrop_sample.dart';
-import '../../core/design/highlight_style_picker.dart';
 import '../../core/design/icons.dart';
-import '../../core/design/nav_highlight_style.dart';
 import '../../core/design/navigation_bar.dart';
 import '../../core/design/number_preview.dart';
 import '../../l10n/app_localizations.dart';
@@ -19,9 +16,8 @@ import 'placeholder_screen.dart';
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.showNumberPreview = kDebugMode});
 
-  /// Shows the [HighlightStylePicker], the number style [NumberPreview] and
-  /// a [BackdropSample] under the plan tab. Debug builds only; EIS-6
-  /// replaces them with the component gallery.
+  /// Shows the number style [NumberPreview] under the plan tab. Debug
+  /// builds only; EIS-6 replaces it with the component gallery.
   final bool showNumberPreview;
 
   @override
@@ -30,7 +26,6 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
-  NavHighlightStyle _highlightStyle = NavHighlightStyle.glass;
 
   @override
   Widget build(BuildContext context) {
@@ -42,17 +37,9 @@ class _HomeShellState extends State<HomeShell> {
           padding: EdgeInsets.only(
             bottom: MediaQuery.paddingOf(context).bottom,
           ),
-          child: Column(
+          child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const TodayScreen(),
-              HighlightStylePicker(
-                value: _highlightStyle,
-                onChanged: (style) => setState(() => _highlightStyle = style),
-              ),
-              const NumberPreview(),
-              const BackdropSample(),
-            ],
+            children: [TodayScreen(), NumberPreview()],
           ),
         ),
       ),
@@ -68,7 +55,6 @@ class _HomeShellState extends State<HomeShell> {
       body: SafeArea(bottom: false, child: body),
       bottomNavigationBar: EisnNavigationBar(
         selectedIndex: _index,
-        style: _highlightStyle,
         onSelected: (i) => setState(() => _index = i),
         // Thin line icons that match the wordmark, see [EisnIcons].
         items: [

@@ -90,20 +90,6 @@ void main() {
     test('navigation icons are larger than default icons', () {
       expect(Sizes.navigationIcon, greaterThan(Sizes.icon));
     });
-
-    test('the navigation dot block wraps the icon and fits a narrow phone', () {
-      expect(Sizes.navigationHighlight, 44);
-      expect(Sizes.navigationHighlight, greaterThan(Sizes.navigationIcon));
-      // Five items on a 360 dp wide phone are 72 dp each.
-      expect(Sizes.navigationHighlight, lessThan(360 / 5));
-      expect(Sizes.navigationHighlight, lessThan(Sizes.navigationBar));
-    });
-
-    test('the icon outline is thinner than the gap between dots', () {
-      const gap = Sizes.navigationDotPitch * (1 - Sizes.navigationDotFill);
-      expect(Sizes.navigationIconHalo, greaterThan(0));
-      expect(Sizes.navigationIconHalo, lessThanOrEqualTo(gap * 2));
-    });
   });
 
   group('EisnColors contrast (WCAG AA)', () {

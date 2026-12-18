@@ -66,43 +66,7 @@ abstract final class Sizes {
   /// bar shows icons only, without labels.
   static const double navigationIcon = 28;
 
-  /// Side of the dot-matrix block behind the active navigation icon, at
-  /// rest (44): the icon plus [Space.s] on each side.
-  static const double navigationHighlight = navigationIcon + 2 * Space.s;
-
-  /// Dots along each side of the resting block.
-  static const int navigationDots = 8;
-
-  /// Distance between dot centres (5.5). Doto spaces its dots a tenth of
-  /// the em apart, so this is Doto's pitch at [Space.xxl], and the block
-  /// holds a whole number of dots.
-  static const double navigationDotPitch = navigationHighlight / navigationDots;
-
-  /// Dot diameter as a fraction of the pitch. 0.8 covers about half of the
-  /// block (pi x 0.8^2 / 4 = 0.50), between Doto's dots at weights 700 and
-  /// 800, so the field reads as solid enough behind the icon.
-  static const double navigationDotFill = 0.8;
-
-  /// Size of the dots under the active icon, as a fraction of the full
-  /// dot, so the icon reads clearly over a lighter field.
-  static const double navigationDotUnderIcon = 0.5;
-
-  /// Width of the accent outline around the active icon's strokes, so the
-  /// icon stays legible where it crosses the gaps between dots.
-  static const double navigationIconHalo = Space.xxs / 2;
-
-  /// Crisp copies that trace the icon outline, evenly around the glyph.
-  /// Sixteen keep diagonal edges smooth without a blur.
-  static const int navigationIconHaloSteps = 16;
-
-  /// Diameter of the eisn. dot under the active navigation icon.
-  static const double navigationDot = Space.xs;
-
-  /// Height of the accent light strip along the bottom edge of a backlit
-  /// navigation segment.
-  static const double navigationLightStrip = 2;
-
-  /// Thin line for glass edges and segment dividers.
+  /// Thin line for the glass edge.
   static const double hairline = 0.75;
 }
 
@@ -128,9 +92,6 @@ abstract final class Glass {
   static const Color darkEdgeHigh = Color(0x47FFFFFF);
   static const Color darkEdgeLow = Color(0x0DFFFFFF);
 
-  /// Dark mode segment dividers.
-  static const Color darkDivider = Color(0x1FFFFFFF);
-
   /// Dark mode drop shadow under the bar.
   static const Color darkShadow = Color(0x8C000000);
 
@@ -144,9 +105,6 @@ abstract final class Glass {
   static const Color lightEdgeHigh = Color(0xFFFFFFFF);
   static const Color lightEdgeLow = Color(0x1A000000);
 
-  /// Light mode segment dividers.
-  static const Color lightDivider = Color(0x1A000000);
-
   /// Light mode drop shadow under the bar and the lens.
   static const Color lightShadow = Color(0x24000000);
 
@@ -155,14 +113,6 @@ abstract final class Glass {
 
   /// How far the drop shadow sits below the bar.
   static const double shadowOffset = Space.xs;
-
-  /// Strongest accent alpha of the backlight, at the bottom edge of the
-  /// segment, in dark mode. It fades out at the icon's centre.
-  static const double darkBacklight = 0.55;
-
-  /// Light mode backlight: weaker, so the accent icon keeps its contrast
-  /// where it reaches into the glow.
-  static const double lightBacklight = 0.3;
 }
 
 /// Modular type scale with the golden ratio.

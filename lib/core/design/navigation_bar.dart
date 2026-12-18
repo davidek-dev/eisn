@@ -5,11 +5,9 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'dot_block.dart';
 import 'icons.dart';
 import 'motion.dart';
 import 'nav_glass.dart';
-import 'nav_highlight_style.dart';
 import 'tokens.dart';
 
 /// One destination of [EisnNavigationBar].
@@ -17,7 +15,7 @@ import 'tokens.dart';
 class EisnNavigationItem {
   const EisnNavigationItem({required this.icon, required this.label});
 
-  /// Outlined icon. Muted when inactive; drawn inside the highlight when
+  /// Outlined icon. Muted when inactive; accent inside the lens when
   /// active.
   final EisnIconData icon;
 
@@ -25,36 +23,32 @@ class EisnNavigationItem {
   final String label;
 }
 
-/// Icon-only bottom navigation with a selected-tab highlight that springs
-/// between items.
+/// Icon-only bottom navigation on floating frosted glass, with a brighter
+/// glass lens behind the selected tab that springs between items.
 ///
-/// The [style] picks how the selected tab is marked (see
-/// [NavHighlightStyle]). Glass styles float the bar as frosted glass above
-/// the gesture area, inset from the screen edges, so content scrolls
-/// behind it (use `Scaffold.extendBody`). [NavHighlightStyle.dotMatrix]
-/// keeps the flat bar with the dot-matrix block (see [DotBlockGeometry]).
+/// The bar floats above the gesture area, inset from the screen edges, so
+/// content scrolls behind it (use `Scaffold.extendBody`). The selected
+/// icon turns accent; the others stay muted.
 ///
-/// On a new selection the highlight slides to the next item on a spring,
+/// On a new selection the lens slides to the next item on a spring,
 /// stretching toward where it is going and settling back with a slight
 /// overshoot, while the new icon pops and returns to rest. No ink ripple.
-/// Taps give a light impact. With reduced motion the highlight jumps
-/// without stretch, spring or pop, and glass styles fade it in quickly.
+/// Taps give a light impact. With reduced motion the lens jumps without
+/// stretch, spring or pop and fades in quickly.
 ///
 /// Screen readers hear the label, the selected state and the tab position.
 /// With a keyboard or D-pad, Tab moves focus, Enter or Space selects, and
 /// the focused item shows an outline ring in the foreground colour around
-/// the highlight.
+/// the lens.
 class EisnNavigationBar extends StatefulWidget {
   const EisnNavigationBar({
     required this.items,
     required this.selectedIndex,
     required this.onSelected,
-    this.style = NavHighlightStyle.glass,
     super.key,
   });
 
-  /// Finds the highlight in tests: the dot block, or the indicator layer
-  /// of a glass style.
+  /// Finds the lens layer in tests.
   static const Key highlightKey = ValueKey('eisn-navigation-highlight');
 
   /// Finds the keyboard focus ring in tests.
@@ -63,7 +57,6 @@ class EisnNavigationBar extends StatefulWidget {
   final List<EisnNavigationItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-  final NavHighlightStyle style;
 
   @override
   State<EisnNavigationBar> createState() => _EisnNavigationBarState();
@@ -71,13 +64,13 @@ class EisnNavigationBar extends StatefulWidget {
 
 class _EisnNavigationBarState extends State<EisnNavigationBar>
     with TickerProviderStateMixin {
-  /// Highlight position in item units: 0 is the centre of the first item.
+  /// Lens position in item units: 0 is the centre of the first item.
   late final AnimationController _position = AnimationController.unbounded(
     vsync: this,
     value: widget.selectedIndex.toDouble(),
   );
 
-  /// Opacity of a glass indicator; runs from 0 after a reduced-motion jump.
+  /// Opacity of the lens; runs from 0 after a reduced-motion jump.
   late final AnimationController _fade = AnimationController(
     vsync: this,
     duration: Motion.fast,
@@ -125,57 +118,13 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
     widget.onSelected(index);
   }
 
-  _HighlightMotion _currentMotion({
-    required bool reduceMotion,
-    required double restWidth,
-    required double itemWidth,
-  }) => _HighlightMotion(
-    position: reduceMotion ? widget.selectedIndex.toDouble() : _position.value,
-    velocity: reduceMotion ? 0 : _position.velocity,
-    restWidth: restWidth,
-    itemWidth: itemWidth,
-  );
-
-  Widget _buttons({
-    required _HighlightMotion motion,
-    required Color Function(int index) color,
-    required Size ringSize,
-    required double ringRadius,
-    Color? Function(int index)? halo,
-  }) {
-    return Row(
-      children: [
-        for (final (i, item) in widget.items.indexed)
-          Expanded(
-            child: _NavigationButton(
-              item: item,
-              ringSize: ringSize,
-              ringRadius: ringRadius,
-              hint: MaterialLocalizations.of(
-                context,
-              ).tabLabel(tabIndex: i + 1, tabCount: widget.items.length),
-              selected: i == widget.selectedIndex,
-              scale: i == widget.selectedIndex ? motion.iconScale(i) : 1,
-              color: color(i),
-              halo: halo?.call(i),
-              onTap: () => _select(i),
-            ),
-          ),
-      ],
-    );
-  }
-
   @override
-  Widget build(BuildContext context) =>
-      widget.style.isGlass ? _buildGlass(context) : _buildMatrix(context);
-
-  Widget _buildGlass(BuildContext context) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final direction = Directionality.of(context);
     final colors = GlassColors.of(theme.brightness);
-    final style = widget.style;
 
     return SafeArea(
       top: false,
@@ -185,8 +134,7 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
         child: LayoutBuilder(
           builder: (context, constraints) {
             final size = Size(constraints.maxWidth, Sizes.navigationBar);
-            final painter = NavIndicatorPainter.of(
-              style,
+            final painter = GlassLensPainter(
               motion: _motion,
               itemCount: widget.items.length,
               direction: direction,
@@ -194,11 +142,8 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
               colors: colors,
             );
             final rest = painter.restSize(size);
-            final itemWidth = size.width / widget.items.length;
             return GlassBar(
-              radius: style == NavHighlightStyle.backlit
-                  ? Radii.l
-                  : Sizes.navigationBar / 2,
+              radius: Sizes.navigationBar / 2,
               colors: colors,
               child: Stack(
                 fit: StackFit.expand,
@@ -217,26 +162,39 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
                     child: AnimatedBuilder(
                       animation: _position,
                       builder: (context, _) {
-                        final motion = _currentMotion(
-                          reduceMotion: reduceMotion,
-                          restWidth: rest.width,
-                          itemWidth: itemWidth,
+                        final motion = _HighlightMotion(
+                          reduceMotion
+                              ? widget.selectedIndex.toDouble()
+                              : _position.value,
                         );
-                        return _buttons(
-                          motion: motion,
-                          ringSize: rest,
-                          ringRadius: painter.ringRadius,
-                          color: (i) {
-                            final cover = motion.coverage(i);
-                            final selected =
-                                i == widget.selectedIndex &&
-                                style != NavHighlightStyle.dot;
-                            return Color.lerp(
-                              scheme.onSurfaceVariant,
-                              selected ? scheme.primary : scheme.onSurface,
-                              cover,
-                            )!;
-                          },
+                        return Row(
+                          children: [
+                            for (final (i, item) in widget.items.indexed)
+                              Expanded(
+                                child: _NavigationButton(
+                                  item: item,
+                                  ringSize: rest,
+                                  ringRadius: painter.ringRadius,
+                                  hint: MaterialLocalizations.of(context)
+                                      .tabLabel(
+                                        tabIndex: i + 1,
+                                        tabCount: widget.items.length,
+                                      ),
+                                  selected: i == widget.selectedIndex,
+                                  scale: i == widget.selectedIndex
+                                      ? motion.iconScale(i)
+                                      : 1,
+                                  color: Color.lerp(
+                                    scheme.onSurfaceVariant,
+                                    i == widget.selectedIndex
+                                        ? scheme.primary
+                                        : scheme.onSurface,
+                                    motion.coverage(i),
+                                  )!,
+                                  onTap: () => _select(i),
+                                ),
+                              ),
+                          ],
                         );
                       },
                     ),
@@ -249,176 +207,19 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
       ),
     );
   }
-
-  Widget _buildMatrix(BuildContext context) {
-    final theme = Theme.of(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final direction = Directionality.of(context);
-    final accent = theme.colorScheme.primary;
-
-    return ColoredBox(
-      color: theme.scaffoldBackgroundColor,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: Sizes.navigationBar,
-          // The block and icons repaint every spring frame.
-          child: RepaintBoundary(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final geometry = DotBlockGeometry(
-                  barWidth: constraints.maxWidth,
-                  barHeight: Sizes.navigationBar,
-                  itemCount: widget.items.length,
-                );
-                return AnimatedBuilder(
-                  animation: _position,
-                  builder: (context, _) {
-                    final motion = _currentMotion(
-                      reduceMotion: reduceMotion,
-                      restWidth: geometry.restSize.width,
-                      itemWidth: geometry.itemWidth,
-                    );
-                    return Stack(
-                      children: [
-                        _Highlight(
-                          motion: motion,
-                          geometry: geometry,
-                          direction: direction,
-                          color: accent,
-                        ),
-                        _buttons(
-                          motion: motion,
-                          ringSize: geometry.restSize,
-                          ringRadius: Radii.s,
-                          color: (i) => Color.lerp(
-                            theme.colorScheme.onSurfaceVariant,
-                            theme.scaffoldBackgroundColor,
-                            motion.overlap(i),
-                          )!,
-                          halo: (i) => motion.overlap(i) > 0
-                              ? accent.withValues(
-                                  alpha: accent.a * motion.overlap(i),
-                                )
-                              : null,
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
-/// Derives every animated value from the single spring, so the slide,
-/// stretch, pop and colour stay in step. Position and velocity are both
-/// continuous when the target changes mid-move, so nothing jumps.
-class _HighlightMotion {
-  const _HighlightMotion({
-    required this.position,
-    required this.velocity,
-    required this.restWidth,
-    required this.itemWidth,
-  });
-
-  /// Current highlight centre, in item units.
-  final double position;
-
-  /// Speed of the highlight centre, in items per second.
-  final double velocity;
-
-  /// Width of the highlight when it is still.
-  final double restWidth;
-
-  /// Width of one item, to turn item units into the block's size.
-  final double itemWidth;
-
-  /// -1 when moving toward the start edge, 1 toward the end edge.
-  double get direction => velocity.sign;
-
-  /// Extra width, growing with speed up to [Motion.pillStretch] of the
-  /// rest width, and gone when the highlight is still.
-  double get stretch =>
-      restWidth *
-      Motion.pillStretch *
-      math.min(1, velocity.abs() / Motion.pillStretchVelocity);
-
-  /// How far the highlight covers item [index], from 0 (not at all) to 1.
+/// Derives the icon pop and colour from the spring's position, so they
+/// stay in step with the lens.
+extension type const _HighlightMotion(double position) {
+  /// How far the lens covers item [index], from 0 (not at all) to 1.
   double coverage(int index) => (1 - (position - index).abs()).clamp(0.0, 1.0);
 
-  /// How far the resting block covers the icon of item [index], from 0
-  /// (the block's edge has not reached the icon) to 1 (centred on it).
-  /// Sharper than [coverage], so icons next to the block stay muted until
-  /// the dots actually reach them.
-  double overlap(int index) {
-    final reach = (restWidth + Sizes.navigationIcon) / 2;
-    final distance = (position - index).abs() * itemWidth;
-    return (1 - distance / reach).clamp(0.0, 1.0);
-  }
-
   /// Scale of item [index] if it is the selected one: pops to
-  /// [Motion.iconPop] as the highlight slides onto it and is back at 1 when
-  /// the highlight is centred.
+  /// [Motion.iconPop] as the lens slides onto it and is back at 1 when the
+  /// lens is centred.
   double iconScale(int index) =>
       1 + (Motion.iconPop - 1) * math.sin(math.pi * coverage(index));
-}
-
-class _Highlight extends StatelessWidget {
-  const _Highlight({
-    required this.motion,
-    required this.geometry,
-    required this.direction,
-    required this.color,
-  });
-
-  final _HighlightMotion motion;
-  final DotBlockGeometry geometry;
-  final TextDirection direction;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    // Velocity is in item units; turn it into a side of the screen so the
-    // extra width reaches ahead in both text directions.
-    final leading = direction == TextDirection.rtl
-        ? -motion.direction
-        : motion.direction;
-    final centreX = geometry.centreX(motion.position, direction);
-    final block = geometry.block(
-      centreX: centreX,
-      stretch: motion.stretch,
-      leading: leading,
-    );
-
-    return Positioned.fromRect(
-      rect: block,
-      child: IgnorePointer(
-        child: RepaintBoundary(
-          child: CustomPaint(
-            key: EisnNavigationBar.highlightKey,
-            painter: DotBlockPainter(
-              geometry: geometry,
-              block: block,
-              icons: [
-                for (var i = 0; i < geometry.itemCount; i++)
-                  if (motion.overlap(i) > 0)
-                    (
-                      x: geometry.centreX(i.toDouble(), direction),
-                      weight: motion.overlap(i),
-                    ),
-              ],
-              color: color,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _NavigationButton extends StatefulWidget {
@@ -430,16 +231,15 @@ class _NavigationButton extends StatefulWidget {
     required this.selected,
     required this.scale,
     required this.color,
-    required this.halo,
     required this.onTap,
   });
 
   final EisnNavigationItem item;
 
-  /// Size of the resting highlight, which the focus ring surrounds.
+  /// Size of the resting lens, which the focus ring surrounds.
   final Size ringSize;
 
-  /// Corner radius of the resting highlight.
+  /// Corner radius of the resting lens.
   final double ringRadius;
 
   /// Position for screen readers, such as "Tab 2 of 5".
@@ -447,9 +247,6 @@ class _NavigationButton extends StatefulWidget {
   final bool selected;
   final double scale;
   final Color color;
-
-  /// Colour of the outline around the icon's strokes, or null for none.
-  final Color? halo;
   final VoidCallback onTap;
 
   @override
@@ -471,7 +268,6 @@ class _NavigationButtonState extends State<_NavigationButton> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final halo = widget.halo;
 
     return Semantics(
       container: true,
@@ -495,7 +291,7 @@ class _NavigationButtonState extends State<_NavigationButton> {
                 children: [
                   if (_showFocus)
                     SizedBox.fromSize(
-                      // One [Space.xxs] outside the highlight.
+                      // One [Space.xxs] outside the lens.
                       size:
                           widget.ringSize +
                           const Offset(2 * Space.xxs, 2 * Space.xxs),
@@ -518,7 +314,6 @@ class _NavigationButtonState extends State<_NavigationButton> {
                       widget.item.icon,
                       size: Sizes.navigationIcon,
                       color: widget.color,
-                      halo: halo,
                     ),
                   ),
                 ],

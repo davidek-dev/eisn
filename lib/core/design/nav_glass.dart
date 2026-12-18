@@ -4,7 +4,6 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import 'motion.dart';
-import 'nav_highlight_style.dart';
 import 'tokens.dart';
 
 /// The [Glass] colours of one brightness.
@@ -15,9 +14,7 @@ class GlassColors {
     required this.lens,
     required this.edgeHigh,
     required this.edgeLow,
-    required this.divider,
     required this.shadow,
-    required this.backlight,
   });
 
   factory GlassColors.of(Brightness brightness) =>
@@ -28,9 +25,7 @@ class GlassColors {
     lens: Glass.darkLens,
     edgeHigh: Glass.darkEdgeHigh,
     edgeLow: Glass.darkEdgeLow,
-    divider: Glass.darkDivider,
     shadow: Glass.darkShadow,
-    backlight: Glass.darkBacklight,
   );
 
   static const GlassColors light = GlassColors(
@@ -38,20 +33,14 @@ class GlassColors {
     lens: Glass.lightLens,
     edgeHigh: Glass.lightEdgeHigh,
     edgeLow: Glass.lightEdgeLow,
-    divider: Glass.lightDivider,
     shadow: Glass.lightShadow,
-    backlight: Glass.lightBacklight,
   );
 
   final Color fill;
   final Color lens;
   final Color edgeHigh;
   final Color edgeLow;
-  final Color divider;
   final Color shadow;
-
-  /// Strongest accent alpha of the backlight in candidate B.
-  final double backlight;
 }
 
 /// Floating frosted-glass panel: a soft drop shadow outside, then one
@@ -192,7 +181,7 @@ class _GlassEdgePainter extends CustomPainter {
       old.radius != radius || old.high != high || old.low != low;
 }
 
-/// Live values of the navigation spring, read by the indicator painters on
+/// Live values of the navigation spring, read by [GlassLensPainter] on
 /// every frame without rebuilding widgets.
 class NavMotion extends ChangeNotifier {
   NavMotion({required this.position, required this.fade}) {
@@ -203,8 +192,8 @@ class NavMotion extends ChangeNotifier {
   /// Highlight centre in item units: 0 is the centre of the first item.
   final AnimationController position;
 
-  /// Opacity of the indicator: 1, or rising from 0 after a jump with
-  /// reduced motion.
+  /// Opacity of the lens: 1, or rising from 0 after a jump with reduced
+  /// motion.
   final Animation<double> fade;
 
   /// Speed of the highlight centre, in items per second.
@@ -222,10 +211,14 @@ class NavMotion extends ChangeNotifier {
   }
 }
 
-/// Paints the selected-tab indicator of a glass navigation bar, in the
-/// bar's own coordinates, following [motion] on every frame.
-abstract class NavIndicatorPainter extends CustomPainter {
-  NavIndicatorPainter({
+/// The selected-tab lens of the glass navigation bar: a clearer, brighter
+/// piece of glass behind the selected icon, painted in the bar's own
+/// coordinates and following [motion] on every frame.
+///
+/// While it moves it stretches toward where it is going and flattens a
+/// little, so it keeps its volume, then settles round.
+class GlassLensPainter extends CustomPainter {
+  GlassLensPainter({
     required this.motion,
     required this.itemCount,
     required this.direction,
@@ -233,65 +226,35 @@ abstract class NavIndicatorPainter extends CustomPainter {
     required this.colors,
   }) : super(repaint: motion);
 
-  /// The painter for [style], which must be a glass style.
-  factory NavIndicatorPainter.of(
-    NavHighlightStyle style, {
-    required NavMotion motion,
-    required int itemCount,
-    required TextDirection direction,
-    required Color accent,
-    required GlassColors colors,
-  }) => switch (style) {
-    NavHighlightStyle.glass => GlassLensPainter(
-      motion: motion,
-      itemCount: itemCount,
-      direction: direction,
-      accent: accent,
-      colors: colors,
-    ),
-    NavHighlightStyle.backlit => BacklightPainter(
-      motion: motion,
-      itemCount: itemCount,
-      direction: direction,
-      accent: accent,
-      colors: colors,
-    ),
-    NavHighlightStyle.dot => EisnDotPainter(
-      motion: motion,
-      itemCount: itemCount,
-      direction: direction,
-      accent: accent,
-      colors: colors,
-    ),
-    NavHighlightStyle.dotMatrix => throw ArgumentError.value(
-      style,
-      'style',
-      'not a glass style',
-    ),
-  };
-
   final NavMotion motion;
   final int itemCount;
   final TextDirection direction;
+
+  /// Colour of the selected icon, which the lens has to keep legible.
   final Color accent;
   final GlassColors colors;
 
-  /// Size of the indicator at rest in a bar of [size].
-  Size restSize(Size size);
+  final Paint _fill = Paint();
+  final Paint _shadow = Paint()
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, Space.xs);
+  final Paint _edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = Sizes.hairline;
+  Size? _shaderSize;
 
-  /// Corner radius of the keyboard focus ring around the resting
-  /// indicator.
-  double get ringRadius;
+  /// Size of the lens at rest in a bar of [size].
+  Size restSize(Size size) =>
+      Size(itemWidth(size) - 2 * Space.xs, size.height - 2 * Space.xs);
 
-  /// The indicator's main shape right now, in bar coordinates.
-  Rect indicatorRect(Size size);
+  /// Corner radius of the keyboard focus ring around the resting lens.
+  double get ringRadius => Radii.pill;
 
   /// Current opacity, from [NavMotion.fade].
   double get opacity => motion.fade.value;
 
   double itemWidth(Size size) => size.width / itemCount;
 
-  /// Centre of the highlight right now, from the left edge of the bar.
+  /// Centre of the lens right now, from the left edge of the bar.
   double centreX(Size size) {
     final fromStart = (motion.position.value + 0.5) * itemWidth(size);
     return direction == TextDirection.rtl ? size.width - fromStart : fromStart;
@@ -303,71 +266,25 @@ abstract class NavIndicatorPainter extends CustomPainter {
     return direction == TextDirection.rtl ? -sign : sign;
   }
 
-  /// A rest-[width] span centred on [centre], widened by [extra] on the
-  /// leading side and kept within [min] and [max].
-  (double, double) stretchedSpan(
-    double centre,
-    double width,
-    double extra, {
-    required double min,
-    required double max,
-  }) {
-    final left = centre - width / 2 - (leading < 0 ? extra : 0);
-    final right = centre + width / 2 + (leading > 0 ? extra : 0);
-    return (left.clamp(min, max), right.clamp(min, max));
-  }
-
-  @override
-  bool shouldRepaint(NavIndicatorPainter oldDelegate) =>
-      oldDelegate.runtimeType != runtimeType ||
-      oldDelegate.motion != motion ||
-      oldDelegate.itemCount != itemCount ||
-      oldDelegate.direction != direction ||
-      oldDelegate.accent != accent ||
-      oldDelegate.colors != colors;
-}
-
-/// A: a clearer, brighter glass lens behind the selected icon. It
-/// stretches toward where it is going and flattens a little, so it keeps
-/// its volume, then settles round.
-class GlassLensPainter extends NavIndicatorPainter {
-  GlassLensPainter({
-    required super.motion,
-    required super.itemCount,
-    required super.direction,
-    required super.accent,
-    required super.colors,
-  });
-
-  final Paint _fill = Paint();
-  final Paint _shadow = Paint()
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, Space.xs);
-  final Paint _edge = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = Sizes.hairline;
-  Size? _shaderSize;
-
-  @override
-  Size restSize(Size size) =>
-      Size(itemWidth(size) - 2 * Space.xs, size.height - 2 * Space.xs);
-
-  @override
-  double get ringRadius => Radii.pill;
-
-  @override
+  /// The lens right now, in bar coordinates: the rest size, widened on the
+  /// leading side and flattened with speed, and kept inside the bar.
   Rect indicatorRect(Size size) {
     final rest = restSize(size);
     final speed = motion.speed;
     final height = rest.height * (1 - Motion.lensSquash * speed);
-    final (left, right) = stretchedSpan(
-      centreX(size),
-      rest.width,
-      rest.width * Motion.pillStretch * speed,
-      min: Space.xxs,
-      max: size.width - Space.xxs,
-    );
+    final extra = rest.width * Motion.pillStretch * speed;
+    final centre = centreX(size);
+    final left = centre - rest.width / 2 - (leading < 0 ? extra : 0);
+    final right = centre + rest.width / 2 + (leading > 0 ? extra : 0);
+    const min = Space.xxs;
+    final max = size.width - Space.xxs;
     final top = (size.height - height) / 2;
-    return Rect.fromLTRB(left, top, right, top + height);
+    return Rect.fromLTRB(
+      left.clamp(min, max),
+      top,
+      right.clamp(min, max),
+      top + height,
+    );
   }
 
   @override
@@ -395,180 +312,12 @@ class GlassLensPainter extends NavIndicatorPainter {
     _edge.color = Color.fromRGBO(0, 0, 0, alpha);
     canvas.drawRRect(lens.deflate(Sizes.hairline / 2), _edge);
   }
-}
-
-/// B: hairline dividers cut the bar into segments. The selected segment is
-/// lit from its bottom edge: an accent strip with a glow that fades upward
-/// before it reaches the icon. The glow widens with speed and tints the
-/// dividers it passes, so light spills into the neighbours while it moves.
-class BacklightPainter extends NavIndicatorPainter {
-  BacklightPainter({
-    required super.motion,
-    required super.itemCount,
-    required super.direction,
-    required super.accent,
-    required super.colors,
-  }) : _glow = Paint()
-         ..shader = RadialGradient(
-           colors: [
-             for (final stop in glowStops)
-               accent.withValues(alpha: colors.backlight * stop.alpha),
-           ],
-           stops: [for (final stop in glowStops) stop.at],
-         ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1));
-
-  /// The glow's fall-off: alpha, as a fraction of [GlassColors.backlight],
-  /// at a distance from the strip, as a fraction of its reach.
-  static const List<({double at, double alpha})> glowStops = [
-    (at: 0, alpha: 1),
-    (at: 0.45, alpha: 0.3),
-    (at: 1, alpha: 0),
-  ];
-
-  /// Alpha of the glow at [distance] (a fraction of its reach) straight
-  /// above the strip, for a peak alpha of [peak].
-  static double glowAlphaAt(double distance, double peak) {
-    for (var i = 1; i < glowStops.length; i++) {
-      final a = glowStops[i - 1];
-      final b = glowStops[i];
-      if (distance <= b.at) {
-        final t = (distance - a.at) / (b.at - a.at);
-        return peak * (a.alpha + (b.alpha - a.alpha) * t.clamp(0.0, 1.0));
-      }
-    }
-    return 0;
-  }
-
-  final Paint _glow;
-  final Paint _strip = Paint();
-  final Paint _divider = Paint()..strokeWidth = Sizes.hairline;
-
-  /// Height of the glow above the bottom edge, as a fraction of the bar:
-  /// it fades out at the icon's centre.
-  static const double glowReach = 0.5;
-
-  /// Width of the strip at rest, as a fraction of the item.
-  static const double stripWidth = 0.5;
 
   @override
-  Size restSize(Size size) =>
-      Size(itemWidth(size) - 2 * Space.xs, size.height - 2 * Space.xs);
-
-  @override
-  double get ringRadius => Radii.m;
-
-  /// The light strip along the bottom edge.
-  @override
-  Rect indicatorRect(Size size) {
-    final width = itemWidth(size) * stripWidth;
-    final (left, right) = stretchedSpan(
-      centreX(size),
-      width,
-      width * Motion.pillStretch * motion.speed,
-      // Clear of the bar's rounded corners.
-      min: Space.m,
-      max: size.width - Space.m,
-    );
-    final bottom = size.height - Space.xxs;
-    return Rect.fromLTRB(
-      left,
-      bottom - Sizes.navigationLightStrip,
-      right,
-      bottom,
-    );
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final alpha = opacity;
-    final item = itemWidth(size);
-    final centre = centreX(size);
-    final speed = motion.speed;
-
-    // Dividers between segments, catching the light nearby.
-    for (var k = 1; k < itemCount; k++) {
-      final x = k * item;
-      final near = (1 - (x - centre).abs() / item).clamp(0.0, 1.0) * alpha;
-      _divider.color = Color.lerp(
-        colors.divider,
-        accent.withValues(alpha: colors.backlight),
-        near * near,
-      )!;
-      canvas.drawLine(
-        Offset(x, Space.m),
-        Offset(x, size.height - Space.m),
-        _divider,
-      );
-    }
-    if (alpha <= 0) return;
-
-    final strip = indicatorRect(size);
-    _glow.color = Color.fromRGBO(0, 0, 0, alpha);
-    canvas
-      ..save()
-      ..translate(strip.center.dx, size.height)
-      ..scale(item * (0.8 + 0.5 * speed), size.height * glowReach)
-      ..drawCircle(Offset.zero, 1, _glow)
-      ..restore();
-
-    _strip.color = accent.withValues(alpha: accent.a * alpha);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        strip,
-        const Radius.circular(Sizes.navigationLightStrip / 2),
-      ),
-      _strip,
-    );
-  }
-}
-
-/// C: the accent dot of the eisn. wordmark under the selected icon. Moving,
-/// it draws out into a drop with its tail behind, then settles round.
-class EisnDotPainter extends NavIndicatorPainter {
-  EisnDotPainter({
-    required super.motion,
-    required super.itemCount,
-    required super.direction,
-    required super.accent,
-    required super.colors,
-  });
-
-  final Paint _dot = Paint();
-
-  /// Centre of the dot below the bar's middle line.
-  static const double drop =
-      Sizes.navigationIcon / 2 + Space.xs + Sizes.navigationDot / 2;
-
-  @override
-  Size restSize(Size size) =>
-      const Size.square(Sizes.navigationIcon + 2 * Space.s);
-
-  @override
-  double get ringRadius => Radii.pill;
-
-  @override
-  Rect indicatorRect(Size size) {
-    const d = Sizes.navigationDot;
-    final speed = motion.speed;
-    final length = d + itemWidth(size) * Motion.dotStretch * speed;
-    final height = d * (1 - Motion.dotSquash * speed);
-    final head = centreX(size) + leading * d / 2;
-    final y = size.height / 2 + drop;
-    // The tail trails behind the head, against the direction of travel.
-    final left = leading > 0 ? head - length : head - (leading < 0 ? 0 : d / 2);
-    final right = leading < 0 ? head + length : left + length;
-    return Rect.fromLTRB(left, y - height / 2, right, y + height / 2);
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final alpha = opacity;
-    if (alpha <= 0) return;
-    final rect = indicatorRect(size);
-    _dot.color = accent.withValues(alpha: accent.a * alpha);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2)),
-      _dot,
-    );
-  }
+  bool shouldRepaint(GlassLensPainter oldDelegate) =>
+      oldDelegate.motion != motion ||
+      oldDelegate.itemCount != itemCount ||
+      oldDelegate.direction != direction ||
+      oldDelegate.accent != accent ||
+      oldDelegate.colors != colors;
 }

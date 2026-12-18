@@ -1,15 +1,12 @@
-import 'package:eisn/core/design/dot_block.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/motion.dart';
-import 'package:eisn/core/design/nav_highlight_style.dart';
+import 'package:eisn/core/design/nav_glass.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/design/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'contrast.dart';
 
 const _items = [
   EisnNavigationItem(icon: EisnIcons.plan, label: 'plan'),
@@ -28,12 +25,10 @@ class _Harness extends StatefulWidget {
   const _Harness({
     this.disableAnimations = false,
     this.textDirection = TextDirection.ltr,
-    this.light = false,
   });
 
   final bool disableAnimations;
   final TextDirection textDirection;
-  final bool light;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -45,16 +40,13 @@ class _HarnessState extends State<_Harness> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: widget.light ? EisnTheme.light() : EisnTheme.dark(),
+      theme: EisnTheme.dark(),
       home: Directionality(
         textDirection: widget.textDirection,
         child: MediaQuery(
           data: MediaQueryData(disableAnimations: widget.disableAnimations),
           child: Scaffold(
             bottomNavigationBar: EisnNavigationBar(
-              // Candidate D; the glass candidates are covered in
-              // navigation_glass_test.dart.
-              style: NavHighlightStyle.dotMatrix,
               items: _items,
               selectedIndex: index,
               onSelected: (i) => setState(() => index = i),
@@ -66,27 +58,23 @@ class _HarnessState extends State<_Harness> {
   }
 }
 
-final _block = find.byKey(EisnNavigationBar.highlightKey);
+final _layer = find.byKey(EisnNavigationBar.highlightKey);
 
-Rect _pillRect(WidgetTester tester) => tester.getRect(_block);
+GlassLensPainter _painter(WidgetTester tester) =>
+    tester.widget<CustomPaint>(_layer).painter! as GlassLensPainter;
 
-DotBlockPainter _painter(WidgetTester tester) =>
-    tester.widget<CustomPaint>(_block).painter! as DotBlockPainter;
+/// The lens right now, in global coordinates.
+Rect _pillRect(WidgetTester tester) => _painter(
+  tester,
+).indicatorRect(tester.getSize(_layer)).shift(tester.getTopLeft(_layer));
 
-Size _restSize(WidgetTester tester) => _painter(tester).geometry.restSize;
+Size _restSize(WidgetTester tester) =>
+    _painter(tester).restSize(tester.getSize(_layer));
 
 /// [size], give or take rounding.
 Matcher _about(Size size) => isA<Size>()
     .having((s) => s.width, 'width', moreOrLessEquals(size.width))
     .having((s) => s.height, 'height', moreOrLessEquals(size.height));
-
-/// Shrinks the test window to a narrow phone, [width] dp wide.
-void _narrow(WidgetTester tester, double width) {
-  tester.view
-    ..physicalSize = Size(width, 640)
-    ..devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
 
 double _iconCenterX(WidgetTester tester, EisnIconData icon) =>
     tester.getCenter(_icon(icon)).dx;
@@ -105,12 +93,8 @@ double _iconScale(WidgetTester tester, EisnIconData icon) {
 Color? _iconColor(WidgetTester tester, EisnIconData icon) =>
     tester.widget<EisnIcon>(_icon(icon)).color;
 
-Color? _iconHalo(WidgetTester tester, EisnIconData icon) =>
-    tester.widget<EisnIcon>(_icon(icon)).halo;
-
 void main() {
-  final dark = EisnTheme.dark();
-  final scheme = dark.colorScheme;
+  final scheme = EisnTheme.dark().colorScheme;
 
   testWidgets('shows large icons only, no visible labels', (tester) async {
     await tester.pumpWidget(const _Harness());
@@ -299,29 +283,26 @@ void main() {
     );
   });
 
-  testWidgets('draws a dot-matrix block in the accent behind the icon', (
+  testWidgets('draws the glass lens behind the active icon at rest', (
     tester,
   ) async {
     await tester.pumpWidget(const _Harness());
 
-    final painter = _painter(tester);
-    expect(painter.color, scheme.primary);
+    expect(_painter(tester).accent, scheme.primary);
     final rect = _pillRect(tester);
     expect(rect.size, _about(_restSize(tester)));
-    expect(rect.height, Sizes.navigationHighlight);
-    expect(rect.width, closeTo(Sizes.navigationHighlight, 2));
     expect(
-      painter.geometry.columns(painter.block),
-      hasLength(Sizes.navigationDots),
+      rect.center,
+      offsetMoreOrLessEquals(tester.getCenter(_icon(EisnIcons.plan))),
     );
   });
 
-  testWidgets('draws the active icon in the background colour, others muted', (
+  testWidgets('draws the active icon in the accent, others muted', (
     tester,
   ) async {
     await tester.pumpWidget(const _Harness());
 
-    expect(_iconColor(tester, EisnIcons.plan), dark.scaffoldBackgroundColor);
+    expect(_iconColor(tester, EisnIcons.plan), scheme.primary);
     for (final item in _items.skip(1)) {
       expect(_iconColor(tester, item.icon), scheme.onSurfaceVariant);
     }
@@ -329,7 +310,7 @@ void main() {
     await tester.tap(_icon(EisnIcons.sleep));
     await tester.pumpAndSettle();
 
-    expect(_iconColor(tester, EisnIcons.sleep), dark.scaffoldBackgroundColor);
+    expect(_iconColor(tester, EisnIcons.sleep), scheme.primary);
     expect(_iconColor(tester, EisnIcons.plan), scheme.onSurfaceVariant);
   });
 
@@ -475,7 +456,7 @@ void main() {
       _pillRect(tester).center.dx,
       moreOrLessEquals(_iconCenterX(tester, EisnIcons.sleep)),
     );
-    expect(_iconColor(tester, EisnIcons.sleep), dark.scaffoldBackgroundColor);
+    expect(_iconColor(tester, EisnIcons.sleep), scheme.primary);
   });
 
   testWidgets('changes instantly when animations are disabled', (tester) async {
@@ -491,235 +472,11 @@ void main() {
     );
     expect(rect.size, _about(_restSize(tester)));
     expect(_iconScale(tester, EisnIcons.sleep), 1.0);
-    expect(_iconColor(tester, EisnIcons.sleep), dark.scaffoldBackgroundColor);
+    expect(_iconColor(tester, EisnIcons.sleep), scheme.primary);
     expect(_iconColor(tester, EisnIcons.plan), scheme.onSurfaceVariant);
 
     await tester.pump(_frame);
     expect(_pillRect(tester), rect);
     expect(_iconScale(tester, EisnIcons.sleep), 1.0);
-  });
-
-  for (final light in [false, true]) {
-    final mode = light ? 'light' : 'dark';
-    final theme = light ? EisnTheme.light() : EisnTheme.dark();
-
-    group('dot block, $mode', () {
-      testWidgets('is centred on the active icon and inside the bar', (
-        tester,
-      ) async {
-        await tester.pumpWidget(_Harness(light: light));
-
-        final bar = tester.getRect(find.byType(EisnNavigationBar));
-        for (final item in _items) {
-          await tester.tap(_icon(item.icon));
-          await tester.pumpAndSettle();
-          final rect = _pillRect(tester);
-          expect(
-            rect.center,
-            offsetMoreOrLessEquals(tester.getCenter(_icon(item.icon))),
-          );
-          expect(bar.contains(rect.topLeft), isTrue);
-          expect(bar.contains(rect.bottomRight), isTrue);
-        }
-        expect(_painter(tester).color, theme.colorScheme.primary);
-        expect(tester.takeException(), isNull);
-      });
-
-      testWidgets('draws the icon inside in the background colour', (
-        tester,
-      ) async {
-        await tester.pumpWidget(_Harness(light: light));
-
-        expect(
-          _iconColor(tester, EisnIcons.plan),
-          theme.scaffoldBackgroundColor,
-        );
-        for (final item in _items.skip(1)) {
-          expect(
-            _iconColor(tester, item.icon),
-            theme.colorScheme.onSurfaceVariant,
-          );
-          expect(_iconHalo(tester, item.icon), isNull);
-        }
-
-        await tester.tap(_icon(EisnIcons.sleep));
-        await tester.pumpAndSettle();
-        expect(
-          _iconColor(tester, EisnIcons.sleep),
-          theme.scaffoldBackgroundColor,
-        );
-        expect(
-          _iconColor(tester, EisnIcons.plan),
-          theme.colorScheme.onSurfaceVariant,
-        );
-      });
-
-      testWidgets('outlines the active icon in the accent to keep it legible', (
-        tester,
-      ) async {
-        await tester.pumpWidget(_Harness(light: light));
-
-        expect(_iconHalo(tester, EisnIcons.plan), theme.colorScheme.primary);
-      });
-
-      testWidgets('keeps icons muted until the dots reach them', (
-        tester,
-      ) async {
-        await tester.pumpWidget(_Harness(light: light));
-        await tester.tap(_icon(EisnIcons.body));
-        await tester.pump();
-
-        var outlined = 0;
-        for (var t = 0; t < 30; t++) {
-          await tester.pump(_frame);
-          final block = _pillRect(tester);
-          for (final item in _items) {
-            final icon = tester.getRect(_icon(item.icon));
-            if (_iconHalo(tester, item.icon) != null) {
-              outlined++;
-              expect(block.inflate(0.5).overlaps(icon), isTrue);
-            }
-          }
-        }
-        expect(outlined, greaterThan(0));
-      });
-
-      testWidgets('keeps the small dots on the icons, not between them', (
-        tester,
-      ) async {
-        await tester.pumpWidget(_Harness(light: light));
-        final centres = [
-          for (final item in _items) _iconCenterX(tester, item.icon),
-        ];
-        await tester.tap(_icon(EisnIcons.sleep));
-        await tester.pump();
-
-        var sawGap = false;
-        for (var t = 0; t < 30; t++) {
-          await tester.pump(_frame);
-          final painter = _painter(tester);
-          // Small dots only ever sit on a real icon.
-          for (final icon in painter.icons) {
-            expect(centres.any((c) => (c - icon.x).abs() < 0.01), isTrue);
-          }
-          // When the block is between icons, its middle is full size.
-          final middle = _pillRect(tester).center.dx;
-          final clear = painter.icons.every(
-            (icon) =>
-                (icon.x - middle).abs() >
-                Sizes.navigationIcon / 2 + painter.geometry.pitchX,
-          );
-          final between = centres.every(
-            (c) => (c - middle).abs() > Sizes.navigationHighlight / 2,
-          );
-          if (between) {
-            sawGap = true;
-            expect(clear, isTrue);
-          }
-        }
-        expect(sawGap, isTrue);
-      });
-
-      testWidgets('stretches while moving and settles back to 8 x 8 dots', (
-        tester,
-      ) async {
-        await tester.pumpWidget(_Harness(light: light));
-        final rest = _restSize(tester);
-        await tester.tap(_icon(EisnIcons.strength));
-        await tester.pump();
-
-        var maxWidth = 0.0;
-        for (var t = 0; t < 40; t++) {
-          await tester.pump(_frame);
-          final rect = _pillRect(tester);
-          if (rect.width > maxWidth) maxWidth = rect.width;
-          expect(rect.height, moreOrLessEquals(rest.height));
-        }
-        expect(maxWidth, greaterThan(rest.width));
-        expect(
-          maxWidth,
-          lessThanOrEqualTo(rest.width * (1 + Motion.pillStretch) + 0.01),
-        );
-
-        await tester.pumpAndSettle();
-        expect(_pillRect(tester).size, _about(rest));
-        final painter = _painter(tester);
-        final columns = painter.geometry.columns(painter.block);
-        expect(columns, hasLength(Sizes.navigationDots));
-        expect(columns.every((c) => c.coverage == 1), isTrue);
-        expect(tester.takeException(), isNull);
-      });
-
-      for (final direction in TextDirection.values) {
-        testWidgets(
-          'stays inside a 360 dp bar while moving, ${direction.name}',
-          (tester) async {
-            _narrow(tester, 360);
-            await tester.pumpWidget(
-              _Harness(light: light, textDirection: direction),
-            );
-            final bar = tester.getRect(find.byType(EisnNavigationBar));
-
-            Future<void> moveTo(EisnIconData icon) async {
-              await tester.tap(_icon(icon));
-              await tester.pump();
-              for (var t = 0; t < 40; t++) {
-                await tester.pump(_frame);
-                final rect = _pillRect(tester);
-                expect(rect.left, greaterThanOrEqualTo(bar.left - 0.01));
-                expect(rect.right, lessThanOrEqualTo(bar.right + 0.01));
-              }
-              await tester.pumpAndSettle();
-              expect(
-                _pillRect(tester).center.dx,
-                moreOrLessEquals(_iconCenterX(tester, icon)),
-              );
-            }
-
-            await moveTo(EisnIcons.body);
-            await moveTo(EisnIcons.plan);
-            expect(tester.takeException(), isNull);
-          },
-        );
-      }
-
-      testWidgets('fits the focus ring around the block', (tester) async {
-        await tester.pumpWidget(_Harness(light: light));
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pump();
-
-        final ring = tester.getRect(find.byKey(EisnNavigationBar.focusRingKey));
-        final block = _pillRect(tester);
-        expect(ring.center, offsetMoreOrLessEquals(block.center));
-        expect(ring.width, greaterThan(block.width));
-        expect(ring.height, greaterThan(block.height));
-        // One Space.xxs all around.
-        expect(ring.left, moreOrLessEquals(block.left - Space.xxs));
-        expect(ring.right, moreOrLessEquals(block.right + Space.xxs));
-        expect(ring.top, moreOrLessEquals(block.top - Space.xxs));
-        expect(ring.bottom, moreOrLessEquals(block.bottom + Space.xxs));
-      });
-    });
-  }
-
-  group('active icon contrast on the highlight', () {
-    // The active icon is drawn in the background colour on the accent dots
-    // and its accent outline. Between the dots the effective contrast is
-    // lower, so legibility is also checked by eye on the phone.
-    double ratio(ThemeData theme) =>
-        contrast(theme.scaffoldBackgroundColor, theme.colorScheme.primary);
-
-    test('dark mode meets 3:1 for icons with room to spare (about 6.0)', () {
-      expect(ratio(EisnTheme.dark()), closeTo(6.02, 0.01));
-      expect(ratio(EisnTheme.dark()), greaterThanOrEqualTo(3));
-    });
-
-    test('light mode is just under 3:1 (about 2.96) until EIS-37', () {
-      // TODO(EIS-37): the new palette must lift this to 3.0 (WCAG 1.4.11
-      // for UI icons). Raise the floor to 3 and drop the tolerance then.
-      const eis37Floor = 2.9;
-      expect(ratio(EisnTheme.light()), closeTo(2.96, 0.01));
-      expect(ratio(EisnTheme.light()), greaterThanOrEqualTo(eis37Floor));
-    });
   });
 }

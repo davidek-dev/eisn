@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import 'icon_paths.dart';
@@ -104,22 +102,18 @@ abstract final class EisnIcons {
 
 /// Draws an [EisnIconData] at [size] in [color].
 ///
-/// With a [halo], the icon gets a thin outline of that colour first,
-/// [Sizes.navigationIconHalo] wide, so it stays legible over a busy
-/// background. Decorative: the surrounding control carries the label.
+/// Decorative: the surrounding control carries the label.
 class EisnIcon extends StatelessWidget {
   const EisnIcon(
     this.icon, {
     required this.color,
     this.size = Sizes.icon,
-    this.halo,
     super.key,
   });
 
   final EisnIconData icon;
   final Color color;
   final double size;
-  final Color? halo;
 
   @override
   Widget build(BuildContext context) {
@@ -130,12 +124,7 @@ class EisnIcon extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: CustomPaint(
-          painter: EisnIconPainter(
-            icon: icon,
-            color: color,
-            halo: halo,
-            mirror: mirror,
-          ),
+          painter: EisnIconPainter(icon: icon, color: color, mirror: mirror),
         ),
       ),
     );
@@ -148,27 +137,16 @@ class EisnIconPainter extends CustomPainter {
   EisnIconPainter({
     required this.icon,
     required this.color,
-    this.halo,
     this.mirror = false,
   });
 
   final EisnIconData icon;
   final Color color;
-  final Color? halo;
   final bool mirror;
 
   static const double _box = 24;
 
   static final Map<EisnIconData, List<Path>> _cache = {};
-
-  /// Offsets of the outline copies around the glyph, in logical pixels.
-  static final List<Offset> _haloOffsets = [
-    for (var i = 0; i < Sizes.navigationIconHaloSteps; i++)
-      Offset.fromDirection(
-        i * 2 * math.pi / Sizes.navigationIconHaloSteps,
-        Sizes.navigationIconHalo,
-      ),
-  ];
 
   late final Paint _paint = Paint()
     ..isAntiAlias = true
@@ -185,34 +163,22 @@ class EisnIconPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final unit = size.shortestSide / _box * icon.scale;
-    final paths = _paths;
-
-    void drawAt(Offset offset, Color c) {
-      canvas
-        ..save()
-        ..translate(size.width / 2 + offset.dx, size.height / 2 + offset.dy)
-        ..scale(mirror ? -unit : unit, unit)
-        ..translate(-_box / 2, -_box / 2);
-      _paint.color = c;
-      for (final path in paths) {
-        canvas.drawPath(path, _paint);
-      }
-      canvas.restore();
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(mirror ? -unit : unit, unit)
+      ..translate(-_box / 2, -_box / 2);
+    _paint.color = color;
+    for (final path in _paths) {
+      canvas.drawPath(path, _paint);
     }
-
-    if (halo case final halo?) {
-      for (final offset in _haloOffsets) {
-        drawAt(offset, halo);
-      }
-    }
-    drawAt(Offset.zero, color);
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(EisnIconPainter oldDelegate) =>
       oldDelegate.icon != icon ||
       oldDelegate.color != color ||
-      oldDelegate.halo != halo ||
       oldDelegate.mirror != mirror;
 
   /// Parses the commands that `tool/icons/generate_icons.py` writes:

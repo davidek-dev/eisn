@@ -44,13 +44,6 @@ abstract final class Motion {
   /// height, so it keeps its volume while it stretches.
   static const double lensSquash = 0.12;
 
-  /// Longest tail of the moving eisn. dot, as a fraction of one item's
-  /// width. The dot draws out into a drop and settles round.
-  static const double dotStretch = 0.6;
-
-  /// How much the moving eisn. dot thins at full stretch.
-  static const double dotSquash = 0.3;
-
   /// [duration], or zero when the platform asks for reduced motion.
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

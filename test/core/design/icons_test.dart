@@ -104,29 +104,7 @@ void main() {
       );
       final painter = _painter(tester);
       expect(painter.color, EisnColors.accent);
-      expect(painter.halo, isNull);
       expect(find.byType(EisnIcon), paints..path(color: EisnColors.accent));
-    });
-
-    testWidgets('draws a halo under the icon when asked', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          const EisnIcon(
-            EisnIcons.plan,
-            color: EisnColors.darkBackground,
-            halo: EisnColors.accent,
-          ),
-        ),
-      );
-
-      final paths = EisnIcons.plan.paths.length;
-      expect(
-        find.byType(EisnIcon),
-        paintsExactlyCountTimes(
-          #drawPath,
-          paths * (Sizes.navigationIconHaloSteps + 1),
-        ),
-      );
     });
 
     testWidgets('mirrors only directional icons in right-to-left layouts', (
