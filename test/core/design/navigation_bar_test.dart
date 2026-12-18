@@ -607,6 +607,42 @@ void main() {
         expect(outlined, greaterThan(0));
       });
 
+      testWidgets('keeps the small dots on the icons, not between them', (
+        tester,
+      ) async {
+        await tester.pumpWidget(_Harness(light: light));
+        final centres = [
+          for (final item in _items) _iconCenterX(tester, item.icon),
+        ];
+        await tester.tap(find.byIcon(Icons.bedtime_outlined));
+        await tester.pump();
+
+        var sawGap = false;
+        for (var t = 0; t < 30; t++) {
+          await tester.pump(_frame);
+          final painter = _painter(tester);
+          // Small dots only ever sit on a real icon.
+          for (final icon in painter.icons) {
+            expect(centres.any((c) => (c - icon.x).abs() < 0.01), isTrue);
+          }
+          // When the block is between icons, its middle is full size.
+          final middle = _pillRect(tester).center.dx;
+          final clear = painter.icons.every(
+            (icon) =>
+                (icon.x - middle).abs() >
+                Sizes.navigationIcon / 2 + painter.geometry.pitchX,
+          );
+          final between = centres.every(
+            (c) => (c - middle).abs() > Sizes.navigationHighlight / 2,
+          );
+          if (between) {
+            sawGap = true;
+            expect(clear, isTrue);
+          }
+        }
+        expect(sawGap, isTrue);
+      });
+
       testWidgets('stretches while moving and settles back to 8 x 8 dots', (
         tester,
       ) async {
@@ -680,10 +716,11 @@ void main() {
         expect(ring.center, offsetMoreOrLessEquals(block.center));
         expect(ring.width, greaterThan(block.width));
         expect(ring.height, greaterThan(block.height));
-        expect(
-          ring.size,
-          const Size.square(Sizes.navigationHighlight + 2 * Space.xxs),
-        );
+        // One Space.xxs all around.
+        expect(ring.left, moreOrLessEquals(block.left - Space.xxs));
+        expect(ring.right, moreOrLessEquals(block.right + Space.xxs));
+        expect(ring.top, moreOrLessEquals(block.top - Space.xxs));
+        expect(ring.bottom, moreOrLessEquals(block.bottom + Space.xxs));
       });
     });
   }

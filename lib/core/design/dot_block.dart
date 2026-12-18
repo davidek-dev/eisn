@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
@@ -131,21 +132,28 @@ class DotBlockGeometry {
   int get hashCode => Object.hash(barWidth, barHeight, itemCount);
 }
 
+/// An icon the dots make room for: its centre, measured from the left
+/// edge of the bar, and how strongly its dots shrink, from 0 (not at all)
+/// to 1 (fully).
+typedef DotIcon = ({double x, double weight});
+
 /// Paints the lit dots of [block] in [color], in the block's own
 /// coordinates.
 ///
 /// Partly covered edge columns get smaller dots, by area, so the block
-/// grows and shrinks smoothly. Dots under the icon, a square of
-/// [Sizes.navigationIcon] around [iconCentreX], shrink to
-/// [Sizes.navigationDotUnderIcon] of their size, easing back to full size
-/// over one pitch, so the icon reads clearly over a light dot field.
+/// grows and shrinks smoothly. Dots under each of [icons], a square of
+/// [Sizes.navigationIcon] around the icon, shrink toward
+/// [Sizes.navigationDotUnderIcon] of their size by the icon's weight,
+/// easing back to full size over one pitch, so the icon reads clearly
+/// over a light dot field. The small dots stay with the icons, so a block
+/// moving between icons is full.
 ///
 /// All dots go into one path, drawn with a single call per frame.
 class DotBlockPainter extends CustomPainter {
   DotBlockPainter({
     required this.geometry,
     required this.block,
-    required this.iconCentreX,
+    required this.icons,
     required this.color,
   });
 
@@ -154,22 +162,26 @@ class DotBlockPainter extends CustomPainter {
   /// The block in bar coordinates, as from [DotBlockGeometry.block].
   final Rect block;
 
-  /// Centre of the icon area in bar coordinates: the block's centre
-  /// before any stretch.
-  final double iconCentreX;
+  /// Icons under the block, usually one, two while moving.
+  final List<DotIcon> icons;
   final Color color;
 
-  /// Size factor of a dot at [x], [y] (bar coordinates) for the icon area.
+  /// Size factor of a dot at [x], [y] (bar coordinates): the smallest
+  /// over all [icons].
   double _iconFactor(double x, double y) {
     const half = Sizes.navigationIcon / 2;
-    final dx = (x - iconCentreX).abs() - half;
-    final dy = (y - block.center.dy).abs() - half;
-    // Distance outside the icon square, in pitches: 0 inside, 1 or more
-    // fully outside.
-    final outside = (math.max(dx, dy) / geometry.pitchX).clamp(0.0, 1.0);
-    final t = outside * outside * (3 - 2 * outside);
-    return Sizes.navigationDotUnderIcon +
-        (1 - Sizes.navigationDotUnderIcon) * t;
+    var factor = 1.0;
+    for (final icon in icons) {
+      final dx = (x - icon.x).abs() - half;
+      final dy = (y - block.center.dy).abs() - half;
+      // Distance outside the icon square, in pitches: 0 inside, 1 or
+      // more fully outside.
+      final outside = (math.max(dx, dy) / geometry.pitchX).clamp(0.0, 1.0);
+      final t = outside * outside * (3 - 2 * outside);
+      final shrink = (1 - Sizes.navigationDotUnderIcon) * (1 - t);
+      factor = math.min(factor, 1 - shrink * icon.weight);
+    }
+    return factor;
   }
 
   @override
@@ -196,7 +208,7 @@ class DotBlockPainter extends CustomPainter {
   @override
   bool shouldRepaint(DotBlockPainter oldDelegate) =>
       oldDelegate.block != block ||
-      oldDelegate.iconCentreX != iconCentreX ||
+      !listEquals(oldDelegate.icons, icons) ||
       oldDelegate.color != color ||
       oldDelegate.geometry != geometry;
 }

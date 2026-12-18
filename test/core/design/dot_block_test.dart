@@ -132,14 +132,14 @@ void main() {
       WidgetTester tester,
       DotBlockGeometry g,
       Rect block, {
-      required double iconCentreX,
+      double? iconCentreX,
       Rect? region,
     }) async {
       const color = Color(0xFFFF0000);
       final painter = DotBlockPainter(
         geometry: g,
         block: block,
-        iconCentreX: iconCentreX,
+        icons: [if (iconCentreX != null) (x: iconCentreX, weight: 1.0)],
         color: color,
       );
       final recorder = ui.PictureRecorder();
@@ -176,13 +176,8 @@ void main() {
     testWidgets('full dots cover about half of the block', (tester) async {
       final g = _geometry(412);
       final block = g.block(centreX: g.centreX(0, TextDirection.ltr));
-      // Icon area moved away: every dot at full size.
-      final (lit, total) = await render(
-        tester,
-        g,
-        block,
-        iconCentreX: -Sizes.navigationBar * 10,
-      );
+      // No icon: every dot at full size.
+      final (lit, total) = await render(tester, g, block);
       expect(lit / total, closeTo(0.5, 0.06));
     });
 
@@ -213,8 +208,16 @@ void main() {
         iconCentreX: centre,
         region: edge,
       );
+      final (freeLit, freeTotal) = await render(
+        tester,
+        g,
+        block,
+        region: inner,
+      );
       // Half the diameter is a quarter of the area.
       expect(innerLit / innerTotal, lessThan(0.25));
+      // Without an icon there, the same dots are full.
+      expect(freeLit / freeTotal, greaterThan(0.4));
       expect(edgeLit / edgeTotal, closeTo(0.5, 0.1));
     });
 
@@ -224,19 +227,19 @@ void main() {
       final a = DotBlockPainter(
         geometry: g,
         block: block,
-        iconCentreX: block.center.dx,
+        icons: [(x: block.center.dx, weight: 1.0)],
         color: const Color(0xFFFF0000),
       );
       final same = DotBlockPainter(
         geometry: g,
         block: block,
-        iconCentreX: block.center.dx,
+        icons: [(x: block.center.dx, weight: 1.0)],
         color: const Color(0xFFFF0000),
       );
       final moved = DotBlockPainter(
         geometry: g,
         block: block.shift(const Offset(1, 0)),
-        iconCentreX: block.center.dx + 1,
+        icons: [(x: block.center.dx + 1, weight: 1.0)],
         color: const Color(0xFFFF0000),
       );
       expect(a.shouldRepaint(same), isFalse);

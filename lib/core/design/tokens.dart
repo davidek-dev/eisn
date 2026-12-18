@@ -90,6 +90,10 @@ abstract final class Sizes {
   /// Width of the accent outline around the active icon's strokes, so the
   /// icon stays legible where it crosses the gaps between dots.
   static const double navigationIconHalo = Space.xxs / 2;
+
+  /// Crisp copies that trace the icon outline, evenly around the glyph.
+  /// Sixteen keep diagonal edges smooth without a blur.
+  static const int navigationIconHaloSteps = 16;
 }
 
 /// Modular type scale with the golden ratio.

@@ -154,6 +154,7 @@ class _EisnNavigationBarState extends State<EisnNavigationBar>
                             Expanded(
                               child: _NavigationButton(
                                 item: item,
+                                ringSize: geometry.restSize,
                                 hint: MaterialLocalizations.of(context)
                                     .tabLabel(
                                       tabIndex: i + 1,
@@ -279,7 +280,14 @@ class _Highlight extends StatelessWidget {
             painter: DotBlockPainter(
               geometry: geometry,
               block: block,
-              iconCentreX: centreX,
+              icons: [
+                for (var i = 0; i < geometry.itemCount; i++)
+                  if (motion.overlap(i) > 0)
+                    (
+                      x: geometry.centreX(i.toDouble(), direction),
+                      weight: motion.overlap(i),
+                    ),
+              ],
               color: color,
             ),
           ),
@@ -289,15 +297,11 @@ class _Highlight extends StatelessWidget {
   }
 }
 
-/// Number of crisp copies that trace the accent outline around the active
-/// icon. Sixteen keep diagonal edges smooth without a blur.
-const int _haloSteps = 16;
-
 /// Offsets of the outline copies, evenly around the glyph.
 final List<Offset> _haloOffsets = [
-  for (var i = 0; i < _haloSteps; i++)
+  for (var i = 0; i < Sizes.navigationIconHaloSteps; i++)
     Offset.fromDirection(
-      i * 2 * math.pi / _haloSteps,
+      i * 2 * math.pi / Sizes.navigationIconHaloSteps,
       Sizes.navigationIconHalo,
     ),
 ];
@@ -305,6 +309,7 @@ final List<Offset> _haloOffsets = [
 class _NavigationButton extends StatefulWidget {
   const _NavigationButton({
     required this.item,
+    required this.ringSize,
     required this.hint,
     required this.selected,
     required this.scale,
@@ -314,6 +319,9 @@ class _NavigationButton extends StatefulWidget {
   });
 
   final EisnNavigationItem item;
+
+  /// Size of the resting block, which the focus ring surrounds.
+  final Size ringSize;
 
   /// Position for screen readers, such as "Tab 2 of 5".
   final String hint;
@@ -367,9 +375,11 @@ class _NavigationButtonState extends State<_NavigationButton> {
                 alignment: Alignment.center,
                 children: [
                   if (_showFocus)
-                    SizedBox.square(
+                    SizedBox.fromSize(
                       // One [Space.xxs] outside the block.
-                      dimension: Sizes.navigationHighlight + 2 * Space.xxs,
+                      size:
+                          widget.ringSize +
+                          const Offset(2 * Space.xxs, 2 * Space.xxs),
                       child: DecoratedBox(
                         key: EisnNavigationBar.focusRingKey,
                         decoration: BoxDecoration(
