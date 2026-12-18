@@ -1,5 +1,8 @@
 import 'package:eisn/app.dart';
+import 'package:eisn/core/design/backdrop_sample.dart';
+import 'package:eisn/core/design/highlight_style_picker.dart';
 import 'package:eisn/core/design/icons.dart';
+import 'package:eisn/core/design/nav_highlight_style.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/number_preview.dart';
 import 'package:eisn/core/design/theme.dart';
@@ -100,5 +103,46 @@ void main() {
 
     expect(find.text('today'), findsOneWidget);
     expect(find.byType(NumberPreview), findsNothing);
+  });
+
+  testWidgets('lets the plan content scroll behind the floating bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_shell(showNumberPreview: true));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Scaffold>(find.byType(Scaffold)).extendBody, isTrue);
+    final bar = tester.getRect(find.byType(EisnNavigationBar));
+    final content = tester.getRect(find.byType(SingleChildScrollView));
+    expect(content.bottom, greaterThanOrEqualTo(bar.bottom));
+    expect(find.byType(BackdropSample), findsOneWidget);
+  });
+
+  testWidgets('switches the highlight style from the debug picker', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_shell(showNumberPreview: true));
+    await tester.pumpAndSettle();
+
+    NavHighlightStyle style() =>
+        tester.widget<EisnNavigationBar>(find.byType(EisnNavigationBar)).style;
+    expect(style(), NavHighlightStyle.glass);
+
+    await tester.ensureVisible(find.byType(HighlightStylePicker));
+    await tester.tap(find.text(NavHighlightStyle.dotMatrix.label));
+    await tester.pumpAndSettle();
+    expect(style(), NavHighlightStyle.dotMatrix);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('has no style picker when the preview is off', (tester) async {
+    await tester.pumpWidget(_shell(showNumberPreview: false));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HighlightStylePicker), findsNothing);
+    expect(
+      tester.widget<EisnNavigationBar>(find.byType(EisnNavigationBar)).style,
+      NavHighlightStyle.glass,
+    );
   });
 }

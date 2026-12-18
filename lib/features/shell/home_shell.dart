@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design/backdrop_sample.dart';
+import '../../core/design/highlight_style_picker.dart';
 import '../../core/design/icons.dart';
+import '../../core/design/nav_highlight_style.dart';
 import '../../core/design/navigation_bar.dart';
 import '../../core/design/number_preview.dart';
 import '../../l10n/app_localizations.dart';
@@ -9,11 +12,16 @@ import '../plan/presentation/today_screen.dart';
 import 'placeholder_screen.dart';
 
 /// Root layout with the five sections. Replaced by go_router in EIS-7.
+///
+/// The body extends behind the floating navigation bar, so content scrolls
+/// under the glass. Scrolling content pads its end by the bar's height,
+/// which the Scaffold reports as the bottom padding.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.showNumberPreview = kDebugMode});
 
-  /// Shows the number style [NumberPreview] under the plan tab. Debug
-  /// builds only; EIS-6 replaces it with the component gallery.
+  /// Shows the [HighlightStylePicker], the number style [NumberPreview] and
+  /// a [BackdropSample] under the plan tab. Debug builds only; EIS-6
+  /// replaces them with the component gallery.
   final bool showNumberPreview;
 
   @override
@@ -22,16 +30,30 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  NavHighlightStyle _highlightStyle = NavHighlightStyle.glass;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     final Widget body = switch (_index) {
-      0 when widget.showNumberPreview => const SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [TodayScreen(), NumberPreview()],
+      0 when widget.showNumberPreview => Builder(
+        builder: (context) => SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const TodayScreen(),
+              HighlightStylePicker(
+                value: _highlightStyle,
+                onChanged: (style) => setState(() => _highlightStyle = style),
+              ),
+              const NumberPreview(),
+              const BackdropSample(),
+            ],
+          ),
         ),
       ),
       0 => const TodayScreen(),
@@ -42,9 +64,11 @@ class _HomeShellState extends State<HomeShell> {
     };
 
     return Scaffold(
-      body: SafeArea(child: body),
+      extendBody: true,
+      body: SafeArea(bottom: false, child: body),
       bottomNavigationBar: EisnNavigationBar(
         selectedIndex: _index,
+        style: _highlightStyle,
         onSelected: (i) => setState(() => _index = i),
         // Thin line icons that match the wordmark, see [EisnIcons].
         items: [
