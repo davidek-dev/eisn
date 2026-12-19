@@ -14,6 +14,15 @@ abstract final class Motion {
   /// Page-level transitions and sheets.
   static const Duration slow = Duration(milliseconds: 360);
 
+  /// The startup animation, from the static e. of the system splash to the
+  /// eisn. wordmark. Plays at the display refresh rate from continuous
+  /// time; the phases are in [StartupPhases].
+  static const Duration startup = Duration(milliseconds: 1400);
+
+  /// One calm pulse of the loader while data is still loading, close to
+  /// the pace of an easy run (draft 13).
+  static const Duration startupLoaderPeriod = Duration(milliseconds: 1400);
+
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
   static const Curve move = Curves.easeInOutCubic;
@@ -47,4 +56,62 @@ abstract final class Motion {
   /// [duration], or zero when the platform asks for reduced motion.
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+}
+
+/// Phases of the startup animation as intervals of [Motion.startup]
+/// (0 to 1). They overlap on purpose, so it reads as one movement.
+///
+/// At 1.4 s: the solid e. resolves into dots (140 to 390 ms), the coral dot
+/// opens into a dot-matrix halo (250 to 870 ms), the e slides and shrinks
+/// to where eisn. starts while the wordmark grows out (490 to 1190 ms) and
+/// the dot travels to its place after the n, shrinking to its small size
+/// (810 to 1400 ms).
+abstract final class StartupPhases {
+  /// The solid e. gives way to the dot-matrix e of the same shape.
+  static const Interval solidFade = Interval(
+    0.10,
+    0.28,
+    curve: Curves.easeInOut,
+  );
+
+  /// The halo opens from the dot.
+  static const Interval haloGrow = Interval(
+    0.18,
+    0.62,
+    curve: Curves.easeOutCubic,
+  );
+
+  /// The halo fades out.
+  static const Interval haloFade = Interval(
+    0.50,
+    0.90,
+    curve: Curves.easeInOut,
+  );
+
+  /// The dot-matrix e slides and shrinks onto the first letter.
+  static const Interval eMove = Interval(
+    0.35,
+    0.80,
+    curve: Curves.easeInOutCubic,
+  );
+
+  /// The dot-matrix e fades out as the wordmark takes over.
+  static const Interval eFade = Interval(0.60, 0.82, curve: Curves.easeInOut);
+
+  /// The wordmark grows out of the e.
+  static const Interval wordmark = Interval(
+    0.50,
+    0.85,
+    curve: Curves.easeOutCubic,
+  );
+
+  /// The dot travels to the end of the wordmark and shrinks.
+  static const Interval dotMove = Interval(
+    0.58,
+    1.0,
+    curve: Curves.easeInOutCubic,
+  );
+
+  /// Wordmark scale at the start of [wordmark].
+  static const double wordmarkFromScale = 0.94;
 }
