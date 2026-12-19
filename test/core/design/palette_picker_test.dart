@@ -76,9 +76,10 @@ void main() {
       );
     }
     expect(find.text('current'), findsOneWidget);
-    expect(find.text('dark peach red #f15a30'), findsOneWidget);
-    expect(find.text('light burnt sienna #ae5224'), findsOneWidget);
-    expect(find.text('sulpher yellow #f5ecc2'), findsOneWidget);
+    expect(find.text('dark: peach red #f15a30'), findsOneWidget);
+    expect(find.text('light: burnt sienna #ae5224'), findsOneWidget);
+    expect(find.text('with: light brown drab #b59392'), findsOneWidget);
+    expect(find.text('with: sulpher yellow #f5ecc2'), findsOneWidget);
 
     final ember = PaletteContrast.of(Palettes.ember, Brightness.dark);
     expect(

@@ -81,6 +81,7 @@ class _PaletteRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.m),
         child: Container(
+          width: double.infinity,
           constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
           margin: const EdgeInsets.only(top: Space.s),
           padding: const EdgeInsets.all(Space.s),
@@ -105,7 +106,7 @@ class _PaletteRow extends StatelessWidget {
                   _Swatch(label: 'dark', color: palette.dark),
                   _Swatch(label: 'light', color: palette.light),
                   for (final color in palette.companions)
-                    _Swatch(label: null, color: color),
+                    _Swatch(label: 'with', color: color),
                 ],
               ),
               const SizedBox(height: Space.xs),
@@ -130,8 +131,10 @@ class _PaletteRow extends StatelessWidget {
 class _Swatch extends StatelessWidget {
   const _Swatch({required this.label, required this.color});
 
-  /// Which mode uses the colour; null for companions.
-  final String? label;
+  /// Which mode uses the colour, or `with` for the rest of the
+  /// combination. Ends in a colon, so it is not read as part of a colour
+  /// name such as "Light Brown Drab".
+  final String label;
   final NamedColor color;
 
   @override
@@ -160,7 +163,7 @@ class _Swatch extends StatelessWidget {
         ),
         const SizedBox(width: Space.xs),
         Text(
-          [?label, color.name.toLowerCase(), '#$hex'].join(' '),
+          '$label: ${color.name.toLowerCase()} #$hex',
           style: theme.textTheme.labelSmall,
         ),
       ],
