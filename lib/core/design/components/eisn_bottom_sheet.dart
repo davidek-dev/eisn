@@ -21,7 +21,6 @@ Future<T?> showEisnBottomSheet<T>({
     useSafeArea: true,
     showDragHandle: false,
     backgroundColor: scheme.surface,
-
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl)),
     ),

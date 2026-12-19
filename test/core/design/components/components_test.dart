@@ -38,6 +38,46 @@ void main() {
     });
   });
 
+  group('EisnCard semantics', () {
+    testWidgets('tappable card is one button with a merged label', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _host(
+          EisnCard(
+            onTap: () {},
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [Text('easy run'), Text('40 min')],
+            ),
+          ),
+        ),
+      );
+      final node = tester.getSemantics(
+        find
+            .descendant(
+              of: find.byType(EisnCard),
+              matching: find.byType(MergeSemantics),
+            )
+            .first,
+      );
+      final data = node.getSemanticsData();
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.label, contains('easy run'));
+      expect(data.label, contains('40 min'));
+      handle.dispose();
+    });
+
+    testWidgets('static card is not a button', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_host(const EisnCard(child: Text('easy run'))));
+      final node = tester.getSemantics(find.text('easy run'));
+      expect(node.getSemanticsData().flagsCollection.isButton, isFalse);
+      handle.dispose();
+    });
+  });
+
   group('EisnMetricTile', () {
     testWidgets('shows number in the large style, unit and label', (
       tester,

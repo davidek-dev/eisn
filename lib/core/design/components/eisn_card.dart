@@ -33,12 +33,20 @@ class EisnCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: onTap == null
           ? content
-          : InkWell(
-              onTap: onTap,
-              customBorder: shape,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
-                child: content,
+          : MergeSemantics(
+              child: Semantics(
+                button: true,
+                container: true,
+                child: InkWell(
+                  onTap: onTap,
+                  customBorder: shape,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: Sizes.tapTarget,
+                    ),
+                    child: content,
+                  ),
+                ),
               ),
             ),
     );
