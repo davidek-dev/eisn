@@ -55,14 +55,14 @@ not in the reference, written by an agent.
 | half_kneeling_hip_flexor_stretch | 2 x 30 s per side | `mk.py` main run; `regeneration` | a |
 | pigeon_stretch | 1 x 60 s per side | `regeneration` | a |
 | open_book | 1 x 8 per side | `regeneration` | a |
-| bird_dog | 2 x 8 per side | glossary only ("3 s halten"), no dose anywhere | c |
-| lateral_band_walk | 2 x 15 per side | glossary only, no dose anywhere | c |
+| bird_dog | 2 x 8 per side | `gym_b` phase AA: `max(2, s-1)` x 8 per side, 3 s hold | a |
+| lateral_band_walk | 2 x 15 per side | `gym_b` phase AA: `max(2, s-1)` x 15 steps each direction | a |
 | pallof_press | 2 x 12 per side | `gym_a` phase AA: `max(2, s-1)` x 12 | a |
 | goblet_squat | 2 x 12 | `gym_a` AA: `s` x 12, s = 3 in normal main weeks, 2 in prep and deload weeks | b |
 | romanian_deadlift | 2 x 12 | `gym_a` AA, same as goblet squat | b |
 | reverse_lunge | 2 x 10 per side | `gym_a` AA: `max(2, s-1)` x 10 | a |
 | step_up | 3 x 8 per side | `gym_a` PW: `s` x 8 | a |
-| bulgarian_split_squat | 3 x 8 per side | `gym_a` MS weeks 5-8: 3 x 8 | a |
+| bulgarian_split_squat | 3 x 8 per side | `gym_a` MS weeks 5-7: 3 x 8 (2 x 8 in deload week 8) | a |
 | pogo_jumps | 3 x 20 | `gym_a` PW: `s` x 20 | a |
 
 All doses in bucket a are the reference author's numbers. Being copied
@@ -99,8 +99,8 @@ reference glossary or step text.
 | half_kneeling_hip_flexor_stretch | **agent** ("squeeze the glute, shift the hips") | hip flexors |
 | pigeon_stretch | **agent** | glutes, hip rotators |
 | open_book | **agent** (the reference names it only) | thoracic spine |
-| bird_dog | glossary | trunk, glutes, back extensors |
-| lateral_band_walk | glossary; "reps are steps in each direction" **agent** | glutes, lateral hip |
+| bird_dog | glossary; "hold 3 s" also in `gym_b` | trunk, glutes, back extensors |
+| lateral_band_walk | glossary; "steps in each direction" from `gym_b` | glutes, lateral hip |
 | pallof_press | glossary | abdominals, anti-rotation |
 | goblet_squat | glossary; "technique before weight" from `RIR_TXT` | quadriceps, glutes |
 | romanian_deadlift | glossary | hamstrings, glutes |
@@ -111,7 +111,7 @@ reference glossary or step text.
 
 ## Open points
 
-- Bird dog and lateral band walk doses are agent-written (OD-9).
+- No dose is agent-written; every default traces to the reference.
 - Goblet squat and Romanian deadlift default to the prep/deload dose
   (2 sets), not the main-week dose (3 sets) (OD-9).
 - Contraindications are empty for 31 exercises (OD-10).

@@ -51,8 +51,9 @@ the longest previous session; 8 is +33 %, 14 is +17 %.
    - No significant difference in overall injury rate. For
      "distance-related" injuries, > 30 % vs < 10 %: HR 1.59
      (95 % CI 0.96-2.66, P = .07).
-   - Authors suggest novices may be well advised to progress weekly
-     distance by less than 30 % (wording from the abstract conclusion).
+   - Abstract conclusion: "novice runners may be well advised to
+     progress their weekly distances by less than 30% per week over a
+     2-week period." The authors call the study exploratory.
 3. **Damsted C, Glad S, Nielsen RO, Sørensen H, Malisoux L.** "Is there
    evidence for an association between changes in training load and
    running-related injuries? A systematic review." *Int J Sports Phys

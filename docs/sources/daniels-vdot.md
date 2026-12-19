@@ -63,12 +63,35 @@ port), seconds per km:
 | 40 | 24:06 | 6:07 to 6:44 | 5:27 | 5:06 | 4:41 |
 | 50 | 19:56 | 5:07 to 5:38 | 4:31 | 4:15 | 3:55 |
 
-- I could not read an official Daniels training-pace table, so these
-  rows are **not verified** against the book.
-- Easy 62-70 % and interval 97.5 % lie inside the ranges of source 6.
-- Threshold 88 % lies **above** the 80-85 % (80-86 %) range of source 6.
-  Source 6 is a blog summary and may be off; the HRmax figure of source 5
-  (88-92 %) is a different unit and cannot settle it. See OD-5.
+I could not read an official Daniels table (book or vdoto2.com). Two
+secondary pages that state Daniels/VDOT paces for a **20:00 5 km** were
+compared with the reference output for 20:00 (VDOT 49.81):
+
+| Source | E | M | T | I |
+| --- | --- | --- | --- | --- |
+| Reference (`gen_lib.py`) | 5:08 to 5:39 | 4:32 | 4:16 | 3:56 |
+| 7. the5krunner VDOT calculator page, worked example | 5:06 to 5:28 | 4:32 | 4:16 | 3:55 |
+| 8. Chester Tri run pace charts, threshold table | | | 4:15 (TH/1600 6:48) | |
+
+7. the5krunner, "VDOT Calculator",
+   [the5krunner.com](https://the5krunner.com/tools/running-calculators/vdot-calculator/),
+   read 2026-12-19. Third-party calculator after Daniels.
+8. Chester Triathlon Club, "Run pace charts",
+   [chestertri.org.uk](https://www.chestertri.org.uk/swim-bike-run/run-pace-charts/),
+   read 2026-12-19. Refers to Daniels' VDOT; threshold table by 5 km time.
+
+Result:
+
+- **M, T and I match** within 1 s/km. The threshold fraction 0.88 and the
+  interval fraction 0.975 reproduce the published-calculator paces, even
+  though 88 % lies above the T range in source 6. Source 6 is a blog
+  summary of % of VO2max, which is not the same quantity as the fraction
+  of VDOT fed into the oxygen-cost equation.
+- **E fast end matches** (5:08 vs 5:06). **E slow end differs**: 0.62
+  gives 5:39, the calculator 5:28, about 11 s/km slower. Slower easy
+  running is the safe direction. See OD-5.
+- These are secondary sources, not the book. A check against the book's
+  table is still worth doing once.
 
 ## Race pace factor 1.05
 
@@ -83,7 +106,8 @@ Dart doc already notes. See OD-6.
 | --- | --- | --- |
 | Oxygen-cost equation | `_oxygenCost` | yes, checked numerically (source 3) |
 | Sustainable-fraction equation | `_sustainableFraction` | same coefficients as a secondary source (4); primary not read |
-| E and I fractions | 0.62-0.70, 0.975 | inside the secondary ranges (6) |
-| T fraction | 0.88 | above the secondary range (6), OD-5 |
+| T and I fractions, M pace | 0.88, 0.975, race equivalence | yes, match calculator paces (7, 8) within 1 s/km |
+| E fast end | 0.70 | yes (7) |
+| E slow end | 0.62 | about 11 s/km slower than (7), OD-5 |
 | Race pace x 1.05 | `racePaceSlowdown` | no source, OD-6 |
 | Dart port vs `gen_lib.py` | bit-for-bit tests | yes |

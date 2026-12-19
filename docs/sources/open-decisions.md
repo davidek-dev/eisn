@@ -11,11 +11,11 @@ linked topic files.
 | OD-2 | Single-session spikes in `mk.py` |
 | OD-3 | Fixed deload every 4th week |
 | OD-4 | Six run days a week from the restart |
-| OD-5 | Threshold pace fraction 0.88 |
+| OD-5 | Slow end of the easy pace range |
 | OD-6 | Race pace factor 1.05 |
 | OD-7 | Stretching as the main-run follow-up |
 | OD-8 | Pain traffic light thresholds and 24 h check |
-| OD-9 | Agent-written and prep-level doses in the exercise library |
+| OD-9 | Prep-level doses, cues and targets in the exercise library |
 | OD-10 | Missing contraindications in the exercise library |
 | OD-11 | The +10 % weekly safety limit itself |
 
@@ -67,7 +67,8 @@ linked topic files.
 
 - **Current rule:** `generateRunWalkPlan`: every day except Friday.
 - **Evidence:** NHS Couch to 5K uses 3 runs a week "with rest days in
-  between"; the superseded triathlon plan also used 3. No source found
+  between"; the superseded triathlon plan also used 3 in its early
+  run/walk weeks. No source found
   for 6 run/walk days a week for a beginner or restart.
   [`run-walk-progression.md`](run-walk-progression.md)
 - **Proposed change:** owner confirms 6 days as a deliberate choice
@@ -76,18 +77,19 @@ linked topic files.
 - **Impact:** if changed, the plan generator, its tests and the today
   view change. Weekly volume would drop unless sessions get longer.
 
-## OD-5: threshold pace fraction 0.88
+## OD-5: slow end of the easy pace range
 
-- **Current rule:** `thresholdFraction = 0.88` (`gen_lib.py`,
+- **Current rule:** `easySlowFraction = 0.62` (`gen_lib.py`,
   `pace_model.dart`).
-- **Evidence:** a blog summary of *Daniels' Running Formula* puts T at
-  80-85 % of VO2max (80-86 % for lesser-trained runners). E (0.62-0.70)
-  and I (0.975) fall inside its ranges. No official table was read.
+- **Evidence:** for a 20:00 5 km, the reference gives easy 5:08 to
+  5:39 min/km; a third-party Daniels VDOT calculator gives 5:06 to 5:28.
+  M, T and I match within 1 s/km, so only the slow easy end differs
+  (about 11 s/km slower). No official Daniels table was read.
   [`daniels-vdot.md`](daniels-vdot.md)
-- **Proposed change:** check the fraction against the book's VDOT table
-  (for example VDOT 50: reference gives T = 4:15 min/km). Keep 0.88 if it
-  matches; otherwise adjust.
-- **Impact:** threshold paces only; `mk.py` does not use paces, so no
+- **Proposed change:** keep 0.62 (slower easy running is the safe
+  direction), or tune it to match the book once someone checks the
+  table.
+- **Impact:** easy pace display only; `mk.py` does not use paces, so no
   effect on the current plan.
 
 ## OD-6: race pace factor 1.05
@@ -129,14 +131,16 @@ linked topic files.
 
 ## OD-9: exercise library doses
 
-- **Current rule:** `bird_dog` 2 x 8 per side and `lateral_band_walk`
-  2 x 15 per side have no reference dose (agent-written).
+- **Current rule:** every library dose traces to the reference, but
   `goblet_squat` and `romanian_deadlift` default to 2 x 12, the prep and
-  deload dose, while normal main weeks use 3 x 12.
-- **Evidence:** no source for these numbers; reference has no dose for
-  the first two. [`exercises.md`](exercises.md)
-- **Proposed change:** owner sets the two missing doses; decide whether
-  library defaults should be the main-week dose.
+  deload dose, while normal main weeks use 3 x 12. All cue wording and
+  all targets lack a published source; several cues and all targets were
+  written by an agent.
+- **Evidence:** no source for the numbers or the wording.
+  [`exercises.md`](exercises.md)
+- **Proposed change:** decide whether library defaults should be the
+  main-week dose; owner reviews the cues and targets marked in
+  `exercises.md`.
 - **Impact:** `assets/exercises/exercises.json` only.
 
 ## OD-10: missing contraindications

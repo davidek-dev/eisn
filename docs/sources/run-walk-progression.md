@@ -17,8 +17,9 @@ From `tool/reference/plan_generator/mk.py`, ported in
   stretching (main run) or 5 min runner strength (easy run).
 - Running "so slowly that you can speak in whole sentences (RPE 3-4)".
 
-The superseded triathlon plan (`sessions.py`, `runs_for_week`) ran only
-three times a week (Tue, Thu, Sun) with similar run/walk blocks.
+The superseded triathlon plan (`sessions.py`, `runs_for_week`) had 3 run
+days a week (Tue, Thu, Sun) in its early run/walk weeks, with similar
+run/walk blocks. Later weeks added a Wednesday run and brick runs.
 
 ## What the sources say
 
@@ -54,8 +55,9 @@ three times a week (Tue, Thu, Sun) with similar run/walk blocks.
    doi:[10.1007/s40279-022-01690-3](https://doi.org/10.1007/s40279-022-01690-3)
    - The talk test and RPE are valid for marking the ventilatory
      threshold. Supports "speak in whole sentences" as the easy-pace cue.
-     The review uses the Borg 6-20 scale in its abstract; the plan's
-     "RPE 3-4" is on a 0-10 scale and was not checked against it.
+     The abstract gives RPE 10-11 at the ventilatory threshold without
+     naming the scale (the values suggest Borg 6-20). The plan's "RPE 3-4"
+     is on a 0-10 scale and was not checked against it.
 
 Weekly volume and single-session progression are covered in
 [`weekly-volume.md`](weekly-volume.md).
@@ -69,7 +71,7 @@ Weekly volume and single-session progression are covered in
   the reference author's numbers.
 - **Frequency**: `mk.py` runs 6 days a week from the start. The NHS
   program and the superseded triathlon plan both use 3 runs a week with
-  rest days between. No source was found that supports 6 run/walk days a
+  rest days between (the triathlon plan in its early weeks). No source was found that supports 6 run/walk days a
   week for a restart. See OD-4.
 - **Progression speed**: +44 % run minutes week over week and +50 %
   single-session jumps, see `weekly-volume.md` and OD-1, OD-2.

@@ -4,8 +4,9 @@
 /// `tool/reference/plan_generator/gen_lib.py`. The formulas go back to
 /// Daniels and Gilbert, *Oxygen Power* (1979), and the system to Daniels,
 /// *Daniels' Running Formula*, 4th ed., Human Kinetics, 2021. What has been
-/// checked against which source (oxygen cost verified; threshold fraction
-/// and race pace factor open) is in `docs/sources/daniels-vdot.md` and
+/// checked against which source (oxygen cost, M, T and I paces match;
+/// slow easy end and race pace factor open) is in
+/// `docs/sources/daniels-vdot.md` and
 /// `docs/sources/open-decisions.md` (OD-5, OD-6). The Python reference
 /// wins when the two disagree.
 library;
