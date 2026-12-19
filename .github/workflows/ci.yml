@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, ci-tests-depend-on-a-sqlite3-download-from-github-eis-33]
+    branches: [main]
   pull_request:
 
 concurrency:
