@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'app_database.steps.dart';
+
 part 'app_database.g.dart';
 
 /// Planned and completed training sessions.
@@ -25,11 +27,27 @@ class TrainingSessions extends Table {
   DateTimeColumn get completedAt => dateTime().nullable()();
 }
 
+/// Ticks of the morning routine checklist, one row per exercise done on a
+/// day. A missing row means not done.
+///
+/// `exercise` holds the name of an exercise from the plan domain. The
+/// mapping lives in the repository, as for [TrainingSessions.kind].
+@DataClassName('MorningRoutineCheckRow')
+class MorningRoutineChecks extends Table {
+  /// Midnight at the start of the calendar day.
+  DateTimeColumn get day => dateTime()();
+
+  TextColumn get exercise => text()();
+
+  @override
+  Set<Column> get primaryKey => {day, exercise};
+}
+
 /// The single on-device database of eisn. (ADR 0001).
 ///
 /// Bump [schemaVersion] for every schema change, then run
 /// `dart run drift_dev make-migrations` and write the step in [migration].
-@DriftDatabase(tables: [TrainingSessions])
+@DriftDatabase(tables: [TrainingSessions, MorningRoutineChecks])
 class AppDatabase extends _$AppDatabase {
   /// Opens the database on [executor]. Tests pass an in-memory executor.
   AppDatabase(super.executor);
@@ -38,9 +56,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'eisn'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (m) => m.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.createTable(schema.morningRoutineChecks);
+      },
+    ),
+  );
 }

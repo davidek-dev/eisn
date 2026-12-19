@@ -18,6 +18,9 @@ Status: researched 2026-12-19 (EIS-39).
   twice a week, plus a short activation on Saturday (`mr_short`).
   `mk.py` has no morning routine; it has a 5 min follow-up after each
   run instead (see `run-walk-progression.md`).
+- In the app the weekdays come from `morningRoutineDays`, a function of
+  the chosen run days: two days a week, not consecutive, preferably rest
+  days. See OD-12 in `open-decisions.md`.
 
 ## What the sources say
 

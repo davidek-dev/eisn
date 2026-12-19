@@ -2,15 +2,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/design/components/components.dart';
+import '../../../core/design/motion.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
-import '../domain/training_session.dart';
+import '../domain/day_plan.dart';
+import '../domain/exercise_dose.dart';
+import '../domain/morning_routine.dart';
+import '../domain/run_walk_plan.dart';
+import 'exercise_labels.dart';
 import 'today_view_model.dart';
 
-/// First screen of the app: the date and the sessions planned for today.
+/// First screen of the app: today's run with exact intervals, the morning
+/// routine as a checklist, or the rest day.
+///
+/// Scrolls, and pads its end by the height of the floating navigation bar
+/// (reported by the scaffold as bottom padding) so the last row is never
+/// hidden under the glass. [footer] is shown after the content.
 class TodayScreen extends ConsumerStatefulWidget {
-  const TodayScreen({super.key});
+  const TodayScreen({super.key, this.footer});
+
+  final Widget? footer;
 
   @override
   ConsumerState<TodayScreen> createState() => _TodayScreenState();
@@ -41,96 +54,281 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final text = Theme.of(context).textTheme;
     final today = ref.watch(todayViewModelProvider);
 
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        Space.l,
+        Space.l,
+        Space.l,
+        Space.l + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: [
+        const Align(alignment: Alignment.centerLeft, child: Wordmark()),
+        const SizedBox(height: Space.xxl),
+        Text(l10n.todayTitle, style: text.headlineMedium),
+        // A reload keeps the previous content on screen, so the list never
+        // blanks. Only the first load shows placeholders.
+        AnimatedSwitcher(
+          duration: Motion.of(context, Motion.base),
+          switchInCurve: Motion.enter,
+          switchOutCurve: Motion.exit,
+          layoutBuilder: (current, previous) => Stack(
+            alignment: Alignment.topLeft,
+            children: [...previous, ?current],
+          ),
+          child: switch (today) {
+            // A failed reload shows the error rather than stale content.
+            AsyncError() || AsyncValue(value: null, hasError: true) => _Message(
+              key: const ValueKey('error'),
+              text: l10n.planLoadError,
+            ),
+            AsyncValue(:final value?) => _TodayContent(
+              key: const ValueKey('content'),
+              state: value,
+            ),
+            _ => const _TodaySkeleton(key: ValueKey('loading')),
+          },
+        ),
+        ?widget.footer,
+      ],
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({required this.text, super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(Space.l),
+      padding: const EdgeInsets.only(top: Space.xl),
+      child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+    );
+  }
+}
+
+/// Placeholder shapes of the content while the first load runs.
+class _TodaySkeleton extends StatelessWidget {
+  const _TodaySkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.planLoading,
+      child: const Padding(
+        padding: EdgeInsets.only(top: Space.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            EisnSkeleton(width: Space.xxxl + Space.xl),
+            SizedBox(height: Space.xl),
+            EisnSkeleton(height: Space.xxl),
+            SizedBox(height: Space.m),
+            EisnSkeleton(height: Space.xxl),
+            SizedBox(height: Space.m),
+            EisnSkeleton(height: Space.xxl),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TodayContent extends ConsumerWidget {
+  const _TodayContent({required this.state, super.key});
+
+  final TodayState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final plan = state.plan;
+    final model = ref.read(todayViewModelProvider.notifier);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: Space.xs),
+        Text(
+          DateFormat.MMMMEEEEd().format(state.date).toLowerCase(),
+          style: text.bodyMedium,
+        ),
+        const SizedBox(height: Space.l),
+        if (plan.isRestDay)
+          EisnCard(
+            padding: const EdgeInsets.all(Space.s),
+            child: EisnSessionRow(
+              title: l10n.restDay,
+              subtitle: l10n.planRestDayBody,
+              state: EisnSessionState.rest,
+              onChanged: null,
+            ),
+          ),
+        if (plan.phase == PlanPhase.beforeStart)
+          _Message(text: l10n.planNotStartedTitle),
+        if (plan.phase == PlanPhase.ended) _Message(text: l10n.planEndedTitle),
+        if (plan.runWalk case final run?) ...[
+          EisnSectionHeader(title: l10n.planSectionRun),
+          _RunCard(
+            run: run,
+            done: state.isRunDone,
+            onChanged: (done) => model.setRunDone(done: done),
+          ),
+        ],
+        if (plan.morningRoutine case final routine?) ...[
+          const SizedBox(height: Space.l),
+          _RoutineSection(
+            routine: routine,
+            checked: state.checkedExercises,
+            onChanged: (exercise, checked) =>
+                model.setExerciseChecked(exercise, checked: checked),
+          ),
+        ],
+        for (final session in state.otherSessions) ...[
+          const SizedBox(height: Space.l),
+          EisnSessionRow(
+            title: session.title,
+            subtitle: session.plannedMinutes == null
+                ? null
+                : l10n.planSessionMinutes(session.plannedMinutes!),
+            checked: session.isCompleted,
+            onChanged: (done) => model.setSessionDone(session.id, done: done),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The run of the day: one row to log it, and the steps in order.
+class _RunCard extends StatelessWidget {
+  const _RunCard({
+    required this.run,
+    required this.done,
+    required this.onChanged,
+  });
+
+  final RunWalkSession run;
+  final bool done;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final interval = run.interval;
+    // The steps line up with the title of the row, right of the checkbox.
+    const indent = EdgeInsets.only(
+      left: Space.s + Sizes.checkbox + Space.m,
+      right: Space.s,
+      bottom: Space.xs,
+    );
+
+    Widget step(String text, {TextStyle? style}) => Padding(
+      padding: indent,
+      child: Text(text, style: style ?? theme.textTheme.bodyMedium),
+    );
+
+    return EisnCard(
+      padding: const EdgeInsets.symmetric(vertical: Space.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Wordmark(),
-          const SizedBox(height: Space.xxl),
-          Text(l10n.todayTitle, style: text.headlineMedium),
-          ...switch (today) {
-            // A failed reload shows the error rather than stale sessions.
-            AsyncError() => [
-              const SizedBox(height: Space.xl),
-              Text(l10n.planLoadError, style: text.bodyMedium),
-            ],
-            // A reload keeps the previous sessions on screen, so the list
-            // does not blank out and flicker.
-            AsyncValue(:final value?, :final isLoading) => _content(
-              value,
-              l10n,
-              text,
-              reloading: isLoading,
+          EisnSessionRow(
+            title: switch (run.kind) {
+              RunWalkKind.main => l10n.planRunMain,
+              RunWalkKind.easy => l10n.planRunEasy,
+            },
+            subtitle: l10n.planRunSubtitle(run.totalMinutes),
+            checked: done,
+            onChanged: onChanged,
+          ),
+          const SizedBox(height: Space.xs),
+          step(l10n.planStepWarmUp(run.warmUpWalkMinutes)),
+          step(
+            l10n.planRunIntervals(
+              interval.repeats,
+              interval.runSeconds,
+              interval.walkSeconds,
             ),
-            _ => [
-              const SizedBox(height: Space.xl),
-              Semantics(
-                label: l10n.planLoading,
-                child: const CircularProgressIndicator(),
+            style: theme.textTheme.titleMedium,
+          ),
+          step(l10n.planStepCoolDown(run.coolDownWalkMinutes)),
+          step(switch (run.followUp) {
+            FollowUpKind.stretching => l10n.planStepStretching(
+              run.followUpMinutes,
+            ),
+            FollowUpKind.runnerStrength => l10n.planStepRunnerStrength(
+              run.followUpMinutes,
+            ),
+          }),
+          for (final dose in run.followUpExercises)
+            Padding(
+              padding: indent.copyWith(left: indent.left + Space.m),
+              child: Text(
+                l10n.planExerciseDose(
+                  l10n.exerciseTitle(dose),
+                  l10n.doseText(dose),
+                ),
+                style: theme.textTheme.bodySmall,
               ),
-            ],
-          },
+            ),
+          const SizedBox(height: Space.xs),
+          step(l10n.planRunHint, style: theme.textTheme.labelSmall),
         ],
       ),
     );
   }
-
-  List<Widget> _content(
-    TodayState state,
-    AppLocalizations l10n,
-    TextTheme text, {
-    required bool reloading,
-  }) {
-    return [
-      // The reload hint sits in the gap above the date, so showing it
-      // never moves the content.
-      SizedBox(
-        height: Space.xs,
-        child: reloading
-            ? Center(
-                child: LinearProgressIndicator(
-                  minHeight: Space.xxs,
-                  semanticsLabel: l10n.planLoading,
-                ),
-              )
-            : null,
-      ),
-      Text(
-        DateFormat.MMMMEEEEd().format(state.date).toLowerCase(),
-        style: text.bodyMedium,
-      ),
-      if (state.isRestDay) ...[
-        const SizedBox(height: Space.xl),
-        Text(l10n.restDay, style: text.titleLarge),
-      ],
-      for (final session in state.sessions) ...[
-        const SizedBox(height: Space.l),
-        _SessionTile(session: session),
-      ],
-    ];
-  }
 }
 
-class _SessionTile extends StatelessWidget {
-  const _SessionTile({required this.session});
+/// The morning routine as a checklist, one row per exercise.
+class _RoutineSection extends StatelessWidget {
+  const _RoutineSection({
+    required this.routine,
+    required this.checked,
+    required this.onChanged,
+  });
 
-  final TrainingSession session;
+  final MorningRoutine routine;
+  final Set<Exercise> checked;
+  final void Function(Exercise exercise, bool checked) onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final minutes = session.plannedMinutes;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(session.title, style: text.titleLarge),
-        if (minutes != null) ...[
-          const SizedBox(height: Space.xxs),
-          Text(l10n.planSessionMinutes(minutes), style: text.bodyMedium),
-        ],
+        EisnSectionHeader(title: l10n.planSectionMorningRoutine),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.s),
+          child: Text(
+            [
+              l10n.planMorningRoutineSubtitle(routine.totalMinutes),
+              if (routine.isReduced) l10n.planMorningRoutineReduced,
+            ].join(' / '),
+            style: text.bodyMedium,
+          ),
+        ),
+        EisnCard(
+          padding: const EdgeInsets.symmetric(vertical: Space.s),
+          child: Column(
+            children: [
+              for (final dose in routine.exercises)
+                EisnSessionRow(
+                  title: l10n.exerciseTitle(dose),
+                  subtitle: l10n.doseText(dose),
+                  checked: checked.contains(dose.exercise),
+                  onChanged: (value) => onChanged(dose.exercise, value),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

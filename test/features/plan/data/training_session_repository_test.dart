@@ -52,4 +52,56 @@ void main() {
   test('returns an empty list for a day without sessions', () async {
     expect(await repository.sessionsOn(DateTime(2026, 12, 18)), isEmpty);
   });
+
+  group('completion', () {
+    final day = DateTime(2026, 12, 19);
+
+    test('add can store an already completed session', () async {
+      final at = DateTime(2026, 12, 19, 8, 30);
+      await repository.add(
+        scheduledAt: day,
+        kind: SessionKind.run,
+        title: 'easy run',
+        completedAt: at,
+      );
+
+      final session = (await repository.sessionsOn(day)).single;
+      expect(session.completedAt, at);
+      expect(session.isCompleted, isTrue);
+    });
+
+    test('markCompleted sets the time and markOpen clears it', () async {
+      final id = await repository.add(
+        scheduledAt: day,
+        kind: SessionKind.run,
+        title: 'easy run',
+      );
+      expect((await repository.sessionsOn(day)).single.isCompleted, isFalse);
+
+      final at = DateTime(2026, 12, 19, 9);
+      await repository.markCompleted(id, at);
+      expect((await repository.sessionsOn(day)).single.completedAt, at);
+
+      await repository.markOpen(id);
+      expect((await repository.sessionsOn(day)).single.completedAt, isNull);
+    });
+
+    test('changes only the session with that id', () async {
+      final first = await repository.add(
+        scheduledAt: day,
+        kind: SessionKind.run,
+        title: 'a',
+      );
+      await repository.add(
+        scheduledAt: day,
+        kind: SessionKind.strength,
+        title: 'b',
+      );
+
+      await repository.markCompleted(first, DateTime(2026, 12, 19, 9));
+
+      final sessions = await repository.sessionsOn(day);
+      expect(sessions.map((s) => s.isCompleted), [true, false]);
+    });
+  });
 }

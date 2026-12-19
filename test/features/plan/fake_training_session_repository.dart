@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/domain/exercise_dose.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 
 /// In-memory stand-in for widget tests, so they never open a real database.
@@ -15,6 +17,15 @@ class FakeTrainingSessionRepository implements TrainingSessionRepository {
   /// in the middle of a reload.
   Completer<void>? gate;
 
+  /// When set, writes wait until it completes, so tests can see the
+  /// optimistic state before the write is done.
+  Completer<void>? writeGate;
+
+  /// When set, writes throw it.
+  Object? writeError;
+
+  int _nextId = 100;
+
   @override
   Future<List<TrainingSession>> sessionsOn(DateTime day) async {
     if (gate case final gate?) await gate.future;
@@ -28,5 +39,83 @@ class FakeTrainingSessionRepository implements TrainingSessionRepository {
     required SessionKind kind,
     required String title,
     int? plannedMinutes,
-  }) => throw UnimplementedError();
+    DateTime? completedAt,
+  }) async {
+    await _write();
+    final id = _nextId++;
+    sessions = [
+      ...sessions,
+      TrainingSession(
+        id: id,
+        scheduledAt: scheduledAt,
+        kind: kind,
+        title: title,
+        plannedMinutes: plannedMinutes,
+        completedAt: completedAt,
+      ),
+    ];
+    return id;
+  }
+
+  @override
+  Future<void> markCompleted(int id, DateTime at) async {
+    await _write();
+    _update(id, at);
+  }
+
+  @override
+  Future<void> markOpen(int id) async {
+    await _write();
+    _update(id, null);
+  }
+
+  Future<void> _write() async {
+    if (writeGate case final gate?) await gate.future;
+    if (writeError case final error?) throw error;
+  }
+
+  void _update(int id, DateTime? at) {
+    sessions = [
+      for (final s in sessions)
+        if (s.id == id)
+          TrainingSession(
+            id: s.id,
+            scheduledAt: s.scheduledAt,
+            kind: s.kind,
+            title: s.title,
+            plannedMinutes: s.plannedMinutes,
+            completedAt: at,
+          )
+        else
+          s,
+    ];
+  }
+}
+
+/// In-memory morning routine ticks for widget tests.
+class FakeMorningRoutineRepository implements MorningRoutineRepository {
+  FakeMorningRoutineRepository([Set<Exercise>? checked])
+    : checked = {...?checked};
+
+  final Set<Exercise> checked;
+
+  /// When set, writes throw it.
+  Object? writeError;
+
+  @override
+  Future<Set<Exercise>> checkedOn(DateTime day) async => {...checked};
+
+  @override
+  Future<void> setChecked(
+    DateTime day,
+    Exercise exercise, {
+    required bool checked,
+  }) async {
+    if (writeError case final error?) throw error;
+    if (checked) {
+      this.checked.add(exercise);
+    } else {
+      this.checked.remove(exercise);
+    }
+  }
 }

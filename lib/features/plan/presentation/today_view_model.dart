@@ -4,46 +4,110 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/time/clock.dart';
+import '../data/morning_routine_repository.dart';
+import '../data/plan_settings_provider.dart';
 import '../data/training_session_repository.dart';
+import '../domain/day_plan.dart';
+import '../domain/exercise_dose.dart';
+import '../domain/plan_date.dart';
+import '../domain/run_walk_plan.dart';
 import '../domain/training_session.dart';
 
 part 'today_view_model.g.dart';
 
 /// What the today view shows. Immutable.
 final class TodayState {
-  const TodayState({required this.date, required this.sessions});
+  const TodayState({
+    required this.date,
+    required this.plan,
+    required this.sessions,
+    required this.checkedExercises,
+  });
 
   /// Midnight at the start of today.
   final DateTime date;
+
+  /// What the plan engine prescribes for today.
+  final DayPlan plan;
+
+  /// Sessions stored for today, planned runs that were logged and any
+  /// other sessions.
   final List<TrainingSession> sessions;
 
-  /// Placeholder rule carried over from the first today view: Friday is
-  /// the rest day. Replaced by the plan engine in EIS-11.
-  bool get isRestDay => date.weekday == DateTime.friday;
+  /// Exercises of the morning routine ticked today.
+  final Set<Exercise> checkedExercises;
+
+  bool get isRestDay => plan.isRestDay;
+
+  /// The stored session that logs today's planned run, if any.
+  TrainingSession? get runLog =>
+      sessions.where((s) => s.kind == SessionKind.run).firstOrNull;
+
+  /// Whether today's planned run is logged as done.
+  bool get isRunDone => runLog?.isCompleted ?? false;
+
+  /// Stored sessions other than the planned run.
+  List<TrainingSession> get otherSessions =>
+      sessions.where((s) => s != runLog).toList(growable: false);
+
+  TodayState _copyWith({
+    List<TrainingSession>? sessions,
+    Set<Exercise>? checkedExercises,
+  }) => TodayState(
+    date: date,
+    plan: plan,
+    sessions: sessions ?? this.sessions,
+    checkedExercises: checkedExercises ?? this.checkedExercises,
+  );
 }
 
-/// ViewModel of the today view: the date and the sessions planned for it.
+/// Title stored with a logged run. The screen shows its own localized title
+/// for the planned run, this is only the row's name in the database.
+String runLogTitle(RunWalkKind kind) => switch (kind) {
+  RunWalkKind.main => 'main run',
+  RunWalkKind.easy => 'easy run',
+};
+
+/// ViewModel of the today view: the date, the plan for it and what was
+/// done so far.
 ///
-/// Rebuilds only when the calendar day changes, and moves to the next day
-/// by itself at local midnight while the view stays open.
+/// Rebuilds only when the calendar day or the plan settings change, and
+/// moves to the next day by itself at local midnight while the view stays
+/// open. While it reloads the previous state stays available, so the
+/// screen never blanks.
+///
+/// Taps are optimistic: the state changes at once and the database write
+/// follows, one write after the other. A failed write reloads the state
+/// from the database.
 @riverpod
 class TodayViewModel extends _$TodayViewModel {
+  /// The writes run in order, so a quick second tap cannot overtake the
+  /// first.
+  Future<void> _writes = Future.value();
+
   @override
   Future<TodayState> build() async {
     final date = ref.watch(nowProvider.select(startOfDay));
+    final settings = ref.watch(planSettingsProvider);
 
     final untilMidnight = nextMidnight(date).difference(ref.read(nowProvider));
     final midnight = Timer(untilMidnight, _reload);
     ref.onDispose(midnight.cancel);
 
-    final sessions = await ref
-        .watch(trainingSessionRepositoryProvider)
-        .sessionsOn(date);
-    return TodayState(date: date, sessions: sessions);
+    final (sessions, checked) = await (
+      ref.watch(trainingSessionRepositoryProvider).sessionsOn(date),
+      ref.watch(morningRoutineRepositoryProvider).checkedOn(date),
+    ).wait;
+    return TodayState(
+      date: date,
+      plan: dayPlanFor(PlanDate.fromLocal(date), settings),
+      sessions: sessions,
+      checkedExercises: checked,
+    );
   }
 
-  /// Reads the clock again and reloads the sessions, for example after a
-  /// new session was added.
+  /// Reads the clock again and reloads, for example after a new session was
+  /// added.
   Future<void> refresh() async {
     _reload();
     await future;
@@ -62,6 +126,165 @@ class TodayViewModel extends _$TodayViewModel {
     } on Object {
       // Shown through the error state; nothing more to do here.
     }
+  }
+
+  /// Logs today's planned run as done or open again.
+  Future<void> setRunDone({required bool done}) async {
+    final current = state.value;
+    final run = current?.plan.runWalk;
+    if (current == null || run == null) return;
+    final at = ref.read(nowProvider);
+    final existing = current.runLog;
+
+    if (existing != null) {
+      _setCompletion(existing.id, done ? at : null);
+      return _enqueue(current.date, (repository) async {
+        final id = _runLogId(current.date) ?? existing.id;
+        done
+            ? await repository.markCompleted(id, at)
+            : await repository.markOpen(id);
+      });
+    }
+    if (!done) return;
+    // No row yet: show a done row now, store it, then swap in the real id.
+    final placeholder = TrainingSession(
+      id: _placeholderId,
+      scheduledAt: current.date,
+      kind: SessionKind.run,
+      title: runLogTitle(run.kind),
+      plannedMinutes: run.totalMinutes,
+      completedAt: at,
+    );
+    state = AsyncData(
+      current._copyWith(sessions: [placeholder, ...current.sessions]),
+    );
+    return _enqueue(current.date, (repository) async {
+      final id = await repository.add(
+        scheduledAt: current.date,
+        kind: SessionKind.run,
+        title: placeholder.title,
+        plannedMinutes: placeholder.plannedMinutes,
+        completedAt: at,
+      );
+      _replaceId(_placeholderId, id);
+    });
+  }
+
+  /// Marks a stored session other than the planned run as done or open.
+  Future<void> setSessionDone(int id, {required bool done}) async {
+    final current = state.value;
+    if (current == null) return;
+    final at = ref.read(nowProvider);
+    _setCompletion(id, done ? at : null);
+    return _enqueue(current.date, (repository) async {
+      done
+          ? await repository.markCompleted(id, at)
+          : await repository.markOpen(id);
+    });
+  }
+
+  /// Ticks or unticks one exercise of today's morning routine.
+  Future<void> setExerciseChecked(
+    Exercise exercise, {
+    required bool checked,
+  }) async {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current._copyWith(
+        checkedExercises: {
+          for (final e in current.checkedExercises)
+            if (e != exercise) e,
+          if (checked) exercise,
+        },
+      ),
+    );
+    final previous = _writes;
+    _writes = previous.then((_) async {
+      if (!ref.mounted) return;
+      try {
+        await ref
+            .read(morningRoutineRepositoryProvider)
+            .setChecked(current.date, exercise, checked: checked);
+      } on Object {
+        _reloadFromDatabase();
+      }
+    });
+    return _writes;
+  }
+
+  static const _placeholderId = -1;
+
+  int? _runLogId(DateTime date) {
+    final current = state.value;
+    if (current == null || current.date != date) return null;
+    return current.runLog?.id;
+  }
+
+  void _setCompletion(int id, DateTime? at) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current._copyWith(
+        sessions: [
+          for (final s in current.sessions)
+            if (s.id == id)
+              TrainingSession(
+                id: s.id,
+                scheduledAt: s.scheduledAt,
+                kind: s.kind,
+                title: s.title,
+                plannedMinutes: s.plannedMinutes,
+                completedAt: at,
+              )
+            else
+              s,
+        ],
+      ),
+    );
+  }
+
+  void _replaceId(int from, int to) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current._copyWith(
+        sessions: [
+          for (final s in current.sessions)
+            if (s.id == from)
+              TrainingSession(
+                id: to,
+                scheduledAt: s.scheduledAt,
+                kind: s.kind,
+                title: s.title,
+                plannedMinutes: s.plannedMinutes,
+                completedAt: s.completedAt,
+              )
+            else
+              s,
+        ],
+      ),
+    );
+  }
+
+  Future<void> _enqueue(
+    DateTime date,
+    Future<void> Function(TrainingSessionRepository repository) write,
+  ) {
+    final previous = _writes;
+    return _writes = previous.then((_) async {
+      if (!ref.mounted || state.value?.date != date) return;
+      try {
+        await write(ref.read(trainingSessionRepositoryProvider));
+      } on Object {
+        _reloadFromDatabase();
+      }
+    });
+  }
+
+  /// A write failed: drop the optimistic change by reading the database.
+  void _reloadFromDatabase() {
+    if (ref.mounted) ref.invalidateSelf();
   }
 
   void _reload() {

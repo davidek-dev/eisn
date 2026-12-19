@@ -36,6 +36,7 @@ class TrainingSessionRepository {
     required SessionKind kind,
     required String title,
     int? plannedMinutes,
+    DateTime? completedAt,
   }) {
     return _db
         .into(_db.trainingSessions)
@@ -45,8 +46,22 @@ class TrainingSessionRepository {
             kind: kind.name,
             title: title,
             plannedMinutes: Value(plannedMinutes),
+            completedAt: Value(completedAt),
           ),
         );
+  }
+
+  /// Marks the session [id] as done at [at].
+  Future<void> markCompleted(int id, DateTime at) => _setCompletedAt(id, at);
+
+  /// Marks the session [id] as open again, for example after a mistaken tap.
+  Future<void> markOpen(int id) => _setCompletedAt(id, null);
+
+  Future<void> _setCompletedAt(int id, DateTime? at) async {
+    final t = _db.trainingSessions;
+    await (_db.update(t)..where((s) => s.id.equals(id))).write(
+      TrainingSessionsCompanion(completedAt: Value(at)),
+    );
   }
 
   static TrainingSession _toDomain(TrainingSessionRow row) => TrainingSession(

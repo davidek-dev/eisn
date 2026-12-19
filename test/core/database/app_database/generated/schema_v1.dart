@@ -4,7 +4,8 @@
 //
 import 'package:drift/drift.dart';
 
-class TrainingSessions extends Table with TableInfo {
+class TrainingSessions extends Table
+    with TableInfo<TrainingSessions, TrainingSessionsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -75,8 +76,34 @@ class TrainingSessions extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  TrainingSessionsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrainingSessionsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      scheduledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scheduled_at'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      plannedMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_minutes'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}completed_at'],
+      ),
+    );
   }
 
   @override
@@ -86,6 +113,241 @@ class TrainingSessions extends Table with TableInfo {
 
   @override
   bool get dontWriteConstraints => true;
+}
+
+class TrainingSessionsData extends DataClass
+    implements Insertable<TrainingSessionsData> {
+  final int id;
+  final String scheduledAt;
+  final String kind;
+  final String title;
+  final int? plannedMinutes;
+  final String? completedAt;
+  const TrainingSessionsData({
+    required this.id,
+    required this.scheduledAt,
+    required this.kind,
+    required this.title,
+    this.plannedMinutes,
+    this.completedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['scheduled_at'] = Variable<String>(scheduledAt);
+    map['kind'] = Variable<String>(kind);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || plannedMinutes != null) {
+      map['planned_minutes'] = Variable<int>(plannedMinutes);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<String>(completedAt);
+    }
+    return map;
+  }
+
+  TrainingSessionsCompanion toCompanion(bool nullToAbsent) {
+    return TrainingSessionsCompanion(
+      id: Value(id),
+      scheduledAt: Value(scheduledAt),
+      kind: Value(kind),
+      title: Value(title),
+      plannedMinutes: plannedMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plannedMinutes),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+    );
+  }
+
+  factory TrainingSessionsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrainingSessionsData(
+      id: serializer.fromJson<int>(json['id']),
+      scheduledAt: serializer.fromJson<String>(json['scheduledAt']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String>(json['title']),
+      plannedMinutes: serializer.fromJson<int?>(json['plannedMinutes']),
+      completedAt: serializer.fromJson<String?>(json['completedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'scheduledAt': serializer.toJson<String>(scheduledAt),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String>(title),
+      'plannedMinutes': serializer.toJson<int?>(plannedMinutes),
+      'completedAt': serializer.toJson<String?>(completedAt),
+    };
+  }
+
+  TrainingSessionsData copyWith({
+    int? id,
+    String? scheduledAt,
+    String? kind,
+    String? title,
+    Value<int?> plannedMinutes = const Value.absent(),
+    Value<String?> completedAt = const Value.absent(),
+  }) => TrainingSessionsData(
+    id: id ?? this.id,
+    scheduledAt: scheduledAt ?? this.scheduledAt,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    plannedMinutes: plannedMinutes.present
+        ? plannedMinutes.value
+        : this.plannedMinutes,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+  );
+  TrainingSessionsData copyWithCompanion(TrainingSessionsCompanion data) {
+    return TrainingSessionsData(
+      id: data.id.present ? data.id.value : this.id,
+      scheduledAt: data.scheduledAt.present
+          ? data.scheduledAt.value
+          : this.scheduledAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      plannedMinutes: data.plannedMinutes.present
+          ? data.plannedMinutes.value
+          : this.plannedMinutes,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingSessionsData(')
+          ..write('id: $id, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('plannedMinutes: $plannedMinutes, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, scheduledAt, kind, title, plannedMinutes, completedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrainingSessionsData &&
+          other.id == this.id &&
+          other.scheduledAt == this.scheduledAt &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.plannedMinutes == this.plannedMinutes &&
+          other.completedAt == this.completedAt);
+}
+
+class TrainingSessionsCompanion extends UpdateCompanion<TrainingSessionsData> {
+  final Value<int> id;
+  final Value<String> scheduledAt;
+  final Value<String> kind;
+  final Value<String> title;
+  final Value<int?> plannedMinutes;
+  final Value<String?> completedAt;
+  const TrainingSessionsCompanion({
+    this.id = const Value.absent(),
+    this.scheduledAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.plannedMinutes = const Value.absent(),
+    this.completedAt = const Value.absent(),
+  });
+  TrainingSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String scheduledAt,
+    required String kind,
+    required String title,
+    this.plannedMinutes = const Value.absent(),
+    this.completedAt = const Value.absent(),
+  }) : scheduledAt = Value(scheduledAt),
+       kind = Value(kind),
+       title = Value(title);
+  static Insertable<TrainingSessionsData> custom({
+    Expression<int>? id,
+    Expression<String>? scheduledAt,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<int>? plannedMinutes,
+    Expression<String>? completedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (scheduledAt != null) 'scheduled_at': scheduledAt,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (plannedMinutes != null) 'planned_minutes': plannedMinutes,
+      if (completedAt != null) 'completed_at': completedAt,
+    });
+  }
+
+  TrainingSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? scheduledAt,
+    Value<String>? kind,
+    Value<String>? title,
+    Value<int?>? plannedMinutes,
+    Value<String?>? completedAt,
+  }) {
+    return TrainingSessionsCompanion(
+      id: id ?? this.id,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      plannedMinutes: plannedMinutes ?? this.plannedMinutes,
+      completedAt: completedAt ?? this.completedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (scheduledAt.present) {
+      map['scheduled_at'] = Variable<String>(scheduledAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (plannedMinutes.present) {
+      map['planned_minutes'] = Variable<int>(plannedMinutes.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<String>(completedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrainingSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('plannedMinutes: $plannedMinutes, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {
