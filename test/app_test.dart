@@ -1,7 +1,11 @@
 import 'package:eisn/app.dart';
+import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/tokens.dart';
+import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/plan/data/morning_routine_repository.dart';
+import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/shell/presentation/startup_providers.dart';
 import 'package:eisn/features/shell/shell_scaffold.dart';
@@ -10,9 +14,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'features/plan/fake_training_session_repository.dart';
+import 'features/plan/test_plan_settings.dart';
 
-Widget _app() => ProviderScope(
+Widget _app({DateTime? now}) => ProviderScope(
   overrides: [
+    planSettingsProvider.overrideWithValue(testPlanSettings),
+    if (now != null) nowProvider.overrideWithValue(now),
+    morningRoutineRepositoryProvider.overrideWithValue(
+      FakeMorningRoutineRepository(),
+    ),
     // The real tasks open the on-disk database.
     preloadTasksProvider.overrideWithValue(const []),
     trainingSessionRepositoryProvider.overrideWithValue(
@@ -94,7 +104,25 @@ void main() {
       isTrue,
     );
     final bar = tester.getRect(find.byType(EisnNavigationBar));
-    final content = tester.getRect(find.byType(SingleChildScrollView));
+    final content = tester.getRect(find.byType(ListView));
     expect(content.bottom, greaterThanOrEqualTo(bar.bottom));
+  });
+
+  testWidgets('the last row of a long today view clears the floating bar', (
+    tester,
+  ) async {
+    // Monday 21.12.2026 is a rest day with the longest list: the morning
+    // routine. Even at 200 % text the end must scroll above the bar.
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(_app(now: DateTime(2026, 12, 21, 8)));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView), const Offset(0, -20000));
+    await tester.pumpAndSettle();
+
+    final bar = tester.getRect(find.byType(EisnNavigationBar));
+    final lastRow = tester.getRect(find.byType(EisnSessionRow).last);
+    expect(lastRow.bottom, lessThanOrEqualTo(bar.top));
   });
 }

@@ -59,22 +59,17 @@ GoRouter buildAppRouter({
 
 Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
   if (section == Section.plan) {
-    if (!showGallery) return const TodayScreen();
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const TodayScreen(),
-          Padding(
-            padding: const EdgeInsets.all(Space.l),
-            child: EisnSecondaryButton(
-              label: AppLocalizations.of(context).galleryOpen,
-              onPressed: () => context.push(galleryPath),
-            ),
-          ),
-        ],
-      ),
+    return TodayScreen(
+      // Debug builds only: the way into the component gallery.
+      footer: showGallery
+          ? Padding(
+              padding: const EdgeInsets.only(top: Space.l),
+              child: EisnSecondaryButton(
+                label: AppLocalizations.of(context).galleryOpen,
+                onPressed: () => context.push(galleryPath),
+              ),
+            )
+          : null,
     );
   }
   return PlaceholderScreen(

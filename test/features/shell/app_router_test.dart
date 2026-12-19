@@ -1,6 +1,7 @@
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
+import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/shell/app_router.dart';
 import 'package:eisn/features/shell/placeholder_screen.dart';
@@ -31,6 +32,9 @@ Future<void> _pump(
       overrides: [
         trainingSessionRepositoryProvider.overrideWithValue(
           FakeTrainingSessionRepository(),
+        ),
+        morningRoutineRepositoryProvider.overrideWithValue(
+          FakeMorningRoutineRepository(),
         ),
       ],
       child: MaterialApp.router(
@@ -147,6 +151,9 @@ void main() {
   testWidgets('the gallery button opens the gallery in debug', (tester) async {
     await _pump(tester, showGallery: true);
 
+    // The button follows the content, which may run past the screen.
+    await tester.ensureVisible(find.text('component gallery'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('component gallery'));
     await tester.pumpAndSettle();
 

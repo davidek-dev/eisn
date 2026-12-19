@@ -549,5 +549,327 @@
         "example": "sets"
       }
     }
+  },
+  "planSectionRun": "run/walk",
+  "@planSectionRun": {
+    "description": "Heading of the run block on the today view. Lowercase by design."
+  },
+  "planSectionMorningRoutine": "morning routine",
+  "@planSectionMorningRoutine": {
+    "description": "Heading of the morning routine checklist on the today view. Lowercase by design."
+  },
+  "planRunMain": "main run",
+  "@planRunMain": {
+    "description": "Title of a main run, the longer of the two alternating run types."
+  },
+  "planRunEasy": "easy run",
+  "@planRunEasy": {
+    "description": "Title of an easy run, the shorter of the two alternating run types."
+  },
+  "planRunIntervals": "{repeats} x {run} s run / {walk} s walk",
+  "@planRunIntervals": {
+    "description": "Exact run/walk intervals of a session, for example 8 x 90 s run / 120 s walk.",
+    "placeholders": {
+      "repeats": {
+        "type": "int",
+        "example": "8"
+      },
+      "run": {
+        "type": "int",
+        "example": "90"
+      },
+      "walk": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "planRunSubtitle": "{minutes} min in total",
+  "@planRunSubtitle": {
+    "description": "Subtitle of the run row: planned duration of the whole session including walks and follow-up.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "43"
+      }
+    }
+  },
+  "planStepWarmUp": "{minutes} min brisk walk",
+  "@planStepWarmUp": {
+    "description": "Warm-up step before the run/walk block.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "planStepCoolDown": "{minutes} min walk",
+  "@planStepCoolDown": {
+    "description": "Cool-down step after the run/walk block.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "planStepStretching": "{minutes} min stretching",
+  "@planStepStretching": {
+    "description": "Follow-up step after a main run, followed by the stretches.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "planStepRunnerStrength": "{minutes} min runner strength",
+  "@planStepRunnerStrength": {
+    "description": "Follow-up step after an easy run, followed by the exercises.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "planRunHint": "run so slowly that you can speak in whole sentences",
+  "@planRunHint": {
+    "description": "Reminder about the easy pace under the run steps (talk test)."
+  },
+  "planRestDayBody": "no run today. a walk is fine.",
+  "@planRestDayBody": {
+    "description": "Explanation under the rest day title on the today view."
+  },
+  "planNotStartedTitle": "no run planned yet",
+  "@planNotStartedTitle": {
+    "description": "Title when today is before the first day of the run/walk plan."
+  },
+  "planEndedTitle": "no more runs planned",
+  "@planEndedTitle": {
+    "description": "Title when the plan has no further runs."
+  },
+  "planMorningRoutineSubtitle": "{minutes} min",
+  "@planMorningRoutineSubtitle": {
+    "description": "Duration of the morning routine shown under its heading.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "planMorningRoutineReduced": "lighter week: one set less per exercise",
+  "@planMorningRoutineReduced": {
+    "description": "Note on the morning routine in a deload or taper week."
+  },
+  "planExerciseWithVariant": "{exercise}, {variant}",
+  "@planExerciseWithVariant": {
+    "description": "An exercise name followed by its variant.",
+    "placeholders": {
+      "exercise": {
+        "type": "String",
+        "example": "glute bridge"
+      },
+      "variant": {
+        "type": "String",
+        "example": "single leg"
+      }
+    }
+  },
+  "planExerciseCatCow": "cat-cow",
+  "@planExerciseCatCow": {
+    "description": "Name of the exercise catCow in the plan."
+  },
+  "planExerciseWorldsGreatestStretch": "world's greatest stretch",
+  "@planExerciseWorldsGreatestStretch": {
+    "description": "Name of the exercise worldsGreatestStretch in the plan."
+  },
+  "planExerciseGluteBridge": "glute bridge",
+  "@planExerciseGluteBridge": {
+    "description": "Name of the exercise gluteBridge in the plan."
+  },
+  "planExercisePlank": "plank",
+  "@planExercisePlank": {
+    "description": "Name of the exercise plank in the plan."
+  },
+  "planExerciseSidePlank": "side plank",
+  "@planExerciseSidePlank": {
+    "description": "Name of the exercise sidePlank in the plan."
+  },
+  "planExerciseDeadBug": "dead bug",
+  "@planExerciseDeadBug": {
+    "description": "Name of the exercise deadBug in the plan."
+  },
+  "planExerciseCalfRaise": "calf raise",
+  "@planExerciseCalfRaise": {
+    "description": "Name of the exercise calfRaise in the plan."
+  },
+  "planExerciseSingleLegStand": "single-leg stand",
+  "@planExerciseSingleLegStand": {
+    "description": "Name of the exercise singleLegStand in the plan."
+  },
+  "planExerciseCopenhagenPlank": "copenhagen plank",
+  "@planExerciseCopenhagenPlank": {
+    "description": "Name of the exercise copenhagenPlank in the plan."
+  },
+  "planExercisePlankShoulderTaps": "plank with shoulder taps",
+  "@planExercisePlankShoulderTaps": {
+    "description": "Name of the exercise plankShoulderTaps in the plan."
+  },
+  "planExerciseCalfStretchWall": "calf stretch at the wall",
+  "@planExerciseCalfStretchWall": {
+    "description": "Name of the exercise calfStretchWall in the plan."
+  },
+  "planExerciseKneelingHipFlexorStretch": "kneeling hip flexor stretch",
+  "@planExerciseKneelingHipFlexorStretch": {
+    "description": "Name of the exercise kneelingHipFlexorStretch in the plan."
+  },
+  "planVariantKneeling": "on the knees",
+  "@planVariantKneeling": {
+    "description": "Variant kneeling of an exercise, shown after its name."
+  },
+  "planVariantStraight": "straight legs",
+  "@planVariantStraight": {
+    "description": "Variant straight of an exercise, shown after its name."
+  },
+  "planVariantStraightWithHipDips": "straight legs with hip dips",
+  "@planVariantStraightWithHipDips": {
+    "description": "Variant straightWithHipDips of an exercise, shown after its name."
+  },
+  "planVariantBothLegs": "both legs",
+  "@planVariantBothLegs": {
+    "description": "Variant bothLegs of an exercise, shown after its name."
+  },
+  "planVariantSingleLeg": "single leg",
+  "@planVariantSingleLeg": {
+    "description": "Variant singleLeg of an exercise, shown after its name."
+  },
+  "planVariantSingleLegSlowLowering": "single leg, lowering slowly",
+  "@planVariantSingleLegSlowLowering": {
+    "description": "Variant singleLegSlowLowering of an exercise, shown after its name."
+  },
+  "planVariantEyesOpen": "eyes open",
+  "@planVariantEyesOpen": {
+    "description": "Variant eyesOpen of an exercise, shown after its name."
+  },
+  "planVariantEyesOpenOnCushion": "eyes open on a cushion",
+  "@planVariantEyesOpenOnCushion": {
+    "description": "Variant eyesOpenOnCushion of an exercise, shown after its name."
+  },
+  "planVariantEyesClosed": "eyes closed",
+  "@planVariantEyesClosed": {
+    "description": "Variant eyesClosed of an exercise, shown after its name."
+  },
+  "planVariantShortLever": "short lever",
+  "@planVariantShortLever": {
+    "description": "Variant shortLever of an exercise, shown after its name."
+  },
+  "planDoseReps": "{sets} x {reps}",
+  "@planDoseReps": {
+    "description": "Dose of an exercise: sets and repetitions.",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "2"
+      },
+      "reps": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "planDoseRepsPerSide": "{sets} x {reps} per side",
+  "@planDoseRepsPerSide": {
+    "description": "Dose of an exercise: sets and repetitions on each side.",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "2"
+      },
+      "reps": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "planDoseHold": "{sets} x {seconds} s",
+  "@planDoseHold": {
+    "description": "Dose of an exercise: sets and hold time.",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "2"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "planDoseHoldPerSide": "{sets} x {seconds} s per side",
+  "@planDoseHoldPerSide": {
+    "description": "Dose of an exercise: sets and hold time on each side.",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "2"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "planDoseRepsHold": "{sets} x {reps}, hold {seconds} s",
+  "@planDoseRepsHold": {
+    "description": "Dose of an exercise: sets, repetitions and the hold per repetition.",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "2"
+      },
+      "reps": {
+        "type": "int",
+        "example": "12"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "planDoseRepsHoldPerSide": "{sets} x {reps} per side, hold {seconds} s",
+  "@planDoseRepsHoldPerSide": {
+    "description": "Dose of an exercise: sets, repetitions per side and the hold per repetition.",
+    "placeholders": {
+      "sets": {
+        "type": "int",
+        "example": "2"
+      },
+      "reps": {
+        "type": "int",
+        "example": "8"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "planExerciseDose": "{exercise}: {dose}",
+  "@planExerciseDose": {
+    "description": "An exercise with its dose in a follow-up list, for example calf stretch at the wall: 2 x 30 s.",
+    "placeholders": {
+      "exercise": {
+        "type": "String",
+        "example": "calf stretch at the wall"
+      },
+      "dose": {
+        "type": "String",
+        "example": "2 x 30 s"
+      }
+    }
   }
 }

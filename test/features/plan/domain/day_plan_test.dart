@@ -129,23 +129,39 @@ void main() {
   });
 
   group('morning routine', () {
-    test('is on Monday and Wednesday', () {
+    test('is on the days of morningRoutineDays for the run days', () {
       final days = [for (var d = 14; d <= 20; d++) planFor(2026, 12, d)];
       expect(days.map((p) => p.morningRoutine != null), [
         true, // Mon
         false,
-        true, // Wed
         false,
         false,
+        true, // Fri
         false,
         false,
       ]);
     });
 
+    test('follows other run days', () {
+      final threeRunDays = PlanSettings(
+        week1Monday: settings.week1Monday,
+        runWalkStart: settings.runWalkStart,
+        runDays: const {DateTime.tuesday, DateTime.thursday, DateTime.saturday},
+        fiveKmTime: settings.fiveKmTime,
+      );
+      final routineWeekdays = [
+        for (var d = 14; d <= 20; d++)
+          if (dayPlanFor(PlanDate(2026, 12, d), threeRunDays).morningRoutine !=
+              null)
+            PlanDate(2026, 12, d).weekday,
+      ];
+      expect(routineWeekdays, [DateTime.monday, DateTime.friday]);
+    });
+
     test('uses the plan week of the day', () {
       // 14.12. is in week 3 (level 3), 21.12. is in week 4 (deload).
       expect(planFor(2026, 12, 14).morningRoutine, morningRoutine(3));
-      expect(planFor(2026, 12, 16).morningRoutine, morningRoutine(3));
+      expect(planFor(2026, 12, 18).morningRoutine, morningRoutine(3));
       expect(planFor(2026, 12, 21).morningRoutine, morningRoutine(4));
       expect(planFor(2026, 12, 21).morningRoutine!.isReduced, isTrue);
     });

@@ -2,15 +2,13 @@
 ///
 /// Combines the run/walk plan (`mk.py`, `run_walk_plan.dart`) and the
 /// morning routine (`morning_routine.dart`). `mk.py` has no morning
-/// routine, so the routine follows the schedule of the superseded `gen.py`:
-/// Monday and Wednesday, twice a week, which is the lowest frequency of the
-/// ACSM guidance for resistance and neuromotor work (2 to 3 days a week),
-/// see `docs/sources/morning-routine.md`. Whether that fits 5 run days is
-/// an open decision (OD-12 in `docs/sources/open-decisions.md`). The short
-/// Saturday activation of `gen.py` (`mr_short`) is not ported.
+/// routine, so its weekdays come from [morningRoutineDays], a function of
+/// the run days. The short Saturday activation of `gen.py` (`mr_short`) is
+/// not ported.
 library;
 
 import 'morning_routine.dart';
+import 'morning_routine_schedule.dart';
 import 'plan_date.dart';
 import 'plan_settings.dart';
 import 'plan_week.dart';
@@ -55,9 +53,6 @@ final class DayPlan {
 const int _firstRoutineWeek = -4;
 const int _lastRoutineWeek = 29;
 
-/// The days of the week with a morning routine, as in `gen.py`.
-const Set<int> _routineDays = {DateTime.monday, DateTime.wednesday};
-
 /// The plan for [date] under [settings].
 ///
 /// Runs the reference rules from [PlanSettings.runWalkStart] up to [date],
@@ -94,7 +89,7 @@ DayPlan dayPlanFor(PlanDate date, PlanSettings settings) {
 }
 
 MorningRoutine? _routineFor(PlanDate date, PlanSettings settings) {
-  if (!_routineDays.contains(date.weekday)) return null;
+  if (!morningRoutineDays(settings.runDays).contains(date.weekday)) return null;
   final week = planWeekIndex(date, week1Monday: settings.week1Monday);
   if (week < _firstRoutineWeek || week > _lastRoutineWeek) return null;
   return morningRoutine(week);

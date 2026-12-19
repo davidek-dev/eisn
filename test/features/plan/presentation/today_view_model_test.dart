@@ -2,20 +2,29 @@ import 'package:drift/native.dart';
 import 'package:eisn/core/database/app_database.dart';
 import 'package:eisn/core/database/database_provider.dart';
 import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/plan/data/morning_routine_repository.dart';
+import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/domain/day_plan.dart';
+import 'package:eisn/features/plan/domain/exercise_dose.dart';
+import 'package:eisn/features/plan/domain/run_walk_plan.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/today_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_training_session_repository.dart';
+import '../test_plan_settings.dart';
 
 void main() {
+  // The interim plan settings: Tuesday 15.12. is the first run, Thursday
+  // 17.12. the second main run and Friday 18.12. a rest day.
   final thursday = DateTime(2026, 12, 17, 9);
 
   ProviderContainer containerWith(AppDatabase db, {DateTime? now}) {
     return ProviderContainer.test(
       overrides: [
+        planSettingsProvider.overrideWithValue(testPlanSettings),
         appDatabaseProvider.overrideWithValue(db),
         nowProvider.overrideWithValue(now ?? thursday),
       ],
@@ -27,12 +36,12 @@ void main() {
   setUp(() => db = AppDatabase(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  test('loads the date and the sessions planned for today', () async {
+  test('loads the date, the plan, the sessions and the ticks', () async {
     final repository = TrainingSessionRepository(db);
     await repository.add(
       scheduledAt: DateTime(2026, 12, 17, 7),
-      kind: SessionKind.run,
-      title: 'easy run',
+      kind: SessionKind.strength,
+      title: 'gym',
       plannedMinutes: 40,
     );
     await repository.add(
@@ -46,18 +55,24 @@ void main() {
     final state = await container.read(todayViewModelProvider.future);
 
     expect(state.date, DateTime(2026, 12, 17));
-    expect(state.sessions.map((s) => s.title), ['easy run']);
+    expect(state.plan.phase, PlanPhase.active);
+    expect(state.plan.runWalk!.kind, RunWalkKind.main);
     expect(state.isRestDay, isFalse);
+    expect(state.sessions.map((s) => s.title), ['gym']);
+    expect(state.otherSessions.map((s) => s.title), ['gym']);
+    expect(state.runLog, isNull);
+    expect(state.checkedExercises, isEmpty);
   });
 
-  test('marks friday as rest day', () async {
+  test('friday is a rest day with the morning routine', () async {
     final container = containerWith(db, now: DateTime(2026, 12, 18));
     container.listen(todayViewModelProvider, (_, _) {});
 
     final state = await container.read(todayViewModelProvider.future);
 
     expect(state.isRestDay, isTrue);
-    expect(state.sessions, isEmpty);
+    expect(state.plan.runWalk, isNull);
+    expect(state.plan.morningRoutine, isNotNull);
   });
 
   test('refresh picks up sessions added later', () async {
@@ -79,6 +94,219 @@ void main() {
     );
   });
 
+  group('logging the run', () {
+    test('shows the run as done at once and stores it', () async {
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      final write = model.setRunDone(done: true);
+
+      // Before the write finished.
+      expect(
+        container.read(todayViewModelProvider).requireValue.isRunDone,
+        isTrue,
+      );
+      await write;
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.isRunDone, isTrue);
+      expect(state.runLog!.id, isPositive);
+      expect(state.runLog!.plannedMinutes, state.plan.runWalk!.totalMinutes);
+      final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
+      expect(stored.single.kind, SessionKind.run);
+      expect(stored.single.completedAt, thursday);
+    });
+
+    test('opens the run again and logs it a second time on one row', () async {
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      await model.setRunDone(done: true);
+      await model.setRunDone(done: false);
+      expect(
+        container.read(todayViewModelProvider).requireValue.isRunDone,
+        isFalse,
+      );
+      expect(
+        (await TrainingSessionRepository(
+          db,
+        ).sessionsOn(thursday)).single.isCompleted,
+        isFalse,
+      );
+
+      await model.setRunDone(done: true);
+      final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
+      expect(stored, hasLength(1));
+      expect(stored.single.isCompleted, isTrue);
+    });
+
+    test('quick taps on and off end on the last choice, in one row', () async {
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      final first = model.setRunDone(done: true);
+      final second = model.setRunDone(done: false);
+      await Future.wait([first, second]);
+
+      expect(
+        container.read(todayViewModelProvider).requireValue.isRunDone,
+        isFalse,
+      );
+      final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
+      expect(stored, hasLength(1));
+      expect(stored.single.isCompleted, isFalse);
+    });
+
+    test('does nothing on a rest day', () async {
+      final container = containerWith(db, now: DateTime(2026, 12, 18));
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+
+      await container
+          .read(todayViewModelProvider.notifier)
+          .setRunDone(done: true);
+
+      expect(
+        await TrainingSessionRepository(db).sessionsOn(DateTime(2026, 12, 18)),
+        isEmpty,
+      );
+    });
+
+    test('goes back to the stored state when the write fails', () async {
+      final repository = FakeTrainingSessionRepository()
+        ..writeError = StateError('disk full');
+      final container = ProviderContainer.test(
+        overrides: [
+          planSettingsProvider.overrideWithValue(testPlanSettings),
+          trainingSessionRepositoryProvider.overrideWithValue(repository),
+          morningRoutineRepositoryProvider.overrideWithValue(
+            FakeMorningRoutineRepository(),
+          ),
+          nowProvider.overrideWithValue(thursday),
+        ],
+      );
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+
+      await container
+          .read(todayViewModelProvider.notifier)
+          .setRunDone(done: true);
+      await container.read(todayViewModelProvider.future);
+
+      expect(
+        container.read(todayViewModelProvider).requireValue.isRunDone,
+        isFalse,
+      );
+    });
+  });
+
+  test('logs another stored session as done and open', () async {
+    final id = await TrainingSessionRepository(
+      db,
+    ).add(scheduledAt: thursday, kind: SessionKind.strength, title: 'gym');
+    final container = containerWith(db);
+    container.listen(todayViewModelProvider, (_, _) {});
+    await container.read(todayViewModelProvider.future);
+    final model = container.read(todayViewModelProvider.notifier);
+
+    await model.setSessionDone(id, done: true);
+    expect(
+      container
+          .read(todayViewModelProvider)
+          .requireValue
+          .otherSessions
+          .single
+          .isCompleted,
+      isTrue,
+    );
+    expect(
+      (await TrainingSessionRepository(
+        db,
+      ).sessionsOn(thursday)).single.isCompleted,
+      isTrue,
+    );
+
+    await model.setSessionDone(id, done: false);
+    expect(
+      (await TrainingSessionRepository(
+        db,
+      ).sessionsOn(thursday)).single.isCompleted,
+      isFalse,
+    );
+  });
+
+  group('morning routine ticks', () {
+    final friday = DateTime(2026, 12, 18, 7);
+
+    test('tick, persist and untick', () async {
+      final container = containerWith(db, now: friday);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+      final repository = MorningRoutineRepository(db);
+
+      final write = model.setExerciseChecked(Exercise.catCow, checked: true);
+      expect(
+        container.read(todayViewModelProvider).requireValue.checkedExercises,
+        {Exercise.catCow},
+      );
+      await write;
+      expect(await repository.checkedOn(friday), {Exercise.catCow});
+
+      await model.setExerciseChecked(Exercise.catCow, checked: false);
+      expect(
+        container.read(todayViewModelProvider).requireValue.checkedExercises,
+        isEmpty,
+      );
+      expect(await repository.checkedOn(friday), isEmpty);
+    });
+
+    test('ticks of earlier visits are loaded', () async {
+      await MorningRoutineRepository(
+        db,
+      ).setChecked(friday, Exercise.plank, checked: true);
+      final container = containerWith(db, now: friday);
+      container.listen(todayViewModelProvider, (_, _) {});
+
+      final state = await container.read(todayViewModelProvider.future);
+
+      expect(state.checkedExercises, {Exercise.plank});
+    });
+
+    test('a failed write puts the tick back', () async {
+      final routine = FakeMorningRoutineRepository()
+        ..writeError = StateError('x');
+      final container = ProviderContainer.test(
+        overrides: [
+          planSettingsProvider.overrideWithValue(testPlanSettings),
+          trainingSessionRepositoryProvider.overrideWithValue(
+            FakeTrainingSessionRepository(),
+          ),
+          morningRoutineRepositoryProvider.overrideWithValue(routine),
+          nowProvider.overrideWithValue(friday),
+        ],
+      );
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+
+      await container
+          .read(todayViewModelProvider.notifier)
+          .setExerciseChecked(Exercise.catCow, checked: true);
+      await container.read(todayViewModelProvider.future);
+
+      expect(
+        container.read(todayViewModelProvider).requireValue.checkedExercises,
+        isEmpty,
+      );
+    });
+  });
+
   group('after the clock moved past midnight', () {
     late DateTime current;
     late ProviderContainer container;
@@ -87,8 +315,12 @@ void main() {
       current = DateTime(2026, 12, 17, 23, 59);
       container = ProviderContainer.test(
         overrides: [
+          planSettingsProvider.overrideWithValue(testPlanSettings),
           trainingSessionRepositoryProvider.overrideWithValue(
             FakeTrainingSessionRepository(),
+          ),
+          morningRoutineRepositoryProvider.overrideWithValue(
+            FakeMorningRoutineRepository(),
           ),
           nowProvider.overrideWith((ref) => current),
         ],

@@ -177,18 +177,22 @@ linked topic files.
 - **Impact:** wording in `domain.md`, `README.md`, `reviewer.md`; the
   rule engine (not built yet) checks both.
 
-## OD-12: morning routine days with 5 run days
+## OD-12: morning routine days for any number of run days
 
-- **Current rule:** `mk.py` has no morning routine. `dayPlanFor` uses the
-  schedule of the superseded `gen.py`: Monday and Wednesday, twice a
-  week, in plan weeks -4 to 29.
+- **Current rule:** `mk.py` has no morning routine; `gen.py` schedules it
+  on Monday and Wednesday. `morningRoutineDays` (in
+  `morning_routine_schedule.dart`) is a function of the run days: always
+  two days a week, never on consecutive days, on rest days when two
+  non-consecutive rest days exist, otherwise on a run day (after the
+  run), as far apart as possible, earliest in the week. For run days
+  Tue, Wed, Thu, Sat, Sun it gives Monday and Friday.
 - **Evidence:** ACSM 2009 and Garber 2011 recommend resistance and
-  neuromotor work on 2 to 3 days a week; two days is the lowest sourced
-  frequency, so it was chosen as the most conservative option. No source
-  fits the routine to a number of run days. With run days Tue, Wed, Thu,
-  Sat, Sun, Wednesday is a run day and Monday and Friday are rest days.
+  neuromotor work on 2 to 3 days a week with rest between sessions; two
+  days is the lowest sourced frequency, chosen as the most conservative.
+  `gen.py` also uses two. No source ties the number of routine days to
+  the number of run days, or gives a minimum gap to a hard run.
   [`morning-routine.md`](morning-routine.md)
-- **Proposed change:** the owner decides whether the two days should be
-  rest days instead (for example Monday and Friday) or stay as in
-  `gen.py`.
-- **Impact:** `_routineDays` in `day_plan.dart`.
+- **Open:** should fewer run days get a third routine day (the sources
+  allow 3)? Should the day before a main run stay free? Should the
+  `gen.py` short Saturday activation (`mr_short`) come back?
+- **Impact:** `morningRoutineDays` only.
