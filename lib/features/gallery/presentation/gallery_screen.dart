@@ -6,6 +6,7 @@ import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'gallery_numbers.dart';
 import 'gallery_section.dart';
+import 'sections/form_section.dart';
 import 'sections/variants_section.dart';
 
 /// Whether the component gallery may be shown. Debug builds only.
@@ -43,6 +44,7 @@ class GalleryScreen extends StatelessWidget {
               children: [Text(l10n.galleryAppBarNote)],
             ),
             const VariantsSection(),
+            const FormSection(),
             GallerySection(
               title: l10n.gallerySectionSheet,
               children: [

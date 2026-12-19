@@ -271,5 +271,73 @@
   "gallerySectionTiles": "metric tiles",
   "@gallerySectionTiles": {
     "description": "Heading of the metric tile section in the debug gallery."
+  },
+  "commonDecrease": "decrease",
+  "@commonDecrease": {
+    "description": "Screen reader label of the minus button of a number stepper."
+  },
+  "commonIncrease": "increase",
+  "@commonIncrease": {
+    "description": "Screen reader label of the plus button of a number stepper."
+  },
+  "commonClear": "clear",
+  "@commonClear": {
+    "description": "Screen reader label of the button that clears a search field."
+  },
+  "gallerySectionForm": "form controls",
+  "@gallerySectionForm": {
+    "description": "Heading of the form controls section in the debug gallery."
+  },
+  "galleryWordSwitch": "switch",
+  "@galleryWordSwitch": {
+    "description": "Gallery sample label: switch."
+  },
+  "galleryWordCheckbox": "checkbox",
+  "@galleryWordCheckbox": {
+    "description": "Gallery sample label: checkbox."
+  },
+  "galleryWordRadio": "radio",
+  "@galleryWordRadio": {
+    "description": "Gallery sample label: radio."
+  },
+  "galleryWordMixed": "mixed",
+  "@galleryWordMixed": {
+    "description": "Gallery sample label: mixed."
+  },
+  "galleryWordSets": "sets",
+  "@galleryWordSets": {
+    "description": "Gallery sample label: sets."
+  },
+  "galleryWordSlider": "slider",
+  "@galleryWordSlider": {
+    "description": "Gallery sample label: slider."
+  },
+  "galleryWordRange": "range",
+  "@galleryWordRange": {
+    "description": "Gallery sample label: range."
+  },
+  "galleryWordSegmented": "segmented",
+  "@galleryWordSegmented": {
+    "description": "Gallery sample label: segmented."
+  },
+  "galleryFieldLabel": "name",
+  "@galleryFieldLabel": {
+    "description": "Sample text field label in the debug gallery."
+  },
+  "galleryFieldHint": "what is it called",
+  "@galleryFieldHint": {
+    "description": "Sample text field hint in the debug gallery."
+  },
+  "galleryFieldHelper": "shown under the field",
+  "@galleryFieldHelper": {
+    "description": "Sample text field helper text in the debug gallery."
+  },
+  "galleryFieldError": "this is required",
+  "@galleryFieldError": {
+    "description": "Sample text field error message in the debug gallery."
+  },
+  "gallerySearchLabel": "search exercises",
+  "@gallerySearchLabel": {
+    "description": "Sample search field label in the debug gallery."
   }
 }

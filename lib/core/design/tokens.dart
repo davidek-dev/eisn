@@ -113,6 +113,9 @@ abstract final class Sizes {
   static const double avatar = Space.xl + Space.s;
   static const double emptyIcon = Space.xxl;
 
+  /// Opacity of the press and drag overlay on sliders.
+  static const double overlayOpacity = 0.12;
+
   /// Small glyphs inside chips, rows and banners.
   static const double glyph = Space.m + Space.xxs;
 
