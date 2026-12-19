@@ -926,7 +926,7 @@
   },
   "strengthPainNote": "Pain follows the pain traffic light: 0 to 2 of 10 and not getting worse, carry on. At 3 or more, or when it gets worse, stop. At 5 or more, limping, or point pain on a bone, pause and see a doctor.",
   "@strengthPainNote": {
-    "description": "Neutral note on every exercise detail screen that has no listed contraindications."
+    "description": "Note on every exercise detail screen that explains the pain traffic light tiers, also under the contraindications banner."
   },
   "strengthAdvancedDoseNote": "This dose is from the power phase of the plan (week 13). Start lower if you have not built up to it.",
   "@strengthAdvancedDoseNote": {

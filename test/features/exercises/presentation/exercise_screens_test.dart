@@ -90,13 +90,17 @@ void main() {
         expect(find.text(cue), findsOneWidget);
       }
       expect(find.byType(EisnBanner), findsNothing);
-      expect(find.textContaining('pain traffic light'), findsOneWidget);
+      expect(find.textContaining('3 or more'), findsOneWidget);
+      expect(find.textContaining('carry on'), findsOneWidget);
       expect(find.textContaining('week 13'), findsNothing);
     });
 
     testWidgets('pogo jumps list contraindications and the dose note', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await pump(tester, 'pogo_jumps');
       final pogo = testCatalog.byId('pogo_jumps')!;
 
@@ -104,6 +108,7 @@ void main() {
       for (final item in pogo.contraindications) {
         expect(find.textContaining(item), findsOneWidget);
       }
+      expect(find.textContaining('3 or more'), findsOneWidget);
       expect(find.text('3 x 20'), findsOneWidget);
       expect(find.textContaining('week 13'), findsOneWidget);
     });

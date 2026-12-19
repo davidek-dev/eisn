@@ -23,7 +23,9 @@ enum EisnSessionState {
 
 /// One training session in a list: a checkbox, a title, an optional
 /// subtitle such as the duration and an optional [trailing] widget. The
-/// whole row toggles, at least [Sizes.tapTarget] high.
+/// row toggles, at least [Sizes.tapTarget] high. [trailing] sits beside it
+/// and is its own control for screen readers, so a tap on it does not
+/// toggle the row.
 ///
 /// Give [checked] for the usual two states, or [state] for all four.
 /// Screen readers get one checkable item labelled "title, subtitle".

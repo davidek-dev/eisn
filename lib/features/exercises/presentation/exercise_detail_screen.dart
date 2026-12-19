@@ -124,9 +124,10 @@ class _Content extends StatelessWidget {
             kind: EisnBannerKind.warning,
             title: l10n.strengthContraindicationsTitle,
             message: exercise.contraindications.join('\n'),
-          )
-        else
-          Text(l10n.strengthPainNote, style: text.bodyMedium),
+          ),
+        if (exercise.contraindications.isNotEmpty)
+          const SizedBox(height: Space.m),
+        Text(l10n.strengthPainNote, style: text.bodyMedium),
       ],
     );
   }
