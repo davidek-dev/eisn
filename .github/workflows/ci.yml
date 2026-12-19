@@ -40,5 +40,18 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      - name: System SQLite
+        run: ls -l /usr/lib/x86_64-linux-gnu/libsqlite3.so*
+
       - name: Test
         run: flutter test --coverage
+
+      # pubspec.yaml points the sqlite3 hook at the system SQLite on Linux.
+      # Fail if it fell back to downloading the prebuilt library from GitHub.
+      - name: No SQLite download
+        run: |
+          if compgen -G ".dart_tool/hooks_runner/shared/sqlite3/build/download-*" > /dev/null; then
+            echo "sqlite3 hook downloaded SQLite from GitHub"
+            exit 1
+          fi
+          echo "no sqlite3 download"
