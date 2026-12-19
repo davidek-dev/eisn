@@ -39,6 +39,7 @@ shell commands when they are available.
 - Architecture and package choices: `docs/ARCHITECTURE.md`
 - Decisions: `docs/adr/` (0001 on-device first, 0002 Riverpod 3 with MVVM)
 - Facts and sources (training science, plan rules): `docs/sources/`
+- Visual references and design inspiration: `docs/design/references.md`
 - Original plan logic to port: `tool/reference/plan_generator/`
 - Agents: `.claude/agents/` (explorer, implementer, reviewer)
 - Workflow for one Linear issue: `/work-issue EIS-n`
