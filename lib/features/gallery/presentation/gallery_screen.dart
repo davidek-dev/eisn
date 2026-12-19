@@ -8,6 +8,7 @@ import 'gallery_numbers.dart';
 import 'gallery_section.dart';
 import 'sections/feedback_section.dart';
 import 'sections/form_section.dart';
+import 'sections/layout_section.dart';
 import 'sections/variants_section.dart';
 
 /// Whether the component gallery may be shown. Debug builds only.
@@ -47,6 +48,7 @@ class GalleryScreen extends StatelessWidget {
             const VariantsSection(),
             const FormSection(),
             const FeedbackSection(),
+            const LayoutSection(),
             GallerySection(
               title: l10n.gallerySectionSheet,
               children: [

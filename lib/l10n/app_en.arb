@@ -443,5 +443,69 @@
   "galleryWordLoader": "loader",
   "@galleryWordLoader": {
     "description": "Gallery sample label for the dot loader: loader."
+  },
+  "commonPainGreen": "no pain",
+  "@commonPainGreen": {
+    "description": "Pain traffic light, green level: no pain. Shown next to the green dot."
+  },
+  "commonPainAmber": "some pain",
+  "@commonPainAmber": {
+    "description": "Pain traffic light, amber level: some pain, be careful. Shown next to the amber dot."
+  },
+  "commonPainRed": "stop",
+  "@commonPainRed": {
+    "description": "Pain traffic light, red level: stop the activity. Shown next to the red dot."
+  },
+  "gallerySectionLayout": "navigation and layout",
+  "@gallerySectionLayout": {
+    "description": "Heading of the navigation and layout section in the debug gallery."
+  },
+  "galleryTabOne": "week",
+  "@galleryTabOne": {
+    "description": "Sample tab label in the debug gallery."
+  },
+  "galleryTabTwo": "month",
+  "@galleryTabTwo": {
+    "description": "Sample tab label in the debug gallery."
+  },
+  "galleryTabThree": "year",
+  "@galleryTabThree": {
+    "description": "Sample tab label in the debug gallery."
+  },
+  "galleryListTitle": "training zones",
+  "@galleryListTitle": {
+    "description": "Sample list tile title in the debug gallery."
+  },
+  "galleryListSubtitle": "heart rate and pace",
+  "@galleryListSubtitle": {
+    "description": "Sample list tile subtitle in the debug gallery."
+  },
+  "galleryHeaderTitle": "this week",
+  "@galleryHeaderTitle": {
+    "description": "Sample section header title in the debug gallery."
+  },
+  "galleryHeaderAction": "see all",
+  "@galleryHeaderAction": {
+    "description": "Sample section header action in the debug gallery."
+  },
+  "galleryPersonName": "david lech",
+  "@galleryPersonName": {
+    "description": "Sample person name for the avatar in the debug gallery."
+  },
+  "galleryWordPain": "pain traffic light",
+  "@galleryWordPain": {
+    "description": "Gallery sample label for the pain traffic light."
+  },
+  "galleryWordAvatar": "avatar",
+  "@galleryWordAvatar": {
+    "description": "Gallery sample label for the avatar."
+  },
+  "galleryWordBadge": "badge",
+  "@galleryWordBadge": {
+    "description": "Gallery sample label for the badge."
+  },
+  "galleryWordDivider": "divider",
+  "@galleryWordDivider": {
+    "description": "Gallery sample label for the divider."
   }
 }
