@@ -8,6 +8,8 @@ import 'package:eisn/features/plan/presentation/today_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../fake_training_session_repository.dart';
+
 void main() {
   final thursday = DateTime(2026, 12, 17, 9);
 
@@ -43,7 +45,7 @@ void main() {
 
     final state = await container.read(todayViewModelProvider.future);
 
-    expect(state.date, thursday);
+    expect(state.date, DateTime(2026, 12, 17));
     expect(state.sessions.map((s) => s.title), ['easy run']);
     expect(state.isRestDay, isFalse);
   });
@@ -75,5 +77,59 @@ void main() {
       container.read(todayViewModelProvider).value?.sessions.single.title,
       'mobility',
     );
+  });
+
+  group('after the clock moved past midnight', () {
+    late DateTime current;
+    late ProviderContainer container;
+
+    setUp(() {
+      current = DateTime(2026, 12, 17, 23, 59);
+      container = ProviderContainer.test(
+        overrides: [
+          trainingSessionRepositoryProvider.overrideWithValue(
+            FakeTrainingSessionRepository(),
+          ),
+          nowProvider.overrideWith((ref) => current),
+        ],
+      );
+      container.listen(todayViewModelProvider, (_, _) {});
+    });
+
+    test('refresh shows the new day', () async {
+      expect(
+        (await container.read(todayViewModelProvider.future)).isRestDay,
+        isFalse,
+      );
+
+      current = DateTime(2026, 12, 18, 0, 1);
+      await container.read(todayViewModelProvider.notifier).refresh();
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.date, DateTime(2026, 12, 18));
+      expect(state.isRestDay, isTrue);
+    });
+
+    test('checkForNewDay shows the new day', () async {
+      await container.read(todayViewModelProvider.future);
+
+      current = DateTime(2026, 12, 18, 7);
+      await container.read(todayViewModelProvider.notifier).checkForNewDay();
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.date, DateTime(2026, 12, 18));
+      expect(state.isRestDay, isTrue);
+    });
+
+    test('checkForNewDay keeps the state on the same day', () async {
+      final before = await container.read(todayViewModelProvider.future);
+
+      current = DateTime(2026, 12, 17, 23, 59, 30);
+      await container.read(todayViewModelProvider.notifier).checkForNewDay();
+
+      final after = container.read(todayViewModelProvider);
+      expect(after.isLoading, isFalse);
+      expect(after.requireValue, same(before));
+    });
   });
 }

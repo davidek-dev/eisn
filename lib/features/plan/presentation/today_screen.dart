@@ -9,11 +9,34 @@ import '../domain/training_session.dart';
 import 'today_view_model.dart';
 
 /// First screen of the app: the date and the sessions planned for today.
-class TodayScreen extends ConsumerWidget {
+class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends ConsumerState<TodayScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The app may come back on a later day than it was left.
+    _lifecycle = AppLifecycleListener(
+      onResume: () =>
+          ref.read(todayViewModelProvider.notifier).checkForNewDay(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final today = ref.watch(todayViewModelProvider);
