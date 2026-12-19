@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Implements one clearly scoped change (usually one Linear issue) on its own branch, with tests, until analyze and tests pass. Use after the plan is agreed.
-model: opus
+model: sonnet
 ---
 
 You implement one change in eisn. and finish it completely.
