@@ -1,9 +1,10 @@
+import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_week.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   // Monday of week 1 in the reference masterplan (gen.py, W1_MON).
-  final week1Monday = DateTime(2026, 11, 30);
+  final week1Monday = PlanDate(2026, 11, 30);
 
   group('isDeloadWeek', () {
     test('is true for every 4th main week up to 24', () {
@@ -37,25 +38,25 @@ void main() {
     test('maps week 1 to the anchor Monday', () {
       expect(
         mondayOfPlanWeek(1, week1Monday: week1Monday),
-        DateTime.utc(2026, 11, 30),
+        PlanDate(2026, 11, 30),
       );
     });
 
     test('skips week 0: week -1 is the week right before week 1', () {
       expect(
         mondayOfPlanWeek(-1, week1Monday: week1Monday),
-        DateTime.utc(2026, 11, 23),
+        PlanDate(2026, 11, 23),
       );
       expect(
         mondayOfPlanWeek(-4, week1Monday: week1Monday),
-        DateTime.utc(2026, 11, 2),
+        PlanDate(2026, 11, 2),
       );
     });
 
     test('counts forward across the DST change', () {
       expect(
         mondayOfPlanWeek(18, week1Monday: week1Monday),
-        DateTime.utc(2027, 3, 29),
+        PlanDate(2027, 3, 29),
       );
     });
 
@@ -68,7 +69,7 @@ void main() {
 
     test('rejects an anchor that is not a Monday', () {
       expect(
-        () => mondayOfPlanWeek(1, week1Monday: DateTime(2026, 12, 1)),
+        () => mondayOfPlanWeek(1, week1Monday: PlanDate(2026, 12, 1)),
         throwsArgumentError,
       );
     });
@@ -78,7 +79,10 @@ void main() {
     test('returns 1 for every day of the anchor week', () {
       for (var day = 30; day <= 36; day++) {
         expect(
-          planWeekIndex(DateTime(2026, 11, day), week1Monday: week1Monday),
+          planWeekIndex(
+            PlanDate(2026, 11, 30).addDays(day - 30),
+            week1Monday: week1Monday,
+          ),
           1,
         );
       }
@@ -86,25 +90,38 @@ void main() {
 
     test('jumps from -1 to 1 at the anchor Monday', () {
       expect(
-        planWeekIndex(DateTime(2026, 11, 29), week1Monday: week1Monday),
+        planWeekIndex(PlanDate(2026, 11, 29), week1Monday: week1Monday),
         -1,
       );
       expect(
-        planWeekIndex(DateTime(2026, 11, 30), week1Monday: week1Monday),
+        planWeekIndex(PlanDate(2026, 11, 30), week1Monday: week1Monday),
         1,
       );
     });
 
-    test('ignores the time of day of the injected now', () {
+    test('a UTC now just after local midnight on Monday is the new week', () {
+      // 00:30 local on the anchor Monday is still Sunday in UTC east of
+      // Greenwich. Reading the UTC date would give week -1. In a UTC-only
+      // CI this passes trivially.
+      final now = DateTime(2026, 11, 30, 0, 30).toUtc();
       expect(
-        planWeekIndex(DateTime(2026, 12, 17, 23, 59), week1Monday: week1Monday),
-        3,
+        planWeekIndex(PlanDate.fromLocal(now), week1Monday: week1Monday),
+        1,
       );
+    });
+
+    test('Sunday just before local midnight is still the old week', () {
+      final now = DateTime(2026, 12, 6, 23, 59).toUtc();
+      expect(
+        planWeekIndex(PlanDate.fromLocal(now), week1Monday: week1Monday),
+        1,
+      );
+      expect(planWeekIndex(PlanDate(2026, 12, 7), week1Monday: week1Monday), 2);
     });
 
     test('returns -4 for the first preparation week', () {
       expect(
-        planWeekIndex(DateTime(2026, 11, 4), week1Monday: week1Monday),
+        planWeekIndex(PlanDate(2026, 11, 4), week1Monday: week1Monday),
         -4,
       );
     });

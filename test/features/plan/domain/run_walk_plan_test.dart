@@ -1,4 +1,5 @@
 import 'package:eisn/features/plan/domain/exercise_dose.dart';
+import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/run_walk_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,8 +97,8 @@ void main() {
   group('generateRunWalkPlan', () {
     // Expected days were read off the loop in mk.py for 18.11.-01.12.2026.
     final plan = generateRunWalkPlan(
-      start: DateTime(2026, 11, 18),
-      end: DateTime(2026, 12, 1),
+      start: PlanDate(2026, 11, 18),
+      end: PlanDate(2026, 12, 1),
     );
 
     RunWalkSession run(RunWalkKind kind, int repeats, int run, int walk) =>
@@ -114,20 +115,20 @@ void main() {
       const main = RunWalkKind.main;
       const easy = RunWalkKind.easy;
       expect(plan, [
-        RunWalkDay(DateTime.utc(2026, 11, 18), run(main, 6, 60, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 19), run(easy, 5, 60, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 20)),
-        RunWalkDay(DateTime.utc(2026, 11, 21), run(main, 8, 60, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 22), run(easy, 5, 60, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 23), run(main, 8, 90, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 24), run(easy, 6, 60, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 25), run(main, 8, 90, 90)),
-        RunWalkDay(DateTime.utc(2026, 11, 26), run(easy, 6, 60, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 27)),
-        RunWalkDay(DateTime.utc(2026, 11, 28), run(main, 6, 120, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 29), run(easy, 5, 90, 120)),
-        RunWalkDay(DateTime.utc(2026, 11, 30), run(main, 7, 120, 120)),
-        RunWalkDay(DateTime.utc(2026, 12, 1), run(easy, 6, 90, 120)),
+        RunWalkDay(PlanDate(2026, 11, 18), run(main, 6, 60, 120)),
+        RunWalkDay(PlanDate(2026, 11, 19), run(easy, 5, 60, 120)),
+        RunWalkDay(PlanDate(2026, 11, 20)),
+        RunWalkDay(PlanDate(2026, 11, 21), run(main, 8, 60, 120)),
+        RunWalkDay(PlanDate(2026, 11, 22), run(easy, 5, 60, 120)),
+        RunWalkDay(PlanDate(2026, 11, 23), run(main, 8, 90, 120)),
+        RunWalkDay(PlanDate(2026, 11, 24), run(easy, 6, 60, 120)),
+        RunWalkDay(PlanDate(2026, 11, 25), run(main, 8, 90, 90)),
+        RunWalkDay(PlanDate(2026, 11, 26), run(easy, 6, 60, 120)),
+        RunWalkDay(PlanDate(2026, 11, 27)),
+        RunWalkDay(PlanDate(2026, 11, 28), run(main, 6, 120, 120)),
+        RunWalkDay(PlanDate(2026, 11, 29), run(easy, 5, 90, 120)),
+        RunWalkDay(PlanDate(2026, 11, 30), run(main, 7, 120, 120)),
+        RunWalkDay(PlanDate(2026, 12, 1), run(easy, 6, 90, 120)),
       ]);
     });
 
@@ -167,19 +168,24 @@ void main() {
       expect(plan[3].session!.kind, RunWalkKind.main);
     });
 
-    test('normalizes dates to UTC midnight and ignores the time of day', () {
-      final shifted = generateRunWalkPlan(
-        start: DateTime(2026, 11, 18, 21, 30),
-        end: DateTime(2026, 12, 1, 6),
-      );
-      expect(shifted, plan);
-    });
+    test(
+      'a UTC now just after local midnight on Friday gives the rest day',
+      () {
+        // 00:30 local on Friday 20.11. is still Thursday in UTC east of
+        // Greenwich, which used to show Thursday's easy run. In a UTC-only
+        // CI this passes trivially.
+        final today = PlanDate.fromLocal(DateTime(2026, 11, 20, 0, 30).toUtc());
+        final day = generateRunWalkPlan(start: today, end: today).single;
+        expect(day.date, PlanDate(2026, 11, 20));
+        expect(day.isRestDay, isTrue);
+      },
+    );
 
     test('a range ending before it starts is empty', () {
       expect(
         generateRunWalkPlan(
-          start: DateTime(2026, 11, 18),
-          end: DateTime(2026, 11, 17),
+          start: PlanDate(2026, 11, 18),
+          end: PlanDate(2026, 11, 17),
         ),
         isEmpty,
       );
@@ -188,10 +194,10 @@ void main() {
     test('a single Friday is one rest day', () {
       expect(
         generateRunWalkPlan(
-          start: DateTime(2026, 11, 20),
-          end: DateTime(2026, 11, 20),
+          start: PlanDate(2026, 11, 20),
+          end: PlanDate(2026, 11, 20),
         ),
-        [RunWalkDay(DateTime.utc(2026, 11, 20))],
+        [RunWalkDay(PlanDate(2026, 11, 20))],
       );
     });
 
@@ -199,8 +205,8 @@ void main() {
       // mk.py raises IndexError here; the tables are not extended.
       expect(
         () => generateRunWalkPlan(
-          start: DateTime(2026, 11, 18),
-          end: DateTime(2026, 12, 2),
+          start: PlanDate(2026, 11, 18),
+          end: PlanDate(2026, 12, 2),
         ),
         throwsStateError,
       );
@@ -209,8 +215,8 @@ void main() {
     test('accepts custom progressions', () {
       const one = RunWalkInterval(repeats: 1, runSeconds: 60, walkSeconds: 60);
       final custom = generateRunWalkPlan(
-        start: DateTime(2026, 11, 18),
-        end: DateTime(2026, 11, 19),
+        start: PlanDate(2026, 11, 18),
+        end: PlanDate(2026, 11, 19),
         mainProgression: const [one],
         easyProgression: const [one],
       );
