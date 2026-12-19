@@ -176,9 +176,11 @@ abstract final class Palettes {
       NamedColor('Deep Slate Olive', Color(0xFF253122)),
       NamedColor('Dusky Green', Color(0xFF004F46)),
     ],
+    // Lighter than the 3:1 minimum in both modes: at the minimum the
+    // owner found the green too dark on small elements.
     secondary: RoleColor(
-      dark: ToneColor('Dusky Green', Color(0xFF004F46), Color(0xFF2C6E64)),
-      light: ToneColor('Dusky Green', Color(0xFF004F46)),
+      dark: ToneColor('Dusky Green', Color(0xFF004F46), Color(0xFF48897E)),
+      light: ToneColor('Dusky Green', Color(0xFF004F46), Color(0xFF307167)),
     ),
     tertiary: RoleColor(
       dark: ToneColor('Deep Slate Olive', Color(0xFF253122), Color(0xFF596756)),

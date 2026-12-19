@@ -84,8 +84,8 @@ void main() {
     );
     expect(
       find.text(
-        'secondary dark: dusky green #2c6e64 from #004f46  '
-        '${RoleContrast.of(const Color(0xFF2C6E64), Brightness.dark).toStringAsFixed(2)}',
+        'secondary dark: dusky green #48897e from #004f46  '
+        '${RoleContrast.of(const Color(0xFF48897E), Brightness.dark).toStringAsFixed(2)}',
       ),
       findsOneWidget,
     );

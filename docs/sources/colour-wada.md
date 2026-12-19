@@ -130,9 +130,14 @@ OKLab lightness is moved, in steps of 0.005, until it reaches 3:1 on
 both background and surface; hue and chroma stay, and chroma shrinks
 only where sRGB cannot hold it. Hue drift stays under 7 degrees (HSL).
 
+One exception, at the owner's request: coral's green at the 3:1 minimum
+(`#2c6e64` in dark mode, the unchanged `#004f46` in light mode) looked
+too dark on small elements, so it was lightened the same way to about
+4.5:1 in dark mode and about 5:1 in light mode.
+
 | Palette | Role | Wada colour | Source | Dark mode | Light mode |
 | --- | --- | --- | --- | --- | --- |
-| coral (332) | secondary | Dusky Green | `#004f46` | `#2c6e64` (L +0.110) | unchanged |
+| coral (332) | secondary | Dusky Green | `#004f46` | `#48897e` (L +0.200, 4.52:1) | `#307167` (L +0.120, 5.14:1) |
 | coral (332) | tertiary | Deep Slate Olive | `#253122` | `#596756` (L +0.200) | unchanged |
 | sea (284) | secondary | Eugenia Red \| A | `#e2625e` | unchanged | unchanged |
 | sea (284) | tertiary | Apricot Yellow | `#ffdd00` | unchanged | `#9f8a08` (L -0.265) |

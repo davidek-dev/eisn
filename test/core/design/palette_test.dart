@@ -147,8 +147,8 @@ void main() {
     // (palette, role, mode, Wada colour, source hex, drawn hex) as listed
     // in docs/sources/colour-wada.md.
     const table = [
-      ('coral', 's', 'dark', 'Dusky Green', 0xFF004F46, 0xFF2C6E64),
-      ('coral', 's', 'light', 'Dusky Green', 0xFF004F46, 0xFF004F46),
+      ('coral', 's', 'dark', 'Dusky Green', 0xFF004F46, 0xFF48897E),
+      ('coral', 's', 'light', 'Dusky Green', 0xFF004F46, 0xFF307167),
       ('coral', 't', 'dark', 'Deep Slate Olive', 0xFF253122, 0xFF596756),
       ('coral', 't', 'light', 'Deep Slate Olive', 0xFF253122, 0xFF253122),
       ('sea', 's', 'dark', 'Eugenia Red | A', 0xFFE2625E, 0xFFE2625E),
@@ -238,8 +238,12 @@ void main() {
               expect(tone.color, tone.source);
               return;
             }
-            // The source misses 3:1 in this mode, which is why it moved.
-            expect(RoleContrast.of(tone.source, brightness), lessThan(3));
+            // The source misses 3:1 in this mode, which is why it moved,
+            // or the owner asked for a lighter tone (coral's green).
+            final ownerTuned = palette == Palettes.coral && role == 'secondary';
+            if (!ownerTuned) {
+              expect(RoleContrast.of(tone.source, brightness), lessThan(3));
+            }
             final from = HSLColor.fromColor(tone.source).hue;
             final to = HSLColor.fromColor(tone.color).hue;
             final drift = (from - to).abs();
