@@ -159,12 +159,25 @@ final class RunWalkDay {
       '${session ?? 'rest'})';
 }
 
+/// The reference's run days: every weekday except Friday.
+const Set<int> referenceRunDays = {
+  DateTime.monday,
+  DateTime.tuesday,
+  DateTime.wednesday,
+  DateTime.thursday,
+  DateTime.saturday,
+  DateTime.sunday,
+};
+
 /// Builds the plan for every day from [start] to [end], both inclusive.
 ///
-/// Friday is a rest day. Every other day has a run; main and easy runs
-/// alternate, starting with a main run, and rest days do not break the
-/// alternation. Each run takes the next entry of [mainProgression] or
-/// [easyProgression].
+/// By default Friday is a rest day and every other day has a run, as in
+/// the reference. [runDays] replaces that rule with the weekdays
+/// ([DateTime.monday] to [DateTime.sunday]) that have a run, the plan
+/// setting proposed in OD-4 (`docs/sources/open-decisions.md`). Main and
+/// easy runs alternate, starting with a main run, and rest days do not
+/// break the alternation. Each run takes the next entry of
+/// [mainProgression] or [easyProgression].
 ///
 /// [start] and [end] are calendar dates. Build them from the clock with
 /// [PlanDate.fromLocal], which reads the local day even from a UTC time.
@@ -176,13 +189,14 @@ List<RunWalkDay> generateRunWalkPlan({
   required PlanDate end,
   List<RunWalkInterval> mainProgression = mainRunProgression,
   List<RunWalkInterval> easyProgression = easyRunProgression,
+  Set<int> runDays = referenceRunDays,
 }) {
   final days = <RunWalkDay>[];
   var mainIndex = 0;
   var easyIndex = 0;
   var nextIsMain = true;
   for (var date = start; !date.isAfter(end); date = date.addDays(1)) {
-    if (date.weekday == DateTime.friday) {
+    if (!runDays.contains(date.weekday)) {
       days.add(RunWalkDay(date));
       continue;
     }

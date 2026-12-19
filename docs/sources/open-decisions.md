@@ -18,6 +18,7 @@ linked topic files.
 | OD-9 | Prep-level doses, cues and targets in the exercise library |
 | OD-10 | Missing contraindications in the exercise library |
 | OD-11 | The +10 % weekly safety limit itself |
+| OD-12 | Morning routine days with 5 run days |
 
 ## OD-1: week-over-week run volume
 
@@ -175,3 +176,19 @@ linked topic files.
   number is convention, not evidence.
 - **Impact:** wording in `domain.md`, `README.md`, `reviewer.md`; the
   rule engine (not built yet) checks both.
+
+## OD-12: morning routine days with 5 run days
+
+- **Current rule:** `mk.py` has no morning routine. `dayPlanFor` uses the
+  schedule of the superseded `gen.py`: Monday and Wednesday, twice a
+  week, in plan weeks -4 to 29.
+- **Evidence:** ACSM 2009 and Garber 2011 recommend resistance and
+  neuromotor work on 2 to 3 days a week; two days is the lowest sourced
+  frequency, so it was chosen as the most conservative option. No source
+  fits the routine to a number of run days. With run days Tue, Wed, Thu,
+  Sat, Sun, Wednesday is a run day and Monday and Friday are rest days.
+  [`morning-routine.md`](morning-routine.md)
+- **Proposed change:** the owner decides whether the two days should be
+  rest days instead (for example Monday and Friday) or stay as in
+  `gen.py`.
+- **Impact:** `_routineDays` in `day_plan.dart`.

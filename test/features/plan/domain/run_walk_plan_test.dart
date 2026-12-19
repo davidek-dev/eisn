@@ -228,5 +228,52 @@ void main() {
       );
       expect(custom.map((d) => d.session!.interval), [one, one]);
     });
+    group('with chosen run days', () {
+      // Tuesday to Thursday plus the weekend, the owner's choice.
+      const days = {
+        DateTime.tuesday,
+        DateTime.wednesday,
+        DateTime.thursday,
+        DateTime.saturday,
+        DateTime.sunday,
+      };
+
+      test('runs only on those weekdays', () {
+        final plan = generateRunWalkPlan(
+          start: PlanDate(2026, 12, 14),
+          end: PlanDate(2026, 12, 20),
+          runDays: days,
+        );
+        expect(plan.map((d) => d.isRestDay), [
+          true, // Mon
+          false,
+          false,
+          false,
+          true, // Fri
+          false,
+          false,
+        ]);
+      });
+
+      test('main and easy alternate over the chosen days', () {
+        final plan = generateRunWalkPlan(
+          start: PlanDate(2026, 12, 15),
+          end: PlanDate(2026, 12, 20),
+          runDays: days,
+        );
+        expect(plan.where((d) => !d.isRestDay).map((d) => d.session!.kind), [
+          RunWalkKind.main,
+          RunWalkKind.easy,
+          RunWalkKind.main,
+          RunWalkKind.easy,
+          RunWalkKind.main,
+        ]);
+      });
+
+      test('the default matches the reference: all days but Friday', () {
+        expect(referenceRunDays, isNot(contains(DateTime.friday)));
+        expect(referenceRunDays, hasLength(6));
+      });
+    });
   });
 }
