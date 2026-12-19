@@ -62,20 +62,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('log a session'), findsNothing);
   });
-
-  testWidgets('openGallery pushes the screen', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => openGallery(context),
-            child: const Text('go'),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('go'));
-    await tester.pumpAndSettle();
-    expect(find.byType(GalleryScreen), findsOneWidget);
-  });
 }

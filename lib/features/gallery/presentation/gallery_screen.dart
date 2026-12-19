@@ -9,12 +9,9 @@ import 'gallery_numbers.dart';
 /// Whether the component gallery may be shown. Debug builds only.
 bool get galleryAvailable => kDebugMode;
 
-/// Opens the [GalleryScreen] on top of the current route. For the router:
-/// register [GalleryScreen] under a debug-only route (`/gallery`) guarded
-/// by [galleryAvailable] and call this or `context.push('/gallery')`.
-Future<void> openGallery(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(builder: (_) => const GalleryScreen()));
+/// Location of the gallery in the app router. Registered only when the
+/// gallery is available (debug builds).
+const galleryPath = '/gallery';
 
 /// Every component in every state, plus the number styles, for judging
 /// them on a device. A plain widget with its own [Scaffold], so it works

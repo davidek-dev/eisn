@@ -1,0 +1,162 @@
+import 'package:eisn/core/design/icons.dart';
+import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
+import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/shell/app_router.dart';
+import 'package:eisn/features/shell/placeholder_screen.dart';
+import 'package:eisn/features/shell/section.dart';
+import 'package:eisn/l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../plan/fake_training_session_repository.dart';
+
+late GoRouter _router;
+
+Future<void> _pump(
+  WidgetTester tester, {
+  String location = '/plan',
+  bool showGallery = false,
+}) async {
+  _router = buildAppRouter(initialLocation: location, showGallery: showGallery);
+  addTearDown(_router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        trainingSessionRepositoryProvider.overrideWithValue(
+          FakeTrainingSessionRepository(),
+        ),
+      ],
+      child: MaterialApp.router(
+        theme: EisnTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: _router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+String get _location => _router.state.uri.path;
+
+Finder _icon(EisnIconData icon) =>
+    find.byWidgetPredicate((w) => w is EisnIcon && w.icon == icon);
+
+void main() {
+  testWidgets('opens on the plan section by default', (tester) async {
+    await _pump(tester);
+
+    expect(_location, '/plan');
+    expect(find.text('today'), findsOneWidget);
+  });
+
+  testWidgets('every nav item goes to its route', (tester) async {
+    await _pump(tester);
+
+    for (final section in Section.values) {
+      await tester.tap(_icon(section.icon));
+      await tester.pumpAndSettle();
+
+      expect(_location, section.path);
+    }
+  });
+
+  testWidgets('later sections show a lowercase empty state', (tester) async {
+    await _pump(tester);
+
+    for (final (section, title, version) in [
+      (Section.run, 'run', 'v0.3'),
+      (Section.strength, 'strength', 'v0.2'),
+      (Section.sleep, 'sleep', 'v0.2'),
+      (Section.body, 'body', 'v0.4'),
+    ]) {
+      await tester.tap(_icon(section.icon));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(PlaceholderScreen),
+          matching: find.text(title),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('coming in $version'), findsOneWidget);
+    }
+  });
+
+  testWidgets('a deep link opens the section and highlights its tab', (
+    tester,
+  ) async {
+    await _pump(tester, location: '/sleep');
+
+    expect(_location, '/sleep');
+    expect(find.text('coming in v0.2'), findsOneWidget);
+    expect(find.text('today'), findsNothing);
+  });
+
+  testWidgets('keeps the state of a section while another is shown', (
+    tester,
+  ) async {
+    await _pump(tester);
+    // The plan branch stays mounted: its element survives a round trip.
+    final before = tester.element(find.text('today'));
+    await tester.tap(_icon(EisnIcons.run));
+    await tester.pumpAndSettle();
+    await tester.tap(_icon(EisnIcons.plan));
+    await tester.pumpAndSettle();
+
+    final after = tester.element(find.text('today'));
+    expect(identical(before, after), isTrue);
+  });
+
+  testWidgets('back from another section returns to plan', (tester) async {
+    await _pump(tester, location: '/strength');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(_location, '/plan');
+    expect(find.text('today'), findsOneWidget);
+  });
+
+  testWidgets('back on plan is left to the system', (tester) async {
+    await _pump(tester);
+
+    final handled = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(handled, isFalse);
+    expect(_location, '/plan');
+  });
+
+  testWidgets('the plan screen has no gallery button in release', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('component gallery'), findsNothing);
+  });
+
+  testWidgets('the gallery button opens the gallery in debug', (tester) async {
+    await _pump(tester, showGallery: true);
+
+    await tester.tap(find.text('component gallery'));
+    await tester.pumpAndSettle();
+
+    expect(_location, galleryPath);
+    expect(find.byType(GalleryScreen), findsOneWidget);
+  });
+
+  testWidgets('the gallery route exists only in debug', (tester) async {
+    await _pump(tester, location: galleryPath, showGallery: true);
+    expect(find.byType(GalleryScreen), findsOneWidget);
+  });
+
+  testWidgets('the gallery route is absent in release', (tester) async {
+    await _pump(tester, location: galleryPath);
+    expect(find.byType(GalleryScreen), findsNothing);
+  });
+}

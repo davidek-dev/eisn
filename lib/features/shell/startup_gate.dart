@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/motion.dart';
 import '../../core/design/startup_mark.dart';
-import 'home_shell.dart';
 import 'presentation/startup_providers.dart';
 
 /// Plays the startup animation over the home screen and fades it out once
@@ -17,7 +16,7 @@ import 'presentation/startup_providers.dart';
 /// reduced motion the animation is replaced by the static e. of the
 /// splash and a short fade ([Motion.fast]).
 class StartupGate extends ConsumerStatefulWidget {
-  const StartupGate({super.key, this.home = const HomeShell()});
+  const StartupGate({super.key, required this.home});
 
   final Widget home;
 

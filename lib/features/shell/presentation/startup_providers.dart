@@ -48,7 +48,7 @@ PreloadHold preloadHold(Ref ref) {
 /// Register new work here as features arrive. Candidates: first queries of
 /// each section (run history, last strength session, sleep of last night),
 /// preference reads, image precaching (`precacheImage`), the route table
-/// of EIS-7, and any heavy provider the first screen of a section needs.
+/// of the shell (EIS-7), and any heavy provider the first screen of a section needs.
 /// Keep every task short and independent: they all start at once, and the
 /// gate gives up waiting after [preloadTimeout]. A task that loads an
 /// `autoDispose` provider calls `hold.keep(ref, provider)` before awaiting

@@ -1,4 +1,4 @@
-import 'dart:ui' show CheckedState;
+import 'dart:ui' show CheckedState, SemanticsAction;
 
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
@@ -64,6 +64,7 @@ void main() {
       );
       final data = node.getSemanticsData();
       expect(data.flagsCollection.isButton, isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
       expect(data.label, contains('easy run'));
       expect(data.label, contains('40 min'));
       handle.dispose();
