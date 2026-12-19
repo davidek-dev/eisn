@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../core/design/number_preview.dart';
+import '../../core/design/components/components.dart';
+import '../../core/design/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../gallery/presentation/gallery_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import 'placeholder_screen.dart';
 import 'section.dart';
@@ -25,7 +27,7 @@ GoRouter appRouter(Ref ref) {
 /// location.
 GoRouter buildAppRouter({
   String initialLocation = '/plan',
-  bool showNumberPreview = kDebugMode,
+  bool showGallery = kDebugMode,
   GlobalKey<NavigatorState>? navigatorKey,
 }) {
   return GoRouter(
@@ -42,32 +44,36 @@ GoRouter buildAppRouter({
                 GoRoute(
                   path: section.path,
                   builder: (context, state) =>
-                      _sectionScreen(context, section, showNumberPreview),
+                      _sectionScreen(context, section, showGallery),
                 ),
               ],
             ),
         ],
       ),
-      // Extension point: EIS-6 adds the debug-only component gallery here,
-      // outside the shell, as `if (kDebugMode) GoRoute(path: '/gallery', ...)`.
+      // Debug builds only: the component gallery, outside the shell.
+      if (showGallery)
+        GoRoute(path: galleryPath, builder: (_, _) => const GalleryScreen()),
     ],
   );
 }
 
-Widget _sectionScreen(
-  BuildContext context,
-  Section section,
-  bool showNumberPreview,
-) {
+Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
   if (section == Section.plan) {
-    if (!showNumberPreview) return const TodayScreen();
-    // Debug builds only; EIS-6 replaces the number preview with the
-    // component gallery.
+    if (!showGallery) return const TodayScreen();
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [TodayScreen(), NumberPreview()],
+        children: [
+          const TodayScreen(),
+          Padding(
+            padding: const EdgeInsets.all(Space.l),
+            child: EisnSecondaryButton(
+              label: AppLocalizations.of(context).galleryOpen,
+              onPressed: () => context.push(galleryPath),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -86,6 +86,16 @@ abstract final class Sizes {
 
   /// Thin line for the glass edge.
   static const double hairline = 0.75;
+
+  /// Side of the checkbox square in a session row.
+  static const double checkbox = Space.l;
+
+  /// Stroke of the check mark and of outlines on controls.
+  static const double controlStroke = 1.5;
+
+  /// Drag handle of a bottom sheet.
+  static const double sheetHandleWidth = Space.xl;
+  static const double sheetHandleHeight = Space.xs;
 }
 
 /// Frosted glass for the floating navigation bar.

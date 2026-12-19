@@ -1,5 +1,6 @@
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/shell/app_router.dart';
 import 'package:eisn/features/shell/placeholder_screen.dart';
@@ -14,8 +15,12 @@ import '../plan/fake_training_session_repository.dart';
 
 late GoRouter _router;
 
-Future<void> _pump(WidgetTester tester, {String location = '/plan'}) async {
-  _router = buildAppRouter(initialLocation: location, showNumberPreview: false);
+Future<void> _pump(
+  WidgetTester tester, {
+  String location = '/plan',
+  bool showGallery = false,
+}) async {
+  _router = buildAppRouter(initialLocation: location, showGallery: showGallery);
   addTearDown(_router.dispose);
   await tester.pumpWidget(
     ProviderScope(
@@ -125,5 +130,33 @@ void main() {
 
     expect(handled, isFalse);
     expect(_location, '/plan');
+  });
+
+  testWidgets('the plan screen has no gallery button in release', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('component gallery'), findsNothing);
+  });
+
+  testWidgets('the gallery button opens the gallery in debug', (tester) async {
+    await _pump(tester, showGallery: true);
+
+    await tester.tap(find.text('component gallery'));
+    await tester.pumpAndSettle();
+
+    expect(_location, galleryPath);
+    expect(find.byType(GalleryScreen), findsOneWidget);
+  });
+
+  testWidgets('the gallery route exists only in debug', (tester) async {
+    await _pump(tester, location: galleryPath, showGallery: true);
+    expect(find.byType(GalleryScreen), findsOneWidget);
+  });
+
+  testWidgets('the gallery route is absent in release', (tester) async {
+    await _pump(tester, location: galleryPath);
+    expect(find.byType(GalleryScreen), findsNothing);
   });
 }
