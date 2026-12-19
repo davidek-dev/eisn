@@ -31,3 +31,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  assets:
+    - assets/fonts/doto/OFL.txt
+    - assets/icons/phosphor/LICENSE
+    - assets/icons/hugeicons/LICENSE
+
+  # Dot-matrix face for numbers and accents only. SIL OFL 1.1, see
+  # assets/fonts/doto/OFL.txt.
+  fonts:
+    - family: Doto
+      fonts:
+        - asset: assets/fonts/doto/Doto-Variable.ttf

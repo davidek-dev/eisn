@@ -2,6 +2,10 @@ import 'dart:math' as math;
 import 'dart:ui' show Color;
 
 /// Color tokens. One accent, everything else is neutral.
+///
+/// Foreground and muted colors meet WCAG AA (4.5:1) on both the background
+/// and the surface of their mode; `test/core/design/tokens_test.dart`
+/// checks this.
 abstract final class EisnColors {
   /// Molten orange. Used for the wordmark dot, active state and highlights.
   static const Color accent = Color(0xFFFF4F1F);
@@ -9,13 +13,13 @@ abstract final class EisnColors {
   static const Color darkBackground = Color(0xFF0A0A0B);
   static const Color darkSurface = Color(0xFF141416);
   static const Color darkForeground = Color(0xFFF2F2F0);
-  static const Color darkMuted = Color(0xFF737375);
+  static const Color darkMuted = Color(0xFF838386);
   static const Color darkDim = Color(0xFF2B2B2E);
 
   static const Color lightBackground = Color(0xFFF4F3F0);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightForeground = Color(0xFF121214);
-  static const Color lightMuted = Color(0xFF7A7A78);
+  static const Color lightMuted = Color(0xFF686866);
   static const Color lightDim = Color(0xFFD6D4CF);
 }
 
@@ -32,20 +36,158 @@ abstract final class Space {
   static const double xxxl = 89;
 }
 
+/// Corner radii on the same Fibonacci steps as [Space].
 abstract final class Radii {
-  static const double s = 8;
-  static const double m = 13;
-  static const double l = 21;
+  static const double xs = Space.xs;
+  static const double s = Space.s;
+  static const double m = Space.m;
+  static const double l = Space.l;
+  static const double xl = Space.xl;
+
+  /// Fully rounded ends for chips and pills.
   static const double pill = 999;
+}
+
+/// Fixed component sizes.
+abstract final class Sizes {
+  /// Minimum tap target, from the Material accessibility guidance.
+  static const double tapTarget = 48;
+
+  /// Default icon size, on the Fibonacci scale.
+  static const double icon = Space.l;
+
+  /// Height of the bottom navigation bar, without the system inset.
+  static const double navigationBar = Space.xxl + Space.s;
+
+  /// Stroke of the keyboard focus ring.
+  static const double focusOutline = 2;
+
+  /// Icons in the bottom navigation bar. Larger than [icon] because the
+  /// bar shows icons only, without labels.
+  static const double navigationIcon = 28;
+
+  /// Thin line for the glass edge.
+  static const double hairline = 0.75;
+}
+
+/// Frosted glass for the floating navigation bar.
+///
+/// The bar blurs what scrolls behind it and lays a translucent fill on
+/// top. The selected segment is a lens: a brighter, clearer piece of glass.
+/// Fills are chosen so the accent and the foreground keep 3:1 or more
+/// against the glass over the background of their mode
+/// (`test/core/design/navigation_glass_test.dart` checks this).
+abstract final class Glass {
+  /// Blur of the content behind the bar, as a Gaussian sigma.
+  static const double blur = Space.m;
+
+  /// Dark mode: the surface at about 62 %.
+  static const Color darkFill = Color(0x9E141416);
+
+  /// Dark mode lens: white at 10 % over the fill.
+  static const Color darkLens = Color(0x1AFFFFFF);
+
+  /// Dark mode edge light at the top of the glass, fading to [darkEdgeLow]
+  /// at the bottom.
+  static const Color darkEdgeHigh = Color(0x47FFFFFF);
+  static const Color darkEdgeLow = Color(0x0DFFFFFF);
+
+  /// Dark mode drop shadow under the bar and the lens.
+  static const Color darkShadow = Color(0x8C000000);
+
+  /// Dark mode lens rim: a feathered light along the inside of the top
+  /// edge, and a faint shade along the bottom, so the lens reads as a
+  /// raised piece of glass without an outline.
+  static const Color darkRimHigh = Color(0x38FFFFFF);
+  static const Color darkRimLow = Color(0x2E000000);
+
+  /// Light mode: white at about 72 %.
+  static const Color lightFill = Color(0xB8FFFFFF);
+
+  /// Light mode lens: almost opaque white, lifted by a soft shadow.
+  static const Color lightLens = Color(0xF2FFFFFF);
+
+  /// Light mode edge: bright at the top, a faint dark line at the bottom.
+  static const Color lightEdgeHigh = Color(0xFFFFFFFF);
+  static const Color lightEdgeLow = Color(0x1A000000);
+
+  /// Light mode drop shadow under the bar and the lens.
+  static const Color lightShadow = Color(0x24000000);
+
+  /// Light mode lens rim: white light at the top, a faint shade at the
+  /// bottom. The lens shadow does most of the lifting.
+  static const Color lightRimHigh = Color(0xFFFFFFFF);
+  static const Color lightRimLow = Color(0x12000000);
+
+  /// Blur of the drop shadow, as a Gaussian sigma.
+  static const double shadowBlur = Space.m;
+
+  /// How far the drop shadow sits below the bar.
+  static const double shadowOffset = Space.xs;
+
+  /// Blur of the soft shadow under the lens, as a Gaussian sigma. Wide
+  /// enough that the lens has no visible edge line.
+  static const double lensShadowBlur = Space.s;
+
+  /// How far the lens shadow sits below the lens.
+  static const double lensShadowOffset = Space.xxs;
+
+  /// Width of the lens rim before it is feathered. Half of it lies
+  /// inside the lens.
+  static const double rimWidth = Space.xs;
+
+  /// Feathering of the lens rim, as a Gaussian sigma.
+  static const double rimBlur = Space.xxs;
+
+  /// Where the rim light fades out and the rim shade starts, as fractions
+  /// of the lens height from the top.
+  static const double rimLightEnd = 0.45;
+  static const double rimShadeStart = 0.6;
 }
 
 /// Modular type scale with the golden ratio.
 ///
 /// `TypeScale.step(0)` is body text, positive steps are headings and
-/// display numbers, negative steps are captions.
+/// display numbers, negative steps are captions. Half steps (the square
+/// root of the ratio) fill the gap where a full step is too coarse, for
+/// example captions, which would be unreadable one full step below body.
 abstract final class TypeScale {
   static const double ratio = 1.618;
   static const double base = 15;
 
-  static double step(int n) => base * math.pow(ratio, n).toDouble();
+  static double step(num n) => base * math.pow(ratio, n).toDouble();
+
+  /// Captions and labels: half a step below body text (about 11.8).
+  static final double caption = step(-0.5);
+
+  /// Small dot-matrix numbers: half a step above body text (about 19.1).
+  /// At body size each dot is about one pixel and the digits read as grey.
+  static final double smallNumber = step(0.5);
+
+  /// Hero numbers: three quarters of a step below `displayLarge` (about
+  /// 72). A full `displayLarge` (about 103) and then about 91 both felt too
+  /// big on the phone.
+  static final double displayNumber = step(3.25);
+}
+
+/// Line heights, as multiples of the font size.
+abstract final class Leading {
+  /// Large display numbers and headlines sit tight.
+  static const double display = 1.1;
+
+  /// Titles and short labels.
+  static const double title = 1.3;
+
+  /// Running text breathes on the golden ratio.
+  static const double body = TypeScale.ratio;
+}
+
+/// Letter spacing in logical pixels. Thin weights need air at small sizes
+/// and tighter tracking at display sizes.
+abstract final class Tracking {
+  static const double display = -1.5;
+  static const double headline = -0.5;
+  static const double none = 0;
+  static const double body = 0.2;
+  static const double label = 0.8;
 }
