@@ -14,22 +14,6 @@ ThemeData _theme(AccentPalette palette, Brightness brightness) =>
 
 void main() {
   group('Wada colours match docs/sources/colour-wada.md', () {
-    test('ember is combination 285', () {
-      expect(Palettes.ember.combination, 285);
-      expect(Palettes.ember.dark.name, 'Peach Red');
-      expect(Palettes.ember.dark.color, const Color(0xFFF15A30));
-      expect(Palettes.ember.light.name, 'Burnt Sienna');
-      expect(Palettes.ember.light.color, const Color(0xFFAE5224));
-    });
-
-    test('lagoon is combination 208', () {
-      expect(Palettes.lagoon.combination, 208);
-      expect(Palettes.lagoon.dark.name, 'Green Blue');
-      expect(Palettes.lagoon.dark.color, const Color(0xFF099197));
-      expect(Palettes.lagoon.light.name, 'Antwarp Blue');
-      expect(Palettes.lagoon.light.color, const Color(0xFF007190));
-    });
-
     test('coral is combination 332', () {
       expect(Palettes.coral.combination, 332);
       expect(Palettes.coral.dark.name, 'Coral Red');
@@ -40,12 +24,10 @@ void main() {
 
     // (name, combination, dark colour, dark hex, light colour, light hex)
     const sources = [
-      ('cameo', 120, 'Cameo Pink', 0xFFE0B3B6, 'Pompeian Red', 0xFFAB2439),
       ('spinel', 277, 'Spinel Red', 0xFFF27291, 'Rosolanc Purple', 0xFFB73F74),
       ('laelia', 337, 'Laelia Pink', 0xFFCA92A8, 'Violet Carmine', 0xFF713B4C),
       ('sea', 284, 'Sea Green', 0xFF00B49B, 'Dusky Green', 0xFF004F46),
       ('benzol', 281, 'Benzol Green', 0xFF00978D, 'Antwarp Blue', 0xFF007190),
-      ('frost', 49, "Pale King's Blue", 0xFFA7D4E4, 'Blue', 0xFF006EB8),
       (
         'olympic',
         67,
@@ -54,7 +36,6 @@ void main() {
         'Dark Tyrian Blue',
         0xFF12354E,
       ),
-      ('amber', 288, 'Yellow Orange', 0xFFF99D1B, 'Sepia', 0xFF644B1E),
       ('apricot', 328, 'Apricot Orange', 0xFFF68C50, 'Brick Red', 0xFFA84222),
     ];
     for (final (name, combination, darkName, darkHex, lightName, lightHex)
@@ -68,7 +49,7 @@ void main() {
     }
 
     test('every candidate is its own combination', () {
-      expect(Palettes.candidates, hasLength(12));
+      expect(Palettes.candidates, hasLength(7));
       final names = {for (final p in Palettes.candidates) p.name};
       final combinations = {for (final p in Palettes.candidates) p.combination};
       expect(names, hasLength(Palettes.candidates.length));
@@ -200,8 +181,6 @@ void main() {
       ),
       ('apricot', 't', 'dark', 'Vandyke Brown', 0xFF4B3317, 0xFF795E42),
       ('apricot', 't', 'light', 'Vandyke Brown', 0xFF4B3317, 0xFF4B3317),
-      ('amber', 's', 'dark', 'Taupe Brown', 0xFF7A4456, 0xFF8B5365),
-      ('amber', 's', 'light', 'Taupe Brown', 0xFF7A4456, 0xFF7A4456),
     ];
 
     for (final (name, role, mode, colour, source, drawn) in table) {
@@ -224,8 +203,8 @@ void main() {
       expect(roles, table.length);
     });
 
-    test('every palette of the shortlist has a secondary colour', () {
-      for (final palette in Palettes.shortlist) {
+    test('every candidate has a secondary colour', () {
+      for (final palette in Palettes.candidates) {
         expect(palette.secondary, isNotNull, reason: palette.name);
       }
       expect(Palettes.current.secondary, isNull);

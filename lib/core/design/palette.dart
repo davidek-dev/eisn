@@ -164,31 +164,6 @@ abstract final class Palettes {
     lightOnPrimary: EisnColors.darkBackground,
   );
 
-  /// Combination 285: a warm orange close to the current one.
-  static const AccentPalette ember = AccentPalette(
-    name: 'ember',
-    combination: 285,
-    dark: NamedColor('Peach Red', Color(0xFFF15A30)),
-    light: NamedColor('Burnt Sienna', Color(0xFFAE5224)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
-    companions: [
-      NamedColor('Light Brown Drab', Color(0xFFB59392)),
-      NamedColor('Turquoise Green', Color(0xFFB5DECC)),
-    ],
-  );
-
-  /// Combination 208: a calm teal.
-  static const AccentPalette lagoon = AccentPalette(
-    name: 'lagoon',
-    combination: 208,
-    dark: NamedColor('Green Blue', Color(0xFF099197)),
-    light: NamedColor('Antwarp Blue', Color(0xFF007190)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
-    companions: [NamedColor('Sulpher Yellow', Color(0xFFF5ECC2))],
-  );
-
   /// Combination 332: a soft coral at night, scarlet by day.
   static const AccentPalette coral = AccentPalette(
     name: 'coral',
@@ -209,16 +184,6 @@ abstract final class Palettes {
       dark: ToneColor('Deep Slate Olive', Color(0xFF253122), Color(0xFF596756)),
       light: ToneColor('Deep Slate Olive', Color(0xFF253122)),
     ),
-  );
-
-  /// Combination 120: pale pink at night, a deep Pompeian red by day.
-  static const AccentPalette cameo = AccentPalette(
-    name: 'cameo',
-    combination: 120,
-    dark: NamedColor('Cameo Pink', Color(0xFFE0B3B6)),
-    light: NamedColor('Pompeian Red', Color(0xFFAB2439)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
   );
 
   /// Combination 277: a vivid pink and a rose purple.
@@ -289,7 +254,7 @@ abstract final class Palettes {
     ),
   );
 
-  /// Combination 281: a green teal at night, the lagoon blue by day.
+  /// Combination 281: a green teal at night, Antwarp Blue by day.
   static const AccentPalette benzol = AccentPalette(
     name: 'benzol',
     combination: 281,
@@ -315,16 +280,6 @@ abstract final class Palettes {
     ),
   );
 
-  /// Combination 49: an icy blue at night, a clear blue by day.
-  static const AccentPalette frost = AccentPalette(
-    name: 'frost',
-    combination: 49,
-    dark: NamedColor("Pale King's Blue", Color(0xFFA7D4E4)),
-    light: NamedColor('Blue', Color(0xFF006EB8)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
-  );
-
   /// Combination 67: a soft blue and a dark navy.
   static const AccentPalette olympic = AccentPalette(
     name: 'olympic',
@@ -338,25 +293,6 @@ abstract final class Palettes {
     secondary: RoleColor(
       dark: ToneColor('Dark Tyrian Blue', Color(0xFF12354E), Color(0xFF456884)),
       light: ToneColor('Olympic Blue', Color(0xFF5A82B3)),
-    ),
-  );
-
-  /// Combination 288: a golden orange and sepia.
-  static const AccentPalette amber = AccentPalette(
-    name: 'amber',
-    combination: 288,
-    dark: NamedColor('Yellow Orange', Color(0xFFF99D1B)),
-    light: NamedColor('Sepia', Color(0xFF644B1E)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
-    companions: [
-      NamedColor('Taupe Brown', Color(0xFF7A4456)),
-      NamedColor('Black', Color(0xFF111314)),
-    ],
-    // Black would read as text, so no tertiary.
-    secondary: RoleColor(
-      dark: ToneColor('Taupe Brown', Color(0xFF7A4456), Color(0xFF8B5365)),
-      light: ToneColor('Taupe Brown', Color(0xFF7A4456)),
     ),
   );
 
@@ -382,9 +318,10 @@ abstract final class Palettes {
     ),
   );
 
-  /// The owner's shortlist after the second round. Each has secondary
-  /// and, where the combination allows, tertiary colours.
-  static const List<AccentPalette> shortlist = [
+  /// The owner's shortlist after three rounds. Each has a secondary and,
+  /// where the combination allows, a tertiary colour. Dropped candidates
+  /// are listed in `docs/sources/colour-wada.md`.
+  static const List<AccentPalette> candidates = [
     coral,
     spinel,
     laelia,
@@ -392,16 +329,6 @@ abstract final class Palettes {
     sea,
     olympic,
     apricot,
-    amber,
-  ];
-
-  /// The [shortlist] first, then the candidates the owner set aside.
-  static const List<AccentPalette> candidates = [
-    ...shortlist,
-    cameo,
-    lagoon,
-    frost,
-    ember,
   ];
 
   /// [current] first, then the [candidates].

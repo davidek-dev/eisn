@@ -45,7 +45,7 @@ class PalettePicker extends ConsumerWidget {
           Text('palette', style: text.titleLarge),
           Text(
             'debug only. tap a name to redraw the app; the sample below '
-            'follows. shortlist first.',
+            'follows.',
             style: text.labelSmall,
           ),
           const SizedBox(height: Space.s),
@@ -236,7 +236,7 @@ class _Swatch extends StatelessWidget {
 
   /// Which mode uses the colour, or `with` for the rest of the
   /// combination. Ends in a colon, so it is not read as part of a colour
-  /// name such as "Light Brown Drab".
+  /// name such as "Light Porcelain Green".
   final String label;
   final NamedColor color;
 

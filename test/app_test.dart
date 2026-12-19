@@ -132,12 +132,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    container.read(paletteChoiceProvider.notifier).select(Palettes.lagoon);
+    container.read(paletteChoiceProvider.notifier).select(Palettes.sea);
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(HomeShell));
     final theme = Theme.of(context);
-    expect(theme.colorScheme.primary, Palettes.lagoon.accent(theme.brightness));
+    expect(theme.colorScheme.primary, Palettes.sea.accent(theme.brightness));
   });
 
   testWidgets('lets the plan content scroll behind the floating bar', (

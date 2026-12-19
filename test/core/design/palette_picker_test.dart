@@ -38,8 +38,8 @@ void main() {
       final container = ProviderContainer.test();
       expect(container.read(paletteChoiceProvider), Palettes.current);
 
-      container.read(paletteChoiceProvider.notifier).select(Palettes.lagoon);
-      expect(container.read(paletteChoiceProvider), Palettes.lagoon);
+      container.read(paletteChoiceProvider.notifier).select(Palettes.sea);
+      expect(container.read(paletteChoiceProvider), Palettes.sea);
     });
   });
 
@@ -89,14 +89,14 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('dark: peach red #f15a30'), findsOneWidget);
-    expect(find.text('light: burnt sienna #ae5224'), findsOneWidget);
-    expect(find.text('with: light brown drab #b59392'), findsOneWidget);
-    expect(find.text('with: sulpher yellow #f5ecc2'), findsOneWidget);
+    expect(find.text('dark: apricot orange #f68c50'), findsOneWidget);
+    expect(find.text('light: brick red #a84222'), findsOneWidget);
+    expect(find.text('with: vandyke brown #4b3317'), findsOneWidget);
+    expect(find.text('with: light porcelain green #00908a'), findsOneWidget);
 
-    final ember = PaletteContrast.of(Palettes.ember, Brightness.dark);
+    final apricot = PaletteContrast.of(Palettes.apricot, Brightness.dark);
     expect(
-      find.textContaining('dark  ${ember.background.toStringAsFixed(2)} '),
+      find.textContaining('dark  ${apricot.background.toStringAsFixed(2)} '),
       findsWidgets,
     );
     // The current orange fails in light mode; every candidate passes.

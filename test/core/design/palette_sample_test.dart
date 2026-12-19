@@ -16,7 +16,7 @@ Widget _host(ThemeData theme, Widget child) => MaterialApp(
 );
 
 void main() {
-  for (final palette in [...Palettes.shortlist, Palettes.current]) {
+  for (final palette in [...Palettes.candidates, Palettes.current]) {
     for (final brightness in Brightness.values) {
       testWidgets('draws ${palette.name} by role, ${brightness.name}', (
         tester,
@@ -75,7 +75,7 @@ void main() {
     expect(find.byType(PaletteSample), findsOneWidget);
     expect(sample().palette, Palettes.current);
 
-    for (final palette in Palettes.shortlist) {
+    for (final palette in Palettes.candidates) {
       final pill = find.byKey(PalettePicker.pillKey(palette));
       await tester.ensureVisible(pill);
       await tester.tap(pill);
