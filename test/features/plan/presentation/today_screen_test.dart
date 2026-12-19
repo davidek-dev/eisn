@@ -130,4 +130,29 @@ void main() {
     expect(find.text('friday, december 18'), findsOneWidget);
     expect(find.text('rest day'), findsOneWidget);
   });
+
+  testWidgets('keeps the error when the app resumes after a failed load', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(FakeTrainingSessionRepository(error: StateError('db')), thursday),
+    );
+    await tester.pumpAndSettle();
+
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+
+    // An unhandled async error from the resume callback would fail the test.
+    expect(tester.takeException(), isNull);
+    expect(find.text("could not load today's sessions"), findsOneWidget);
+  });
 }
