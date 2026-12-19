@@ -33,6 +33,7 @@ flutter:
   generate: true
 
   assets:
+    - assets/exercises/exercises.json
     - assets/fonts/doto/OFL.txt
     - assets/icons/phosphor/LICENSE
     - assets/icons/hugeicons/LICENSE
