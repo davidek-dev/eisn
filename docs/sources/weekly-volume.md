@@ -1,0 +1,114 @@
+# Weekly volume limit (+10 % rule)
+
+Status: researched 2026-12-19 (EIS-39). Sources read at abstract level
+unless noted.
+
+## The rule in this repo
+
+- `.claude/rules/domain.md`, `README.md` and `.claude/agents/reviewer.md`
+  state a safety limit of "max +10 % weekly volume".
+- The limit is **not implemented** in Dart or in the Python reference. No
+  code checks it. It is a documented rule only.
+- `README.md` already calls it "common coaching practice, treated as a
+  safety limit, not as a law".
+
+## What the current plan (`mk.py`) does
+
+`mk.py` covers 14 days (18.11. to 01.12.2026). ISO weeks cut this into
+partial weeks, so compare two rolling 7-day windows:
+
+| Window | Run minutes | Time in the run/walk block (run + walk) |
+| --- | --- | --- |
+| 18.11. to 24.11. | 42.0 | 118.0 |
+| 25.11. to 01.12. | 60.5 | 132.5 |
+| Change | **+44 %** | **+12 %** |
+
+Warm-up walk, cool-down walk and the 5 min follow-up are the same every
+day and are left out.
+
+Single sessions (run minutes of the main runs, which hold the longest run
+so far): 6, 8, 12, 12, 12, 14. The step from 8 to 12 min is +50 % over
+the longest previous session; 8 is +33 %, 14 is +17 %.
+
+## What the sources say
+
+1. **Buist I, Bredeweg SW, van Mechelen W, Lemmink KA, Pepping GJ,
+   Diercks RL.** "No effect of a graded training program on the number of
+   running-related injuries in novice runners: a randomized controlled
+   trial." *Am J Sports Med* 36(1):33-39, 2008.
+   doi:[10.1177/0363546507307505](https://doi.org/10.1177/0363546507307505)
+   - RCT (GRONORUN), 532 novice runners. A 13-week program built on the
+     10 % rule versus a standard 8-week program.
+   - Injury incidence 20.8 % (graded) vs 20.3 % (standard), P = .90. The
+     10 % program did not prevent injuries.
+2. **Nielsen RO, Parner ET, Nohr EA, Sørensen H, Lind M, Rasmussen S.**
+   "Excessive progression in weekly running distance and risk of
+   running-related injuries: an association which varies according to
+   type of injury." *J Orthop Sports Phys Ther* 44(10):739-747, 2014.
+   doi:[10.2519/jospt.2014.5164](https://doi.org/10.2519/jospt.2014.5164)
+   - Cohort, 874 novice runners with GPS watches. Groups: < 10 % or
+     regression, 10-30 %, > 30 % weekly distance progression.
+   - No significant difference in overall injury rate. For
+     "distance-related" injuries, > 30 % vs < 10 %: HR 1.59
+     (95 % CI 0.96-2.66, P = .07).
+   - Authors suggest novices may be well advised to progress weekly
+     distance by less than 30 % (wording from the abstract conclusion).
+3. **Damsted C, Glad S, Nielsen RO, Sørensen H, Malisoux L.** "Is there
+   evidence for an association between changes in training load and
+   running-related injuries? A systematic review." *Int J Sports Phys
+   Ther* 13(6):931-942, 2018.
+   doi:[10.26603/ijspt20180931](https://doi.org/10.26603/ijspt20180931)
+   - Four studies met the criteria. Conclusion: "very limited evidence"
+     that a sudden change in training load is associated with injury. No
+     difference between a 10 % and a 24 % average weekly increase
+     (HR 0.8, 95 % CI 0.6-1.3).
+4. **Frandsen JSB, Hulme A, Parner ET, et al.** "How much running is too
+   much? Identifying high-risk running sessions in a 5200-person cohort
+   study." *Br J Sports Med* 59(17), 2025.
+   doi:[10.1136/bjsports-2024-109380](https://doi.org/10.1136/bjsports-2024-109380)
+   (read on [PMC12421110](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110))
+   - 5205 adult runners, 588 071 sessions, 18 months, Garmin data.
+     Median running experience 9.5 years, so mostly not beginners.
+   - A single session more than 10 % longer (distance) than the longest
+     run of the previous 30 days was associated with more overuse
+     injuries (HRR 1.52 to 2.28 across spike sizes).
+   - The week-to-week ratio showed **no** relationship with injury. The
+     acute:chronic workload ratio showed an inverse dose-response.
+5. **Impellizzeri FM, Tenan MS, Kempton T, Novak A, Coutts AJ.**
+   "Acute:Chronic Workload Ratio: Conceptual Issues and Fundamental
+   Pitfalls." *Int J Sports Physiol Perform* 15(6):907-913, 2020.
+   doi:[10.1123/ijspp.2019-0864](https://doi.org/10.1123/ijspp.2019-0864)
+   - No evidence supports using ACWR in training-load systems or for
+     recommendations aimed at reducing injury risk. Relevant if anyone
+     proposes ACWR as the replacement rule.
+6. **Videbæk S, Bueno AM, Nielsen RO, Rasmussen S.** "Incidence of
+   running-related injuries per 1000 h of running in different types of
+   runners: a systematic review and meta-analysis." *Sports Med*
+   45(7):1017-1026, 2015.
+   doi:[10.1007/s40279-015-0333-8](https://doi.org/10.1007/s40279-015-0333-8)
+   - Novice runners: 17.8 injuries per 1000 h; recreational runners: 7.7.
+     Supports keeping some limit for beginners even though the exact
+     number is weakly supported.
+
+## Assessment
+
+- The **+10 % weekly** number has no direct support. The one RCT built on
+  it found no effect, and the newest large cohort found no link between
+  week-to-week ratio and injury.
+- The best current signal is a **single-session** limit: no run more than
+  about 10 % longer than the longest run of the last 30 days (Frandsen
+  2025). That cohort was experienced runners and measured distance, not
+  run/walk minutes, so applying it to a run/walk restart is extrapolation.
+- `mk.py` breaks both the documented +10 % weekly rule (+44 % run minutes)
+  and the single-session 10 % threshold (+33 %, +50 %). It stays under the
+  30 % weekly signal only for total time in the block (+12 %).
+
+## Agreement with code
+
+| Item | Code | Agrees? |
+| --- | --- | --- |
+| +10 % weekly cap | not implemented anywhere | n/a, documented rule only |
+| `mk.py` progression | +44 % run minutes week over week | no, see open decision OD-1 |
+| Single-session spikes | 8 to 12 min run (+50 %) | no, see OD-2 |
+
+Proposed changes are in [`open-decisions.md`](open-decisions.md).
