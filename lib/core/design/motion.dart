@@ -17,7 +17,16 @@ abstract final class Motion {
   /// The startup animation, from the static e. of the system splash to the
   /// eisn. wordmark. Plays at the display refresh rate from continuous
   /// time; the phases are in [StartupPhases].
-  static const Duration startup = Duration(milliseconds: 1400);
+  static const Duration startup = Duration(milliseconds: 1800);
+
+  /// How long the finished eisn. wordmark stays alone before the hand-over
+  /// to the home screen. It starts only once the intro is over and the
+  /// preload is done, so it never hides a delay and is skipped on a tap or
+  /// with reduced motion.
+  static const Duration startupHold = Duration(milliseconds: 450);
+
+  /// The cross-fade from the startup animation to the home screen.
+  static const Duration startupFade = slow;
 
   /// One calm pulse of the loader while data is still loading, close to
   /// the pace of an easy run (draft 13).
@@ -72,11 +81,11 @@ abstract final class Motion {
 /// Phases of the startup animation as intervals of [Motion.startup]
 /// (0 to 1). They overlap on purpose, so it reads as one movement.
 ///
-/// At 1.4 s: the solid e. resolves into dots (140 to 390 ms), the coral dot
-/// opens into a dot-matrix halo (250 to 870 ms), the e slides and shrinks
-/// to where eisn. starts while the wordmark grows out (490 to 1190 ms) and
+/// At 1.8 s: the solid e. resolves into dots (180 to 500 ms), the coral dot
+/// opens into a dot-matrix halo (320 to 1120 ms), the e slides and shrinks
+/// to where eisn. starts while the wordmark grows out (630 to 1530 ms) and
 /// the dot travels to its place after the n, shrinking to its small size
-/// (810 to 1400 ms).
+/// (1040 to 1800 ms).
 abstract final class StartupPhases {
   /// The solid e. gives way to the dot-matrix e of the same shape.
   static const Interval solidFade = Interval(

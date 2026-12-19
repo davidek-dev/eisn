@@ -301,10 +301,18 @@ class StartupMarkPainter extends CustomPainter {
 /// platform asks for reduced motion; then the widget stays on the static
 /// e. of the splash. Tapping skips to the end of the intro.
 class StartupMark extends StatefulWidget {
-  const StartupMark({super.key, required this.loading, this.onFinished});
+  const StartupMark({
+    super.key,
+    required this.loading,
+    this.onFinished,
+    this.onSkipped,
+  });
 
   final bool loading;
   final VoidCallback? onFinished;
+
+  /// Fires when a tap skips the running intro, just before [onFinished].
+  final VoidCallback? onSkipped;
 
   @override
   State<StartupMark> createState() => _StartupMarkState();
@@ -323,7 +331,7 @@ class _StartupMarkState extends State<StartupMark>
   late final AnimationController _loaderMix = AnimationController(
     vsync: this,
     duration: Motion.base,
-  );
+  )..addStatusListener(_onMixStatus);
 
   /// Built once: the dot positions do not depend on the theme.
   static const double _haloRadius = 76;
@@ -369,12 +377,17 @@ class _StartupMarkState extends State<StartupMark>
 
   void _syncLoader() {
     final run = _intro.isCompleted && widget.loading;
-    if (run && !_loader.isAnimating) {
-      _loader.repeat();
+    if (run) {
+      if (!_loader.isAnimating) _loader.repeat();
       _loaderMix.forward();
-    } else if (!run && _loader.isAnimating) {
-      _loader.stop();
+    } else if (_loaderMix.value > 0) {
+      // Settle back to the solid dot instead of freezing mid-pulse.
+      _loaderMix.reverse();
     }
+  }
+
+  void _onMixStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed) _loader.stop();
   }
 
   @override
@@ -395,7 +408,9 @@ class _StartupMarkState extends State<StartupMark>
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
-            if (_intro.isAnimating) _intro.value = 1;
+            if (!_intro.isAnimating) return;
+            widget.onSkipped?.call();
+            _intro.value = 1;
           },
           child: RepaintBoundary(
             child: CustomPaint(

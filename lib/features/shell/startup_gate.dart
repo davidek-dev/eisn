@@ -15,6 +15,11 @@ import 'presentation/startup_providers.dart';
 /// preload is capped by `preloadTimeout`, so this cannot hang. With
 /// reduced motion the animation is replaced by the static e. of the
 /// splash and a short fade ([Motion.fast]).
+///
+/// When both are true, the intro is over and the preload is done, the
+/// finished wordmark stays alone for [Motion.startupHold] before the
+/// cross-fade. The hold never starts earlier, so it hides no loading time,
+/// and a tap or reduced motion skips it.
 class StartupGate extends ConsumerStatefulWidget {
   const StartupGate({super.key, required this.home});
 
@@ -39,6 +44,10 @@ class _StartupGateState extends ConsumerState<StartupGate>
   bool _ready = false;
   bool _introDone = false;
   bool _overlayGone = false;
+  bool _skipped = false;
+
+  /// Share of the fade controller's run that is the hold, 0 to 1.
+  double _holdShare = 0;
 
   @override
   void initState() {
@@ -61,6 +70,8 @@ class _StartupGateState extends ConsumerState<StartupGate>
     }
   }
 
+  void _onIntroSkipped() => _skipped = true;
+
   void _onIntroFinished() {
     _introDone = true;
     _maybeFade();
@@ -70,7 +81,13 @@ class _StartupGateState extends ConsumerState<StartupGate>
     if (_ready && _introDone && !_fade.isAnimating && !_fade.isCompleted) {
       final reduced = MediaQuery.disableAnimationsOf(context);
       // The cross-fade is the one animation kept under reduced motion.
-      _fade.duration = reduced ? Motion.fast : Motion.base;
+      final fade = reduced ? Motion.fast : Motion.startupFade;
+      final hold = reduced || _skipped ? Duration.zero : Motion.startupHold;
+      _fade.duration = hold + fade;
+      // Rebuild so the opacity below follows the new hold share.
+      setState(() {
+        _holdShare = hold.inMicroseconds / _fade.duration!.inMicroseconds;
+      });
       _fade.forward();
     }
   }
@@ -103,12 +120,20 @@ class _StartupGateState extends ConsumerState<StartupGate>
             ignoring: _fade.isAnimating,
             child: FadeTransition(
               key: StartupGate.overlayKey,
-              opacity: ReverseAnimation(_fade),
+              // Fully opaque during the hold, then eased out.
+              opacity: ReverseAnimation(
+                _fade.drive(
+                  CurveTween(
+                    curve: Interval(_holdShare, 1, curve: Motion.move),
+                  ),
+                ),
+              ),
               child: ColoredBox(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: StartupMark(
                   loading: !_ready,
                   onFinished: _onIntroFinished,
+                  onSkipped: _onIntroSkipped,
                 ),
               ),
             ),
