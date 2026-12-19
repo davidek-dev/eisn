@@ -3,6 +3,8 @@ import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/run_walk_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'local_time_zone.dart';
+
 void main() {
   group('RunWalkInterval', () {
     test('sums run and walk time over all repeats', () {
@@ -168,17 +170,21 @@ void main() {
       expect(plan[3].session!.kind, RunWalkKind.main);
     });
 
+    // 00:30 local on Friday 20.11. is still Thursday in UTC east of
+    // Greenwich, which used to show Thursday's easy run. Skipped where it
+    // cannot bite; CI runs with TZ=Europe/Berlin.
+    final fridayAfterMidnight = DateTime(2026, 11, 20, 0, 30);
     test(
       'a UTC now just after local midnight on Friday gives the rest day',
       () {
-        // 00:30 local on Friday 20.11. is still Thursday in UTC east of
-        // Greenwich, which used to show Thursday's easy run. In a UTC-only
-        // CI this passes trivially.
-        final today = PlanDate.fromLocal(DateTime(2026, 11, 20, 0, 30).toUtc());
+        final now = fridayAfterMidnight.toUtc();
+        expect(now.day, 19, reason: 'precondition: UTC is still Thursday');
+        final today = PlanDate.fromLocal(now);
         final day = generateRunWalkPlan(start: today, end: today).single;
         expect(day.date, PlanDate(2026, 11, 20));
         expect(day.isRestDay, isTrue);
       },
+      skip: skipUnlessEastOfUtc(fridayAfterMidnight),
     );
 
     test('a range ending before it starts is empty', () {

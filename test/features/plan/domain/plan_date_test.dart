@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'local_time_zone.dart';
 
 void main() {
   group('PlanDate', () {
@@ -76,21 +80,35 @@ void main() {
         );
       });
 
-      // These two tests only prove something when the machine runs east
-      // of UTC (the owner's phone is in Central Europe). In a UTC-only CI
-      // they pass trivially, which is fine: they never give a false alarm.
+      // 00:30 on Friday local is still Thursday in UTC east of Greenwich
+      // (the owner's phone is in Central Europe). Skipped where it cannot
+      // bite; CI runs with TZ=Europe/Berlin.
+      final fridayAfterMidnight = DateTime(2026, 11, 20, 0, 30);
       test('converts a UTC instant to local time before taking the day', () {
-        // 00:30 on Friday local is still Thursday in UTC east of Greenwich.
-        final local = DateTime(2026, 11, 20, 0, 30);
-        expect(PlanDate.fromLocal(local.toUtc()), PlanDate(2026, 11, 20));
-        expect(PlanDate.fromLocal(local.toUtc()).weekday, DateTime.friday);
-      });
+        final utc = fridayAfterMidnight.toUtc();
+        expect(utc.day, 19, reason: 'precondition: UTC is still Thursday');
+        expect(PlanDate.fromLocal(utc), PlanDate(2026, 11, 20));
+        expect(PlanDate.fromLocal(utc).weekday, DateTime.friday);
+      }, skip: skipUnlessEastOfUtc(fridayAfterMidnight));
 
       test('keeps the right day just before local midnight', () {
         final local = DateTime(2026, 11, 19, 23, 30);
         expect(PlanDate.fromLocal(local.toUtc()), PlanDate(2026, 11, 19));
       });
     });
+
+    test(
+      'the TZ variable set by CI is honoured',
+      () {
+        // Guards the CI setup: if the VM ignored TZ, the midnight
+        // regression tests above would be skipped without anyone noticing.
+        expect(DateTime(2026, 11, 20).timeZoneOffset, const Duration(hours: 1));
+        expect(DateTime(2026, 7, 1).timeZoneOffset, const Duration(hours: 2));
+      },
+      skip: Platform.environment['TZ'] == 'Europe/Berlin'
+          ? null
+          : 'TZ is not Europe/Berlin',
+    );
 
     test('toLocalDateTime is the local wall-clock time on that day', () {
       final date = PlanDate(2026, 11, 20);
