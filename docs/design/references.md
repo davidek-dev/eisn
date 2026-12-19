@@ -22,6 +22,8 @@ the repo. Rebuild ideas in Flutter with our own tokens.
 - Sanzo Wada, *A Dictionary of Color Combinations*: palette direction for
   the palette: coral (combination 332) with its secondary and tertiary
   role colors (EIS-37, EIS-55, WCAG AA). See `docs/sources/colour-wada.md`.
+- Owner's brand brief for the app icon, wordmark and startup animation:
+  `docs/design/brand/design-brief.md`.
 
 ## Scrolltide set (tweet by @himanshubuildss, 2026-12-18)
 

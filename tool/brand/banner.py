@@ -3,6 +3,11 @@
 Glyphs are written as SVG paths, so the banner looks the same on every
 machine regardless of installed fonts.
 
+The wordmark and tagline use Inter (SIL Open Font License), which must be
+installed on the machine. Cairo silently substitutes another face when it
+is missing, so check that `git diff docs/assets/` only touches `fill=`
+values after a colour change.
+
 Usage:
     pip install cairocffi
     python tool/brand/banner.py
@@ -14,11 +19,11 @@ import cairocffi as cairo
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "assets"
 W, H = 1280, 440
-ACCENT = (1.0, 0.31, 0.12)  # molten orange, #FF4F1F
-
+# Accent per mode, as in lib/core/design/tokens.dart (Wada coral, EIS-55):
+# dark #F58E84 (Coral Red), light #CB2F43 (Scarlet).
 THEMES = {
-    "dark": {"bg": (0.039, 0.039, 0.043), "fg": (0.95, 0.95, 0.94), "muted": (0.45, 0.45, 0.46), "dim": (0.17, 0.17, 0.18)},
-    "light": {"bg": (0.957, 0.953, 0.941), "fg": (0.07, 0.07, 0.08), "muted": (0.48, 0.48, 0.47), "dim": (0.84, 0.83, 0.81)},
+    "dark": {"bg": (0.039, 0.039, 0.043), "fg": (0.95, 0.95, 0.94), "muted": (0.45, 0.45, 0.46), "dim": (0.17, 0.17, 0.18), "accent": (0.961, 0.557, 0.518)},
+    "light": {"bg": (0.957, 0.953, 0.941), "fg": (0.07, 0.07, 0.08), "muted": (0.48, 0.48, 0.47), "dim": (0.84, 0.83, 0.81), "accent": (0.796, 0.184, 0.263)},
 }
 
 # One run/walk session as dot columns: (run seconds, walk seconds) per interval.
@@ -54,7 +59,7 @@ def render(theme: str) -> None:
     ctx.fill()
     adv = ctx.text_extents("eisn")[4]
     ctx.arc(x0 + adv + 22, baseline - 13, 13, 0, 6.2832)
-    ctx.set_source_rgb(*ACCENT)
+    ctx.set_source_rgb(*t["accent"])
     ctx.fill()
 
     # Tagline
@@ -77,7 +82,7 @@ def render(theme: str) -> None:
                 ctx.arc(cx, cy, r, 0, 6.2832)
                 if k < n:
                     last = i >= len(INTERVALS) - 2 and is_run
-                    ctx.set_source_rgb(*(ACCENT if last else (t["fg"] if is_run else t["muted"])))
+                    ctx.set_source_rgb(*(t["accent"] if last else (t["fg"] if is_run else t["muted"])))
                 else:
                     ctx.set_source_rgb(*t["dim"])
                 ctx.fill()

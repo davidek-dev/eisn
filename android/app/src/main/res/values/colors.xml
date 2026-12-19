@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand colours from lib/core/design/tokens.dart. -->
+<resources>
+    <!-- The launcher icon is dark in both modes. -->
+    <color name="ic_launcher_background">#0A0A0B</color>
+
+    <!-- Splash, light mode: lightBackground, lightForeground, lightAccent. -->
+    <color name="splash_background">#F4F3F0</color>
+    <color name="splash_foreground">#121214</color>
+    <color name="splash_accent">#CB2F43</color>
+</resources>
