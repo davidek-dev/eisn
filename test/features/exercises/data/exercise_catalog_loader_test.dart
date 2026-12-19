@@ -22,6 +22,10 @@ Map<String, Object?> _entry({
 String _doc(List<Map<String, Object?>> entries) =>
     jsonEncode({'exercises': entries});
 
+Matcher _throwsFormat(Matcher message) => throwsA(
+  isA<FormatException>().having((e) => e.message, 'message', message),
+);
+
 void main() {
   group('decodeExerciseCatalog', () {
     test('reads reps and hold dosages', () {
@@ -111,6 +115,67 @@ void main() {
       );
       expect(() => decodeExerciseCatalog('[]'), throwsFormatException);
       expect(() => decodeExerciseCatalog('not json'), throwsFormatException);
+    });
+
+    test('rejects an empty catalog', () {
+      expect(
+        () => decodeExerciseCatalog(_doc([])),
+        _throwsFormat(contains('no exercises')),
+      );
+    });
+
+    test('rejects an unknown root key', () {
+      expect(
+        () => decodeExerciseCatalog(
+          jsonEncode({
+            'exercises': [_entry()],
+            'version': 1,
+          }),
+        ),
+        _throwsFormat(contains('"version"')),
+      );
+    });
+
+    test('rejects an unknown exercise key, naming id and key', () {
+      final typo = _entry()..['contraindication'] = <String>[];
+      expect(
+        () => decodeExerciseCatalog(_doc([typo])),
+        _throwsFormat(
+          allOf(contains('"plank"'), contains('"contraindication"')),
+        ),
+      );
+    });
+
+    test('names the index when an entry with an unknown key has no id', () {
+      final noId = _entry()
+        ..remove('id')
+        ..['identifier'] = 'plank';
+      expect(
+        () => decodeExerciseCatalog(_doc([_entry(id: 'side_plank'), noId])),
+        _throwsFormat(allOf(contains('#1'), contains('"identifier"'))),
+      );
+    });
+
+    test('rejects a misspelled perSide instead of dropping it', () {
+      expect(
+        () => decodeExerciseCatalog(
+          _doc([
+            _entry(dosage: {'sets': 2, 'reps': 12, 'per_side': true}),
+          ]),
+        ),
+        _throwsFormat(allOf(contains('"plank"'), contains('"per_side"'))),
+      );
+    });
+
+    test('rejects a misspelled holdSeconds instead of loading reps', () {
+      expect(
+        () => decodeExerciseCatalog(
+          _doc([
+            _entry(dosage: {'sets': 2, 'reps': 12, 'holdSecond': 30}),
+          ]),
+        ),
+        _throwsFormat(allOf(contains('"plank"'), contains('"holdSecond"'))),
+      );
     });
   });
 
