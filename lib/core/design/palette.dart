@@ -212,26 +212,6 @@ abstract final class Palettes {
     ),
   );
 
-  /// Combination 337: a muted mauve.
-  static const AccentPalette laelia = AccentPalette(
-    name: 'laelia',
-    combination: 337,
-    dark: NamedColor('Laelia Pink', Color(0xFFCA92A8)),
-    light: NamedColor('Violet Carmine', Color(0xFF713B4C)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
-    companions: [
-      NamedColor('Vistoris Lake', Color(0xFF6D4145)),
-      NamedColor('Black', Color(0xFF111314)),
-    ],
-    // Black is the only other colour; it would read as text, so no
-    // tertiary.
-    secondary: RoleColor(
-      dark: ToneColor('Vistoris Lake', Color(0xFF6D4145), Color(0xFF85575B)),
-      light: ToneColor('Vistoris Lake', Color(0xFF6D4145)),
-    ),
-  );
-
   /// Combination 284: a bright sea green and a deep green.
   static const AccentPalette sea = AccentPalette(
     name: 'sea',
@@ -324,7 +304,6 @@ abstract final class Palettes {
   static const List<AccentPalette> candidates = [
     coral,
     spinel,
-    laelia,
     benzol,
     sea,
     olympic,

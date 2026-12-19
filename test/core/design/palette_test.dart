@@ -25,7 +25,6 @@ void main() {
     // (name, combination, dark colour, dark hex, light colour, light hex)
     const sources = [
       ('spinel', 277, 'Spinel Red', 0xFFF27291, 'Rosolanc Purple', 0xFFB73F74),
-      ('laelia', 337, 'Laelia Pink', 0xFFCA92A8, 'Violet Carmine', 0xFF713B4C),
       ('sea', 284, 'Sea Green', 0xFF00B49B, 'Dusky Green', 0xFF004F46),
       ('benzol', 281, 'Benzol Green', 0xFF00978D, 'Antwarp Blue', 0xFF007190),
       (
@@ -49,7 +48,7 @@ void main() {
     }
 
     test('every candidate is its own combination', () {
-      expect(Palettes.candidates, hasLength(7));
+      expect(Palettes.candidates, hasLength(6));
       final names = {for (final p in Palettes.candidates) p.name};
       final combinations = {for (final p in Palettes.candidates) p.combination};
       expect(names, hasLength(Palettes.candidates.length));
@@ -158,8 +157,6 @@ void main() {
       ('spinel', 's', 'light', 'Olive', 0xFF837E31, 0xFF837E31),
       ('spinel', 't', 'dark', 'Dull Violet Black', 0xFF1E0E3F, 0xFF675B93),
       ('spinel', 't', 'light', 'Dull Violet Black', 0xFF1E0E3F, 0xFF1E0E3F),
-      ('laelia', 's', 'dark', 'Vistoris Lake', 0xFF6D4145, 0xFF85575B),
-      ('laelia', 's', 'light', 'Vistoris Lake', 0xFF6D4145, 0xFF6D4145),
       ('benzol', 's', 'dark', 'Cobalt Green', 0xFF96D1AA, 0xFF96D1AA),
       ('benzol', 's', 'light', 'Cobalt Green', 0xFF96D1AA, 0xFF5D9672),
       ('benzol', 't', 'dark', 'Pale Lemon Yellow', 0xFFFFEFAE, 0xFFFFEFAE),

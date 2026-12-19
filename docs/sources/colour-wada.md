@@ -43,10 +43,6 @@ the book's numbers (1 to 348).
 | Rosolanc Purple | `#b73f74` | 30/90/33/0 | 277 | spinel, light accent |
 | Olive | `#837e31` | 48/38/100/15 | 277 | spinel, companion |
 | Dull Violet Black | `#1e0e3f` | 95/106/38/50 | 277 | spinel, companion |
-| Laelia Pink | `#ca92a8` | 20/48/18/0 | 337 | laelia, dark accent |
-| Violet Carmine | `#713b4c` | 64/90/70/10 | 337 | laelia, light accent |
-| Vistoris Lake | `#6d4145` | 40/71/55/40 | 337 | laelia, companion |
-| Black | `#111314` | 20/10/15/100 | 337 | laelia, companion |
 | Benzol Green | `#00978d` | 100/15/55/0 | 281 | benzol, dark accent |
 | Antwarp Blue | `#007190` | 100/40/30/10 | 281 | benzol, light accent |
 | Pale Lemon Yellow | `#ffefae` | 0/4/38/0 | 281 | benzol, companion |
@@ -64,7 +60,7 @@ the book's numbers (1 to 348).
 
 Combination 67 has only two colours, so olympic has no companions. The
 CMYK of Dull Violet Black (magenta 106) is copied as the dataset gives
-it. Names keep the dataset's spelling ("Antwarp", "Vistoris").
+it. Names keep the dataset's spelling ("Antwarp").
 
 ## How the candidates were chosen
 
@@ -91,8 +87,6 @@ as in `navigation_glass_test.dart`):
 | coral (332) | light | Scarlet | 4.70 | 5.21 | 5.07 | 5.21 | 4.70 |
 | spinel (277) | dark | Spinel Red | 7.15 | 6.65 | 6.86 | 5.28 | 7.15 |
 | spinel (277) | light | Rosolanc Purple | 4.76 | 5.28 | 5.13 | 5.27 | 4.76 |
-| laelia (337) | dark | Laelia Pink | 7.72 | 7.17 | 7.40 | 5.70 | 7.72 |
-| laelia (337) | light | Violet Carmine | 7.78 | 8.63 | 8.39 | 8.62 | 7.78 |
 | benzol (281) | dark | Benzol Green | 5.48 | 5.09 | 5.25 | 4.04 | 5.48 |
 | benzol (281) | light | Antwarp Blue | 5.03 | 5.58 | 5.42 | 5.57 | 5.03 |
 | sea (284) | dark | Sea Green | 7.54 | 7.01 | 7.23 | 5.57 | 7.54 |
@@ -120,6 +114,7 @@ and were removed after the owner looked at them on the phone:
 | cameo | 120 | Cameo Pink `#e0b3b6` / Pompeian Red `#ab2439` | too close to coral, not needed |
 | frost | 49 | Pale King's Blue `#a7d4e4` / Blue `#006eb8` | the owner did not like it |
 | amber | 288 | Yellow Orange `#f99d1b` / Sepia `#644b1e` | not on the owner's favourite list |
+| laelia | 337 | Laelia Pink `#ca92a8` / Violet Carmine `#713b4c` | its brown and violet were not distinct enough |
 | salvia | 139 | Salvia Blue `#97acc8` / Deep Indigo `#051230` | never shown: the light accent is almost black |
 
 ## Colour roles (secondary and tertiary)
@@ -152,7 +147,6 @@ only where sRGB cannot hold it. Hue drift stays under 7 degrees (HSL).
 | coral (332) | tertiary | Deep Slate Olive | `#253122` | `#596756` (L +0.200) | unchanged |
 | spinel (277) | secondary | Olive | `#837e31` | unchanged | unchanged |
 | spinel (277) | tertiary | Dull Violet Black | `#1e0e3f` | `#675b93` (L +0.285) | unchanged |
-| laelia (337) | secondary | Vistoris Lake | `#6d4145` | `#85575b` (L +0.080) | unchanged |
 | benzol (281) | secondary | Cobalt Green | `#96d1aa` | unchanged | `#5d9672` (L -0.185) |
 | benzol (281) | tertiary | Pale Lemon Yellow | `#ffefae` | unchanged | `#9a8b4d` (L -0.315) |
 | sea (284) | secondary | Eugenia Red \| A | `#e2625e` | unchanged | unchanged |
@@ -161,8 +155,8 @@ only where sRGB cannot hold it. Hue drift stays under 7 degrees (HSL).
 | apricot (328) | secondary | Light Porcelain Green | `#00908a` | unchanged | unchanged |
 | apricot (328) | tertiary | Vandyke Brown | `#4b3317` | `#795e42` (L +0.160) | unchanged |
 
-Laelia has no tertiary (the only other colour is Black); olympic is a
-two-colour combination, so its secondary is the other blue of each mode.
+Olympic has no tertiary: it is a two-colour combination, so its
+secondary is the other blue of each mode.
 The light-mode tertiaries of coral, spinel and apricot are very dark
 (Deep Slate Olive, Dull Violet Black, Vandyke Brown) and may read close
 to the text colour.
