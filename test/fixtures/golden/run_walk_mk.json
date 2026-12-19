@@ -1,0 +1,139 @@
+{
+  "source": "tool/reference/plan_generator/mk.py",
+  "note": "Run/walk restart plan. Days from mk.plan; totalMinutes and followUp read from the rendered LaTeX (mk.out).",
+  "generator": "tool/reference/plan_generator/export_golden.py",
+  "start": "2026-11-18",
+  "end": "2026-12-01",
+  "days": [
+    {
+      "date": "2026-11-18",
+      "isoWeekday": 3,
+      "type": "main",
+      "repeats": 6,
+      "runSeconds": 60,
+      "walkSeconds": 120,
+      "totalMinutes": 33,
+      "followUp": "stretching"
+    },
+    {
+      "date": "2026-11-19",
+      "isoWeekday": 4,
+      "type": "easy",
+      "repeats": 5,
+      "runSeconds": 60,
+      "walkSeconds": 120,
+      "totalMinutes": 30,
+      "followUp": "runnerStrength"
+    },
+    {
+      "date": "2026-11-20",
+      "isoWeekday": 5,
+      "type": "rest"
+    },
+    {
+      "date": "2026-11-21",
+      "isoWeekday": 6,
+      "type": "main",
+      "repeats": 8,
+      "runSeconds": 60,
+      "walkSeconds": 120,
+      "totalMinutes": 39,
+      "followUp": "stretching"
+    },
+    {
+      "date": "2026-11-22",
+      "isoWeekday": 7,
+      "type": "easy",
+      "repeats": 5,
+      "runSeconds": 60,
+      "walkSeconds": 120,
+      "totalMinutes": 30,
+      "followUp": "runnerStrength"
+    },
+    {
+      "date": "2026-11-23",
+      "isoWeekday": 1,
+      "type": "main",
+      "repeats": 8,
+      "runSeconds": 90,
+      "walkSeconds": 120,
+      "totalMinutes": 43,
+      "followUp": "stretching"
+    },
+    {
+      "date": "2026-11-24",
+      "isoWeekday": 2,
+      "type": "easy",
+      "repeats": 6,
+      "runSeconds": 60,
+      "walkSeconds": 120,
+      "totalMinutes": 33,
+      "followUp": "runnerStrength"
+    },
+    {
+      "date": "2026-11-25",
+      "isoWeekday": 3,
+      "type": "main",
+      "repeats": 8,
+      "runSeconds": 90,
+      "walkSeconds": 90,
+      "totalMinutes": 39,
+      "followUp": "stretching"
+    },
+    {
+      "date": "2026-11-26",
+      "isoWeekday": 4,
+      "type": "easy",
+      "repeats": 6,
+      "runSeconds": 60,
+      "walkSeconds": 120,
+      "totalMinutes": 33,
+      "followUp": "runnerStrength"
+    },
+    {
+      "date": "2026-11-27",
+      "isoWeekday": 5,
+      "type": "rest"
+    },
+    {
+      "date": "2026-11-28",
+      "isoWeekday": 6,
+      "type": "main",
+      "repeats": 6,
+      "runSeconds": 120,
+      "walkSeconds": 120,
+      "totalMinutes": 39,
+      "followUp": "stretching"
+    },
+    {
+      "date": "2026-11-29",
+      "isoWeekday": 7,
+      "type": "easy",
+      "repeats": 5,
+      "runSeconds": 90,
+      "walkSeconds": 120,
+      "totalMinutes": 32,
+      "followUp": "runnerStrength"
+    },
+    {
+      "date": "2026-11-30",
+      "isoWeekday": 1,
+      "type": "main",
+      "repeats": 7,
+      "runSeconds": 120,
+      "walkSeconds": 120,
+      "totalMinutes": 43,
+      "followUp": "stretching"
+    },
+    {
+      "date": "2026-12-01",
+      "isoWeekday": 2,
+      "type": "easy",
+      "repeats": 6,
+      "runSeconds": 90,
+      "walkSeconds": 120,
+      "totalMinutes": 36,
+      "followUp": "runnerStrength"
+    }
+  ]
+}
