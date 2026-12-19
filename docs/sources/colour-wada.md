@@ -140,3 +140,51 @@ as in `navigation_glass_test.dart`):
 The picker shows the same ratios, computed in the app. The current orange
 fails 3:1 on the light background, which is why light mode needs a darker
 accent.
+
+## Colour roles (secondary and tertiary)
+
+After the second round the owner kept eight candidates (coral, spinel,
+laelia, benzol, sea, olympic, apricot, amber) and asked to see each one
+as a combination, not as a single accent. Each of these now has a
+secondary colour and, where the combination allows, a tertiary colour,
+both from its own combination.
+
+Rules, checked by `test/core/design/palette_test.dart`:
+
+| Role | Used for | Minimum |
+| --- | --- | --- |
+| primary (accent) | actions, the active state, the one highlight of a screen, the run category | 4.5:1 on background and surface (may carry text); labels on it 4.5:1; 3:1 on the glass and the lens |
+| secondary | a second category or data series, such as strength or walk breaks | 3:1 on background and surface (WCAG 1.4.11). Graphics only: bars, dots, strokes, icons. Never body text, never a fill with a label on it |
+| tertiary | a third category or small markers, such as sleep or warm-up | same as secondary |
+
+Colour is never the only cue: every category also carries a label or an
+icon (WCAG 1.4.1). Near-black colours of a combination (Black) are not
+used as roles, because they read as text.
+
+Unlike the accents, role colours may be adjusted. A role colour is used
+unchanged when it reaches 3:1 in a mode. When it does not, only its
+OKLab lightness is moved, in steps of 0.005, until it reaches 3:1 on
+both background and surface; hue and chroma stay, and chroma shrinks
+only where sRGB cannot hold it. Hue drift stays under 7 degrees (HSL).
+
+| Palette | Role | Wada colour | Source | Dark mode | Light mode |
+| --- | --- | --- | --- | --- | --- |
+| coral (332) | secondary | Dusky Green | `#004f46` | `#2c6e64` (L +0.110) | unchanged |
+| coral (332) | tertiary | Deep Slate Olive | `#253122` | `#596756` (L +0.200) | unchanged |
+| spinel (277) | secondary | Olive | `#837e31` | unchanged | unchanged |
+| spinel (277) | tertiary | Dull Violet Black | `#1e0e3f` | `#675b93` (L +0.285) | unchanged |
+| laelia (337) | secondary | Vistoris Lake | `#6d4145` | `#85575b` (L +0.080) | unchanged |
+| benzol (281) | secondary | Cobalt Green | `#96d1aa` | unchanged | `#5d9672` (L -0.185) |
+| benzol (281) | tertiary | Pale Lemon Yellow | `#ffefae` | unchanged | `#9a8b4d` (L -0.315) |
+| sea (284) | secondary | Eugenia Red \| A | `#e2625e` | unchanged | unchanged |
+| sea (284) | tertiary | Apricot Yellow | `#ffdd00` | unchanged | `#9f8a08` (L -0.265) |
+| olympic (67) | secondary | Dark Tyrian Blue (dark), Olympic Blue (light) | `#12354e`, `#5a82b3` | `#456884` (L +0.185) | unchanged |
+| apricot (328) | secondary | Light Porcelain Green | `#00908a` | unchanged | unchanged |
+| apricot (328) | tertiary | Vandyke Brown | `#4b3317` | `#795e42` (L +0.160) | unchanged |
+| amber (288) | secondary | Taupe Brown | `#7a4456` | `#8b5365` (L +0.055) | unchanged |
+
+Laelia and amber have no tertiary (the only other colour is Black);
+olympic is a two-colour combination, so its secondary is the other blue
+of each mode. The light-mode tertiaries of coral, spinel and apricot are
+very dark (Deep Slate Olive, Dull Violet Black, Vandyke Brown) and may
+read close to the text colour.
