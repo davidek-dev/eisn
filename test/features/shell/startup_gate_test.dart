@@ -11,7 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _home = Text('home');
+var _homeTaps = 0;
+final _home = GestureDetector(
+  onTap: () => _homeTaps++,
+  child: const SizedBox.expand(child: Text('home')),
+);
 
 Widget _gate({
   required List<PreloadTask> tasks,
@@ -31,7 +35,7 @@ Widget _gate({
       ).copyWith(disableAnimations: disableAnimations),
       child: child!,
     ),
-    home: const StartupGate(home: _home),
+    home: StartupGate(home: _home),
   ),
 );
 
@@ -184,6 +188,46 @@ void main() {
     await tester.pump(Motion.startupFade);
     expect(find.text('home'), findsOneWidget);
     expect(find.byType(StartupMark), findsNothing);
+  });
+
+  testWidgets('a tap during the hold does not reach home and skips it', (
+    tester,
+  ) async {
+    _homeTaps = 0;
+    await tester.pumpWidget(_gate(tasks: const []));
+    await tester.pump(Motion.startup);
+    const step = Duration(milliseconds: 16);
+    // Let the hold start: ready, intro done, fade running but still opaque.
+    await tester.pump(step);
+    await tester.pump(step);
+    expect(_opacity(tester), 1);
+
+    await tester.tapAt(const Offset(100, 100));
+    expect(_homeTaps, 0);
+    await tester.pump(step);
+    await tester.pump(Motion.startupFade ~/ 2);
+    expect(_opacity(tester), inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(StartupMark), findsNothing);
+    expect(_homeTaps, 0);
+
+    await tester.tap(find.text('home'));
+    expect(_homeTaps, 1);
+  });
+
+  testWidgets('the loader settles back to the solid dot', (tester) async {
+    final slow = Completer<void>();
+    await tester.pumpWidget(
+      _gate(tasks: [PreloadTask('slow', () => slow.future)]),
+    );
+    await tester.pump(Motion.startup);
+    await tester.pump(Motion.startupLoaderPeriod ~/ 2);
+    slow.complete();
+    await tester.pump();
+    await tester.pump(Motion.base * 2);
+    expect(tester.hasRunningAnimations, isTrue); // the hold is still running
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('draws on the theme background in both modes', (tester) async {

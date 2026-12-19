@@ -70,6 +70,13 @@ class _StartupGateState extends ConsumerState<StartupGate>
     }
   }
 
+  void _skipHold() {
+    if (!_fade.isAnimating || _fade.value >= _holdShare) return;
+    // Jump to the start of the visible fade; setting the value stops the run.
+    _fade.value = _holdShare;
+    _fade.forward();
+  }
+
   void _onIntroSkipped() => _skipped = true;
 
   void _onIntroFinished() {
@@ -116,8 +123,18 @@ class _StartupGateState extends ConsumerState<StartupGate>
       children: [
         if (_ready) widget.home,
         if (!_overlayGone)
-          IgnorePointer(
-            ignoring: _fade.isAnimating,
+          // During the hold the overlay absorbs taps, and a tap skips the
+          // rest of the hold. Once the fade is visible, taps pass through.
+          AnimatedBuilder(
+            animation: _fade,
+            builder: (context, child) => IgnorePointer(
+              ignoring: _fade.isAnimating && _fade.value >= _holdShare,
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (_) => _skipHold(),
+                child: child,
+              ),
+            ),
             child: FadeTransition(
               key: StartupGate.overlayKey,
               // Fully opaque during the hold, then eased out.
