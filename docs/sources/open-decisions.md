@@ -10,7 +10,7 @@ linked topic files.
 | OD-1 | Week-over-week run volume in `mk.py` |
 | OD-2 | Single-session spikes in `mk.py` |
 | OD-3 | Fixed deload every 4th week |
-| OD-4 | Six run days a week from the restart |
+| OD-4 | Run days per week: fixed 6 vs. user choice |
 | OD-5 | Slow end of the easy pace range |
 | OD-6 | Race pace factor 1.05 |
 | OD-7 | Stretching as the main-run follow-up |
@@ -63,7 +63,7 @@ linked topic files.
   triggered by the pain light or fatigue instead of only by calendar.
 - **Impact:** docs only if kept. A triggered deload is a new feature.
 
-## OD-4: six run days a week from the restart
+## OD-4: run days per week, fixed 6 vs. user choice
 
 - **Current rule:** `generateRunWalkPlan`: every day except Friday.
 - **Evidence:** NHS Couch to 5K uses 3 runs a week "with rest days in
@@ -71,11 +71,20 @@ linked topic files.
   run/walk weeks. No source found
   for 6 run/walk days a week for a beginner or restart.
   [`run-walk-progression.md`](run-walk-progression.md)
-- **Proposed change:** owner confirms 6 days as a deliberate choice
-  (short easy days, as `mk.py` explains), or move to 3-4 run days with
-  walking or rest between.
-- **Impact:** if changed, the plan generator, its tests and the today
-  view change. Weekly volume would drop unless sessions get longer.
+- **Owner input (2026-12-19):** the number of run days should be a
+  choice made when the plan is generated, not a fixed rule. The owner
+  currently plans to run Tuesday to Thursday plus Saturday and Sunday
+  (5 days), and that may change later.
+- **Proposed change:** make run days a plan setting: the user picks the
+  weekdays at plan creation and can change them later. Main and easy
+  runs keep alternating over the chosen days. The weekly volume and
+  single-session limits (OD-1, OD-2, OD-11) still apply whatever days are
+  chosen. Open sub-question: whether to show a hint when more than 3-4
+  days are chosen in the first weeks, since the only public beginner
+  program found (NHS C25K) uses 3.
+- **Impact:** `generateRunWalkPlan` takes a set of weekdays instead of
+  the fixed Friday rest; a plan settings screen; tests. Keeping the `mk.py`
+  golden test needs the default "every day but Friday".
 
 ## OD-5: slow end of the easy pace range
 
