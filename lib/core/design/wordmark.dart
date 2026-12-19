@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.dart';
-
 /// The eisn. wordmark: lowercase, thin, with the dot in the accent color.
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key, this.size});
@@ -10,7 +8,8 @@ class Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).textTheme.displayMedium!;
+    final theme = Theme.of(context);
+    final base = theme.textTheme.displayMedium!;
     final style = size == null ? base : base.copyWith(fontSize: size);
     return Text.rich(
       TextSpan(
@@ -19,7 +18,7 @@ class Wordmark extends StatelessWidget {
           TextSpan(
             text: '.',
             style: style.copyWith(
-              color: EisnColors.accent,
+              color: theme.colorScheme.primary,
               fontWeight: FontWeight.w900,
             ),
           ),
