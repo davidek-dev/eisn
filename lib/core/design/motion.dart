@@ -23,6 +23,14 @@ abstract final class Motion {
   /// the pace of an easy run (draft 13).
   static const Duration startupLoaderPeriod = Duration(milliseconds: 1400);
 
+  /// How long a toast stays before it hides itself.
+  static const Duration toast = Duration(seconds: 4);
+
+  /// How far the loader dot shrinks and fades at the low point of a pulse,
+  /// as fractions of its full size and opacity.
+  static const double dotPulse = 0.35;
+  static const double dotFade = 0.5;
+
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
   static const Curve move = Curves.easeInOutCubic;

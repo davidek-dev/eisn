@@ -1,20 +1,39 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../motion.dart';
+import '../icons.dart';
 import '../tokens.dart';
+import 'eisn_checkbox.dart';
 
-/// One training session in a list: a checkbox, a title and an optional
-/// subtitle such as the duration. The whole row toggles, at least
-/// [Sizes.tapTarget] high.
+/// State of a session in the plan.
+enum EisnSessionState {
+  /// Still to do.
+  planned,
+
+  /// Done.
+  done,
+
+  /// Skipped on purpose: a dash in the box and a struck-through title.
+  skipped,
+
+  /// A rest day: a moon instead of a box, nothing to tick.
+  rest,
+}
+
+/// One training session in a list: a checkbox, a title, an optional
+/// subtitle such as the duration and an optional [trailing] widget. The
+/// whole row toggles, at least [Sizes.tapTarget] high.
 ///
+/// Give [checked] for the usual two states, or [state] for all four.
 /// Screen readers get one checkable item labelled "title, subtitle".
 class EisnSessionRow extends StatelessWidget {
   const EisnSessionRow({
     required this.title,
-    required this.checked,
     required this.onChanged,
+    this.checked = false,
+    this.state,
     this.subtitle,
+    this.trailing,
     super.key,
   });
 
@@ -22,42 +41,69 @@ class EisnSessionRow extends StatelessWidget {
   final String? subtitle;
   final bool checked;
 
-  /// Called with the new value. Null disables the row.
+  /// Overrides [checked] when set.
+  final EisnSessionState? state;
+  final Widget? trailing;
+
+  /// Called with the new checked value. Null disables the row. Ignored on
+  /// a rest day.
   final ValueChanged<bool>? onChanged;
+
+  EisnSessionState get _state =>
+      state ?? (checked ? EisnSessionState.done : EisnSessionState.planned);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final subtitle = this.subtitle;
-    final enabled = onChanged != null;
+    final state = _state;
+    final rest = state == EisnSessionState.rest;
+    final enabled = onChanged != null && !rest;
+    final quiet = state != EisnSessionState.planned;
     final spoken = subtitle == null ? title : '$title, $subtitle';
+
+    final Widget marker = rest
+        ? SizedBox.square(
+            dimension: Sizes.checkbox,
+            child: EisnIcon(
+              EisnIcons.sleep,
+              color: scheme.onSurfaceVariant,
+              size: Sizes.checkbox,
+            ),
+          )
+        : EisnCheckMark(
+            value: switch (state) {
+              EisnSessionState.done => true,
+              EisnSessionState.skipped => null,
+              _ => false,
+            },
+            enabled: enabled,
+          );
 
     return Semantics(
       container: true,
-      checked: checked,
+      checked: state == EisnSessionState.done,
+      mixed: state == EisnSessionState.skipped,
       enabled: enabled,
       label: spoken,
       excludeSemantics: true,
-      onTap: enabled ? () => onChanged!(!checked) : null,
+      onTap: enabled ? () => onChanged!(state != EisnSessionState.done) : null,
       child: InkWell(
         onTap: enabled
             ? () {
                 HapticFeedback.lightImpact();
-                onChanged!(!checked);
+                onChanged!(state != EisnSessionState.done);
               }
             : null,
         borderRadius: BorderRadius.circular(Radii.m),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.s,
-              vertical: Space.s,
-            ),
+            padding: const EdgeInsets.all(Space.s),
             child: Row(
               children: [
-                _CheckBox(checked: checked, enabled: enabled),
+                marker,
                 const SizedBox(width: Space.m),
                 Expanded(
                   child: Column(
@@ -66,9 +112,13 @@ class EisnSessionRow extends StatelessWidget {
                       Text(
                         title,
                         style: theme.textTheme.bodyLarge!.copyWith(
-                          color: checked
+                          color: quiet
                               ? scheme.onSurfaceVariant
                               : scheme.onSurface,
+                          decoration: state == EisnSessionState.skipped
+                              ? TextDecoration.lineThrough
+                              : null,
+                          decorationColor: scheme.onSurfaceVariant,
                         ),
                       ),
                       if (subtitle != null)
@@ -76,6 +126,10 @@ class EisnSessionRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (trailing != null) ...[
+                  const SizedBox(width: Space.s),
+                  trailing!,
+                ],
               ],
             ),
           ),
@@ -83,66 +137,4 @@ class EisnSessionRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _CheckBox extends StatelessWidget {
-  const _CheckBox({required this.checked, required this.enabled});
-
-  final bool checked;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: Motion.of(context, Motion.fast),
-      curve: Motion.enter,
-      width: Sizes.checkbox,
-      height: Sizes.checkbox,
-      decoration: BoxDecoration(
-        color: checked ? scheme.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(Radii.xs),
-        border: Border.all(
-          color: checked
-              ? scheme.primary
-              : (enabled ? scheme.onSurfaceVariant : scheme.outlineVariant),
-          width: Sizes.controlStroke,
-        ),
-      ),
-      child: CustomPaint(
-        painter: _CheckPainter(color: scheme.onPrimary, visible: checked),
-      ),
-    );
-  }
-}
-
-class _CheckPainter extends CustomPainter {
-  const _CheckPainter({required this.color, required this.visible});
-
-  final Color color;
-  final bool visible;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!visible) return;
-    final w = size.width;
-    final h = size.height;
-    final path = Path()
-      ..moveTo(w * 0.22, h * 0.52)
-      ..lineTo(w * 0.42, h * 0.72)
-      ..lineTo(w * 0.78, h * 0.30);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = Sizes.controlStroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CheckPainter old) =>
-      old.color != color || old.visible != visible;
 }

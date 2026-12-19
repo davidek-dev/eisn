@@ -20,6 +20,10 @@ Future<void> _pump(
   String location = '/plan',
   bool showGallery = false,
 }) async {
+  // The gallery has looping loaders; a still frame lets pumpAndSettle end.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   _router = buildAppRouter(initialLocation: location, showGallery: showGallery);
   addTearDown(_router.dispose);
   await tester.pumpWidget(

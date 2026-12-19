@@ -4,12 +4,15 @@ import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/design/tokens.dart';
 import 'package:eisn/core/design/typography.dart';
+import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _host(Widget child, {double textScale = 1, ThemeData? theme}) =>
     MaterialApp(
       theme: theme ?? EisnTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: Scaffold(body: Center(child: child)),

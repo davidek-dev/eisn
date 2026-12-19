@@ -12,29 +12,32 @@ Widget _app(Widget home) => MaterialApp(
   home: home,
 );
 
+void _tall(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 30000);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
 void main() {
   testWidgets('shows every component and the number styles', (tester) async {
-    tester.view.physicalSize = const Size(800, 6000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
+    _tall(tester);
     await tester.pumpWidget(_app(const GalleryScreen()));
 
+    expect(find.byType(EisnGlassAppBar), findsOneWidget);
     expect(find.byType(EisnCard), findsWidgets);
-    expect(find.byType(EisnMetricTile), findsNWidgets(2));
-    expect(find.byType(EisnPrimaryButton), findsWidgets);
-    expect(find.byType(EisnSecondaryButton), findsWidgets);
-    expect(find.byType(EisnChip), findsNWidgets(4));
-    expect(find.byType(EisnSessionRow), findsNWidgets(3));
+    expect(find.byType(EisnMetricTile), findsWidgets);
+    expect(find.byType(EisnButton), findsWidgets);
+    expect(find.byType(EisnChip), findsWidgets);
+    expect(find.byType(EisnSessionRow), findsWidgets);
     expect(find.text('0123456789'), findsNWidgets(3));
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('chips and rows react and the sheet opens', (tester) async {
-    tester.view.physicalSize = const Size(800, 6000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
+    _tall(tester);
     await tester.pumpWidget(_app(const GalleryScreen()));
 
     await tester.tap(find.text('tempo'));

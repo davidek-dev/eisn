@@ -167,5 +167,109 @@
   "galleryAppBarNote": "the bar at the top is the glass app bar: scroll to see content blur behind it",
   "@galleryAppBarNote": {
     "description": "Explains in the debug gallery that the app bar at the top is the frosted glass app bar sample."
+  },
+  "commonLoading": "loading",
+  "@commonLoading": {
+    "description": "Screen reader label for a loading indicator and for a button that is busy."
+  },
+  "commonRemove": "remove",
+  "@commonRemove": {
+    "description": "Screen reader label of the remove action on an input chip."
+  },
+  "commonTrendUp": "up",
+  "@commonTrendUp": {
+    "description": "Screen reader word for an increasing metric."
+  },
+  "commonTrendDown": "down",
+  "@commonTrendDown": {
+    "description": "Screen reader word for a decreasing metric."
+  },
+  "commonTrendFlat": "unchanged",
+  "@commonTrendFlat": {
+    "description": "Screen reader word for a metric that did not change."
+  },
+  "galleryWordFilled": "filled",
+  "@galleryWordFilled": {
+    "description": "Gallery sample word naming a component variant or state: filled."
+  },
+  "galleryWordTonal": "tonal",
+  "@galleryWordTonal": {
+    "description": "Gallery sample word naming a component variant or state: tonal."
+  },
+  "galleryWordOutlined": "outlined",
+  "@galleryWordOutlined": {
+    "description": "Gallery sample word naming a component variant or state: outlined."
+  },
+  "galleryWordText": "text",
+  "@galleryWordText": {
+    "description": "Gallery sample word naming a component variant or state: text."
+  },
+  "galleryWordDestructive": "destructive",
+  "@galleryWordDestructive": {
+    "description": "Gallery sample word naming a component variant or state: destructive."
+  },
+  "galleryWordSmall": "small",
+  "@galleryWordSmall": {
+    "description": "Gallery sample word naming a component variant or state: small."
+  },
+  "galleryWordRegular": "regular",
+  "@galleryWordRegular": {
+    "description": "Gallery sample word naming a component variant or state: regular."
+  },
+  "galleryWordLarge": "large",
+  "@galleryWordLarge": {
+    "description": "Gallery sample word naming a component variant or state: large."
+  },
+  "galleryWordIcon": "icon",
+  "@galleryWordIcon": {
+    "description": "Gallery sample word naming a component variant or state: icon."
+  },
+  "galleryWordFilter": "filter",
+  "@galleryWordFilter": {
+    "description": "Gallery sample word naming a component variant or state: filter."
+  },
+  "galleryWordInput": "input",
+  "@galleryWordInput": {
+    "description": "Gallery sample word naming a component variant or state: input."
+  },
+  "galleryWordAssist": "assist",
+  "@galleryWordAssist": {
+    "description": "Gallery sample word naming a component variant or state: assist."
+  },
+  "galleryWordGlass": "glass",
+  "@galleryWordGlass": {
+    "description": "Gallery sample word naming a component variant or state: glass."
+  },
+  "galleryWordSelected": "selected",
+  "@galleryWordSelected": {
+    "description": "Gallery sample word naming a component variant or state: selected."
+  },
+  "galleryWordCompact": "compact",
+  "@galleryWordCompact": {
+    "description": "Gallery sample word naming a component variant or state: compact."
+  },
+  "galleryWordDotted": "dotted bar",
+  "@galleryWordDotted": {
+    "description": "Gallery sample word naming a component variant or state: dotted."
+  },
+  "galleryWordSkipped": "skipped",
+  "@galleryWordSkipped": {
+    "description": "Gallery sample word naming a component variant or state: skipped."
+  },
+  "galleryWordRest": "rest",
+  "@galleryWordRest": {
+    "description": "Gallery sample word naming a component variant or state: rest."
+  },
+  "galleryWordChoice": "choice",
+  "@galleryWordChoice": {
+    "description": "Gallery sample word naming a component variant or state: choice."
+  },
+  "galleryUnitBpm": "bpm",
+  "@galleryUnitBpm": {
+    "description": "Sample heart rate unit in the debug gallery."
+  },
+  "gallerySectionTiles": "metric tiles",
+  "@gallerySectionTiles": {
+    "description": "Heading of the metric tile section in the debug gallery."
   }
 }
