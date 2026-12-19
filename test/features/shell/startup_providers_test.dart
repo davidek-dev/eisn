@@ -1,15 +1,19 @@
 import 'package:drift/native.dart';
 import 'package:eisn/core/database/app_database.dart';
 import 'package:eisn/core/database/database_provider.dart';
+import 'package:eisn/core/design/palette.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/today_view_model.dart';
+import 'package:eisn/features/settings/data/settings_repository.dart';
+import 'package:eisn/features/settings/presentation/theme_view_model.dart';
 import 'package:eisn/features/shell/presentation/startup_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../plan/fake_training_session_repository.dart';
+import '../settings/fake_settings_repository.dart';
 
 class _CountingRepository extends FakeTrainingSessionRepository {
   int loads = 0;
@@ -37,6 +41,27 @@ void main() {
       trainingSessionRepositoryProvider.overrideWithValue(repository),
       nowProvider.overrideWithValue(DateTime(2026, 12, 19, 8)),
     ],
+  );
+
+  test(
+    'the saved theme is loaded by the preload, before the first screen',
+    () async {
+      final settings = FakeSettingsRepository(Palettes.apricot);
+      final c = ProviderContainer.test(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          trainingSessionRepositoryProvider.overrideWithValue(repository),
+          nowProvider.overrideWithValue(DateTime(2026, 12, 19, 8)),
+          settingsRepositoryProvider.overrideWithValue(settings),
+        ],
+      );
+
+      final report = await c.read(appReadyProvider.future);
+
+      expect(report.isClean, isTrue, reason: report.describe());
+      // Already there, no loading state left for the app to show.
+      expect(c.read(themeViewModelProvider).value, Palettes.apricot);
+    },
   );
 
   test('the real preload tasks finish cleanly', () async {

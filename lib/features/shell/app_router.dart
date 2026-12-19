@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/design/components/components.dart';
+import '../../core/design/icons.dart';
 import '../../core/design/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../gallery/presentation/gallery_screen.dart';
 import '../plan/presentation/today_screen.dart';
+import '../settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
 import 'section.dart';
 import 'shell_scaffold.dart';
@@ -50,6 +52,8 @@ GoRouter buildAppRouter({
             ),
         ],
       ),
+      // Every build: the settings, outside the shell.
+      GoRoute(path: settingsPath, builder: (_, _) => const SettingsScreen()),
       // Debug builds only: the component gallery, outside the shell.
       if (showGallery)
         GoRoute(path: galleryPath, builder: (_, _) => const GalleryScreen()),
@@ -60,6 +64,11 @@ GoRouter buildAppRouter({
 Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
   if (section == Section.plan) {
     return TodayScreen(
+      headerAction: EisnIconButton(
+        icon: EisnIcons.account,
+        label: AppLocalizations.of(context).settingsOpen,
+        onPressed: () => context.push(settingsPath),
+      ),
       // Debug builds only: the way into the component gallery.
       footer: showGallery
           ? Padding(

@@ -29,6 +29,7 @@ class EisnIconButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final enabled = onPressed != null;
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: label,

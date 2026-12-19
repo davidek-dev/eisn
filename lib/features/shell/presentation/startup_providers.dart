@@ -7,6 +7,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/design/typography.dart';
 import '../../../core/startup/preload.dart';
 import '../../plan/presentation/today_view_model.dart';
+import '../../settings/presentation/theme_view_model.dart';
 
 part 'startup_providers.g.dart';
 
@@ -65,6 +66,9 @@ List<PreloadTask> preloadTasks(Ref ref) {
       // query does not pay for it.
       () => ref.read(appDatabaseProvider).customSelect('SELECT 1').get(),
     ),
+    // `main` has read the theme already; this keeps it loaded when the app
+    // starts another way. The provider is `keepAlive`, so it needs no hold.
+    PreloadTask('theme', () => ref.read(themeViewModelProvider.future)),
     PreloadTask('today', () {
       hold.keep(ref, todayViewModelProvider);
       return ref.read(todayViewModelProvider.future);

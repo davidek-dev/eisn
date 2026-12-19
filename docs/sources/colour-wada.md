@@ -1,11 +1,12 @@
 # Colour palette from Sanzo Wada
 
-Used in: `lib/core/design/tokens.dart` (`EisnColors`) and
-`lib/core/design/theme.dart`. Coral (combination 332) is the production
-palette since EIS-55. Sea (284), olympic (67) and apricot (328) are the
-shortlist for the user theme setting of EIS-50; their values are kept here
-only, not in code. The orange the app shipped with before (`#ff4f1f`) is
-gone from the app code.
+Used in: `lib/core/design/tokens.dart` (`EisnColors`),
+`lib/core/design/palette.dart` (`Palettes`) and
+`lib/core/design/theme.dart`. Coral (combination 332) is the default
+palette (EIS-55). The theme setting (EIS-50) offers seven palettes: coral,
+spinel (277), laelia (337), benzol (281), sea (284), olympic (67) and
+apricot (328). The orange the app shipped with before (`#ff4f1f`) is gone
+from the app code.
 
 ## Sources
 
@@ -155,3 +156,27 @@ The light-mode tertiaries of coral and apricot are very dark (Deep
 Slate Olive, Vandyke Brown) and may read close to the text colour
 (coral's `#253122` is 1.37:1 against the light foreground `#121214`), so
 they must never be used where they could be read as text.
+
+### Palettes added for the theme setting (EIS-50)
+
+Spinel, laelia and benzol were dropped from the candidate list before
+their role colours were written down, so the companions below were read
+from the dataset (commit `c142bd0`) and adjusted with the rule above.
+Near-black colours (Dull Violet Black `#1e0e3f`, Black `#111314`) are not
+used.
+
+| Palette | Role | Wada colour | Source | Dark mode | Light mode |
+| --- | --- | --- | --- | --- | --- |
+| spinel (277) | secondary | Olive | `#837e31` | unchanged | unchanged |
+| laelia (337) | secondary | Vistoris Lake | `#6d4145` | `#845659` (L +0.075) | unchanged |
+| benzol (281) | secondary | Cobalt Green | `#96d1aa` | unchanged | `#5f9873` (L -0.180) |
+| benzol (281) | tertiary | Pale Lemon Yellow | `#ffefae` | unchanged | `#9b8c4e` (L -0.310) |
+
+Palettes without a third usable colour (spinel, laelia, olympic) use the
+neutral muted colour of the mode (`EisnColors.darkMuted`, `lightMuted`)
+as tertiary. It reaches 4.5:1, is never the accent, and keeps the rule
+that every colour other than the three roles is neutral. No hue is
+invented.
+
+All seven palettes pass the criteria above in both modes, checked by
+`test/core/design/palette_test.dart`, which runs every palette.

@@ -1,8 +1,11 @@
 import 'package:eisn/core/design/icons.dart';
+import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/settings/data/settings_repository.dart';
+import 'package:eisn/features/settings/presentation/settings_screen.dart';
 import 'package:eisn/features/shell/app_router.dart';
 import 'package:eisn/features/shell/placeholder_screen.dart';
 import 'package:eisn/features/shell/section.dart';
@@ -13,6 +16,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../plan/fake_training_session_repository.dart';
+import '../settings/fake_settings_repository.dart';
 
 late GoRouter _router;
 
@@ -36,6 +40,7 @@ Future<void> _pump(
         morningRoutineRepositoryProvider.overrideWithValue(
           FakeMorningRoutineRepository(),
         ),
+        settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
       ],
       child: MaterialApp.router(
         theme: EisnTheme.light(),
@@ -59,6 +64,41 @@ void main() {
 
     expect(_location, '/plan');
     expect(find.text('today'), findsOneWidget);
+  });
+
+  group('settings', () {
+    testWidgets('are reachable in a release build, without the gallery', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+      expect(find.text('component gallery'), findsNothing);
+
+      // The avatar on the plan tab, spoken as "settings".
+      expect(find.bySemanticsLabel('settings'), findsOneWidget);
+      expect(
+        tester.getSize(find.bySemanticsLabel('settings')).shortestSide,
+        greaterThanOrEqualTo(48),
+      );
+      await tester.tap(_icon(EisnIcons.account));
+      await tester.pumpAndSettle();
+
+      expect(_location, settingsPath);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      // Outside the shell: no navigation bar.
+      expect(find.byType(EisnNavigationBar), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('open from a deep link and go back to plan', (tester) async {
+      await _pump(tester, location: settingsPath);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+
+      _router.go('/plan');
+      await tester.pumpAndSettle();
+
+      expect(find.text('today'), findsOneWidget);
+    });
   });
 
   testWidgets('every nav item goes to its route', (tester) async {
