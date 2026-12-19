@@ -51,10 +51,17 @@ class TodayViewModel extends _$TodayViewModel {
 
   /// Reads the clock again and reloads only if the calendar day changed,
   /// for example when the app comes back to the foreground.
+  ///
+  /// Never throws: a failed load is already in [state] for the view to
+  /// show, and callers such as the resume listener do not await this.
   Future<void> checkForNewDay() async {
     ref.invalidate(nowProvider);
     ref.read(nowProvider);
-    await future;
+    try {
+      await future;
+    } on Object {
+      // Shown through the error state; nothing more to do here.
+    }
   }
 
   void _reload() {
