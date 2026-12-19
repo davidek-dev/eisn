@@ -46,10 +46,51 @@ the book's numbers (1 to 348).
 | Scarlet | `#cb2f43` | 10/95/72/7 | 332 | coral, light accent |
 | Deep Slate Olive | `#253122` | 76/60/80/62 | 332 | coral, companion |
 | Dusky Green | `#004f46` | 100/30/64/50 | 332 | coral, companion |
+| Cameo Pink | `#e0b3b6` | 10/32/19/0 | 120 | cameo, dark accent |
+| Pompeian Red | `#ab2439` | 18/97/74/19 | 120 | cameo, light accent |
+| Spinel Red | `#f27291` | 0/70/21/0 | 277 | spinel, dark accent |
+| Rosolanc Purple | `#b73f74` | 30/90/33/0 | 277 | spinel, light accent |
+| Olive | `#837e31` | 48/38/100/15 | 277 | spinel, companion |
+| Dull Violet Black | `#1e0e3f` | 95/106/38/50 | 277 | spinel, companion |
+| Laelia Pink | `#ca92a8` | 20/48/18/0 | 337 | laelia, dark accent |
+| Violet Carmine | `#713b4c` | 64/90/70/10 | 337 | laelia, light accent |
+| Vistoris Lake | `#6d4145` | 40/71/55/40 | 337 | laelia, companion |
+| Black | `#111314` | 20/10/15/100 | 337, 288 | laelia and amber, companion |
+| Sea Green | `#00b49b` | 80/0/51/0 | 284 | sea, dark accent |
+| Dusky Green | `#004f46` | 100/30/64/50 | 284 | sea, light accent |
+| Eugenia Red \| A | `#e2625e` | 7/76/60/0 | 284 | sea, companion |
+| Apricot Yellow | `#ffdd00` | 0/10/100/0 | 284 | sea, companion |
+| Benzol Green | `#00978d` | 100/15/55/0 | 281 | benzol, dark accent |
+| Antwarp Blue | `#007190` | 100/40/30/10 | 281 | benzol, light accent |
+| Pale Lemon Yellow | `#ffefae` | 0/4/38/0 | 281 | benzol, companion |
+| Cobalt Green | `#96d1aa` | 42/0/42/0 | 281 | benzol, companion |
+| Pale King's Blue | `#a7d4e4` | 33/4/7/0 | 49 | frost, dark accent |
+| Blue | `#006eb8` | 95/54/0/0 | 49 | frost, light accent |
+| Olympic Blue | `#5a82b3` | 69/44/10/0 | 67 | olympic, dark accent |
+| Dark Tyrian Blue | `#12354e` | 90/66/36/50 | 67 | olympic, light accent |
+| Yellow Orange | `#f99d1b` | 0/45/100/0 | 288 | amber, dark accent |
+| Sepia | `#644b1e` | 48/60/100/40 | 288 | amber, light accent |
+| Taupe Brown | `#7a4456` | 30/70/35/40 | 288 | amber, companion |
+| Apricot Orange | `#f68c50` | 0/55/75/0 | 328 | apricot, dark accent |
+| Brick Red | `#a84222` | 22/84/100/18 | 328 | apricot, light accent |
+| Vandyke Brown | `#4b3317` | 56/71/97/52 | 328 | apricot, companion |
+| Light Porcelain Green | `#00908a` | 86/22/50/3 | 328 | apricot, companion |
+
+Combinations 120, 49 and 67 have only two colours, so those candidates
+have no companions. The CMYK of Dull Violet Black (magenta 106) is
+copied as the dataset gives it.
 
 Names keep the dataset's spelling ("Antwarp", "Sulpher").
 
 ## How the candidates were chosen
+
+The first round (EIS-37) was ember, lagoon and coral. The owner liked
+coral and lagoon most, so the second round adds more reds and pinks
+(cameo, spinel, laelia), more greens and blues (benzol, sea, frost,
+olympic) and two warm ones for range (apricot, amber). Combinations
+whose colours could not pass the criteria below unchanged were skipped,
+not adjusted. Salvia (139) was dropped because its light-mode Deep
+Indigo `#051230` is almost black and does not read as an accent.
 
 Each candidate is one Wada combination that holds a lighter colour for
 dark mode and a darker colour of the same hue family for light mode, so
@@ -75,6 +116,24 @@ as in `navigation_glass_test.dart`):
 | lagoon (208) | light | Antwarp Blue | 5.03 | 5.58 | 5.42 | 5.57 | 5.03 |
 | coral (332) | dark | Coral Red | 8.56 | 7.96 | 8.21 | 6.32 | 8.56 |
 | coral (332) | light | Scarlet | 4.70 | 5.21 | 5.07 | 5.21 | 4.70 |
+| cameo (120) | dark | Cameo Pink | 10.64 | 9.89 | 10.21 | 7.86 | 10.64 |
+| cameo (120) | light | Pompeian Red | 6.22 | 6.90 | 6.71 | 6.89 | 6.22 |
+| spinel (277) | dark | Spinel Red | 7.15 | 6.65 | 6.86 | 5.28 | 7.15 |
+| spinel (277) | light | Rosolanc Purple | 4.76 | 5.28 | 5.13 | 5.27 | 4.76 |
+| laelia (337) | dark | Laelia Pink | 7.72 | 7.17 | 7.40 | 5.70 | 7.72 |
+| laelia (337) | light | Violet Carmine | 7.78 | 8.63 | 8.39 | 8.62 | 7.78 |
+| sea (284) | dark | Sea Green | 7.54 | 7.01 | 7.23 | 5.57 | 7.54 |
+| sea (284) | light | Dusky Green | 8.58 | 9.52 | 9.25 | 9.50 | 8.58 |
+| benzol (281) | dark | Benzol Green | 5.48 | 5.09 | 5.25 | 4.04 | 5.48 |
+| benzol (281) | light | Antwarp Blue | 5.03 | 5.58 | 5.42 | 5.57 | 5.03 |
+| frost (49) | dark | Pale King's Blue | 12.42 | 11.55 | 11.91 | 9.17 | 12.42 |
+| frost (49) | light | Blue | 4.82 | 5.35 | 5.20 | 5.35 | 4.82 |
+| olympic (67) | dark | Olympic Blue | 4.97 | 4.62 | 4.77 | 3.67 | 4.97 |
+| olympic (67) | light | Dark Tyrian Blue | 11.50 | 12.77 | 12.41 | 12.75 | 11.50 |
+| amber (288) | dark | Yellow Orange | 9.30 | 8.64 | 8.92 | 6.87 | 9.30 |
+| amber (288) | light | Sepia | 7.37 | 8.18 | 7.95 | 8.17 | 7.37 |
+| apricot (328) | dark | Apricot Orange | 8.28 | 7.70 | 7.94 | 6.11 | 8.28 |
+| apricot (328) | light | Brick Red | 5.46 | 6.06 | 5.89 | 6.05 | 5.46 |
 | current | dark | `#ff4f1f` | 6.02 | 5.60 | 5.78 | 4.45 | 6.02 |
 | current | light | `#ff4f1f` | 2.96 | 3.29 | 3.19 | 3.28 | 6.02 |
 
