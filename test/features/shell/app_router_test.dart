@@ -3,6 +3,7 @@ import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/presentation/week_screen.dart';
 import 'package:eisn/features/shell/app_router.dart';
 import 'package:eisn/features/shell/placeholder_screen.dart';
 import 'package:eisn/features/shell/section.dart';
@@ -152,7 +153,11 @@ void main() {
     await _pump(tester, showGallery: true);
 
     // The button follows the content, which may run past the screen.
-    await tester.ensureVisible(find.text('component gallery'));
+    await tester.scrollUntilVisible(
+      find.text('component gallery'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('component gallery'));
     await tester.pumpAndSettle();
@@ -169,5 +174,25 @@ void main() {
   testWidgets('the gallery route is absent in release', (tester) async {
     await _pump(tester, location: galleryPath);
     expect(find.byType(GalleryScreen), findsNothing);
+  });
+
+  testWidgets('the today view opens the week view inside the shell', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(find.text('this week'));
+    await tester.pumpAndSettle();
+
+    expect(_location, '/plan/week');
+    expect(find.byType(WeekScreen), findsOneWidget);
+    // The navigation bar stays.
+    expect(_icon(Section.run.icon), findsOneWidget);
+
+    await tester.tap(find.text('back to today'));
+    await tester.pumpAndSettle();
+
+    expect(_location, '/plan');
+    expect(find.byType(WeekScreen), findsNothing);
   });
 }
