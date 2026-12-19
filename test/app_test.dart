@@ -6,6 +6,7 @@ import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/design/tokens.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/shell/home_shell.dart';
+import 'package:eisn/features/shell/presentation/startup_providers.dart';
 import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,8 @@ import 'features/plan/fake_training_session_repository.dart';
 
 Widget _app() => ProviderScope(
   overrides: [
+    // The real tasks open the on-disk database.
+    preloadTasksProvider.overrideWithValue(const []),
     trainingSessionRepositoryProvider.overrideWithValue(
       FakeTrainingSessionRepository(),
     ),

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/design/theme.dart';
-import 'features/shell/home_shell.dart';
+import 'features/shell/startup_gate.dart';
 import 'l10n/app_localizations.dart';
 
 class EisnApp extends StatelessWidget {
@@ -16,7 +16,7 @@ class EisnApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       theme: EisnTheme.light(),
       darkTheme: EisnTheme.dark(),
-      home: const HomeShell(),
+      home: const StartupGate(),
     );
   }
 }
