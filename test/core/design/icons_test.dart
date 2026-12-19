@@ -93,7 +93,7 @@ void main() {
           const EisnIcon(
             EisnIcons.sleep,
             size: Sizes.navigationIcon,
-            color: EisnColors.accent,
+            color: EisnColors.darkAccent,
           ),
         ),
       );
@@ -103,8 +103,8 @@ void main() {
         const Size.square(Sizes.navigationIcon),
       );
       final painter = _painter(tester);
-      expect(painter.color, EisnColors.accent);
-      expect(find.byType(EisnIcon), paints..path(color: EisnColors.accent));
+      expect(painter.color, EisnColors.darkAccent);
+      expect(find.byType(EisnIcon), paints..path(color: EisnColors.darkAccent));
     });
 
     testWidgets('mirrors only directional icons in right-to-left layouts', (
@@ -116,7 +116,7 @@ void main() {
       ]) {
         await tester.pumpWidget(
           _host(
-            EisnIcon(icon, color: EisnColors.accent),
+            EisnIcon(icon, color: EisnColors.darkAccent),
             direction: TextDirection.rtl,
           ),
         );
@@ -124,7 +124,7 @@ void main() {
       }
 
       await tester.pumpWidget(
-        _host(const EisnIcon(EisnIcons.run, color: EisnColors.accent)),
+        _host(const EisnIcon(EisnIcons.run, color: EisnColors.darkAccent)),
       );
       expect(_painter(tester).mirror, isFalse);
     });
@@ -132,7 +132,7 @@ void main() {
     testWidgets('adds nothing to the semantics tree', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        _host(const EisnIcon(EisnIcons.body, color: EisnColors.accent)),
+        _host(const EisnIcon(EisnIcons.body, color: EisnColors.darkAccent)),
       );
       expect(
         tester.getSemantics(find.byType(EisnIcon)),

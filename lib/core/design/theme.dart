@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'palette.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
@@ -9,51 +8,53 @@ import 'typography.dart';
 /// Thin weights with generous letter spacing for text. The dot-matrix face
 /// is reserved for numbers and accents and lives in [NumberTheme], never in
 /// the [TextTheme].
-///
-/// [palette] sets the accent; release builds always use
-/// [Palettes.current]. The debug palette picker passes a candidate.
 abstract final class EisnTheme {
-  static ThemeData dark({AccentPalette palette = Palettes.current}) => _build(
-    palette: palette,
+  static ThemeData dark() => _build(
     brightness: Brightness.dark,
     background: EisnColors.darkBackground,
     surface: EisnColors.darkSurface,
     foreground: EisnColors.darkForeground,
     muted: EisnColors.darkMuted,
     dim: EisnColors.darkDim,
+    accent: EisnColors.darkAccent,
+    secondary: EisnColors.darkSecondary,
+    tertiary: EisnColors.darkTertiary,
   );
 
-  static ThemeData light({AccentPalette palette = Palettes.current}) => _build(
-    palette: palette,
+  static ThemeData light() => _build(
     brightness: Brightness.light,
     background: EisnColors.lightBackground,
     surface: EisnColors.lightSurface,
     foreground: EisnColors.lightForeground,
     muted: EisnColors.lightMuted,
     dim: EisnColors.lightDim,
+    accent: EisnColors.lightAccent,
+    secondary: EisnColors.lightSecondary,
+    tertiary: EisnColors.lightTertiary,
   );
 
   static ThemeData _build({
-    required AccentPalette palette,
     required Brightness brightness,
     required Color background,
     required Color surface,
     required Color foreground,
     required Color muted,
     required Color dim,
+    required Color accent,
+    required Color secondary,
+    required Color tertiary,
   }) {
-    final accent = palette.accent(brightness);
     final scheme =
         ColorScheme.fromSeed(
           seedColor: accent,
           brightness: brightness,
         ).copyWith(
           primary: accent,
-          onPrimary: palette.onPrimary(brightness),
-          // Only palettes with roles change these; the current palette
-          // keeps the seeded defaults.
-          secondary: palette.secondary?.of(brightness).color,
-          tertiary: palette.tertiary?.of(brightness).color,
+          // Labels on the accent use the background of the mode.
+          onPrimary: background,
+          // Graphics only, never text: see [EisnColors].
+          secondary: secondary,
+          tertiary: tertiary,
           surface: surface,
           onSurface: foreground,
           onSurfaceVariant: muted,
