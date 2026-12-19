@@ -2,6 +2,8 @@ import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_week.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'local_time_zone.dart';
+
 void main() {
   // Monday of week 1 in the reference masterplan (gen.py, W1_MON).
   final week1Monday = PlanDate(2026, 11, 30);
@@ -99,16 +101,18 @@ void main() {
       );
     });
 
+    // 00:30 local on the anchor Monday is still Sunday in UTC east of
+    // Greenwich. Reading the UTC date would give week -1. Skipped where it
+    // cannot bite; CI runs with TZ=Europe/Berlin.
+    final mondayAfterMidnight = DateTime(2026, 11, 30, 0, 30);
     test('a UTC now just after local midnight on Monday is the new week', () {
-      // 00:30 local on the anchor Monday is still Sunday in UTC east of
-      // Greenwich. Reading the UTC date would give week -1. In a UTC-only
-      // CI this passes trivially.
-      final now = DateTime(2026, 11, 30, 0, 30).toUtc();
+      final now = mondayAfterMidnight.toUtc();
+      expect(now.day, 29, reason: 'precondition: UTC is still Sunday');
       expect(
         planWeekIndex(PlanDate.fromLocal(now), week1Monday: week1Monday),
         1,
       );
-    });
+    }, skip: skipUnlessEastOfUtc(mondayAfterMidnight));
 
     test('Sunday just before local midnight is still the old week', () {
       final now = DateTime(2026, 12, 6, 23, 59).toUtc();

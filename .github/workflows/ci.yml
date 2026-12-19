@@ -42,3 +42,6 @@ jobs:
 
       - name: Test
         run: flutter test --coverage
+        env:
+          # Midnight regression tests only bite east of UTC (EIS-38).
+          TZ: Europe/Berlin
