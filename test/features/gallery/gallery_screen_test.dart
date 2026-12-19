@@ -40,7 +40,7 @@ void main() {
     _tall(tester);
     await tester.pumpWidget(_app(const GalleryScreen()));
 
-    await tester.tap(find.text('tempo'));
+    await tester.tap(find.widgetWithText(EisnChip, 'tempo'));
     await tester.pump();
     expect(
       tester.widget<EisnChip>(find.widgetWithText(EisnChip, 'tempo')).selected,
