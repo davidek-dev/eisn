@@ -10,6 +10,7 @@
 library;
 
 import 'exercise_dose.dart';
+import 'plan_date.dart';
 
 /// One run/walk block: [repeats] times run [runSeconds], then walk
 /// [walkSeconds].
@@ -139,8 +140,8 @@ final class RunWalkSession {
 final class RunWalkDay {
   const RunWalkDay(this.date, [this.session]);
 
-  /// The day, as a UTC date at midnight.
-  final DateTime date;
+  /// The calendar day.
+  final PlanDate date;
   final RunWalkSession? session;
 
   bool get isRestDay => session == null;
@@ -154,7 +155,7 @@ final class RunWalkDay {
 
   @override
   String toString() =>
-      'RunWalkDay(${date.toIso8601String().substring(0, 10)}, '
+      'RunWalkDay($date, '
       '${session ?? 'rest'})';
 }
 
@@ -163,24 +164,24 @@ final class RunWalkDay {
 /// Friday is a rest day. Every other day has a run; main and easy runs
 /// alternate, starting with a main run, and rest days do not break the
 /// alternation. Each run takes the next entry of [mainProgression] or
-/// [easyProgression]. The time of day of [start] and [end] is ignored.
+/// [easyProgression].
+///
+/// [start] and [end] are calendar dates. Build them from the clock with
+/// [PlanDate.fromLocal], which reads the local day even from a UTC time.
 ///
 /// Throws [StateError] when the range needs more runs than a progression
 /// holds. The reference fails the same way and never extends its tables.
 List<RunWalkDay> generateRunWalkPlan({
-  required DateTime start,
-  required DateTime end,
+  required PlanDate start,
+  required PlanDate end,
   List<RunWalkInterval> mainProgression = mainRunProgression,
   List<RunWalkInterval> easyProgression = easyRunProgression,
 }) {
-  final last = DateTime.utc(end.year, end.month, end.day);
   final days = <RunWalkDay>[];
   var mainIndex = 0;
   var easyIndex = 0;
   var nextIsMain = true;
-  for (var offset = 0; ; offset++) {
-    final date = DateTime.utc(start.year, start.month, start.day + offset);
-    if (date.isAfter(last)) break;
+  for (var date = start; !date.isAfter(end); date = date.addDays(1)) {
     if (date.weekday == DateTime.friday) {
       days.add(RunWalkDay(date));
       continue;
@@ -207,12 +208,12 @@ RunWalkInterval _take(
   List<RunWalkInterval> progression,
   int index,
   String name,
-  DateTime date,
+  PlanDate date,
 ) {
   if (index >= progression.length) {
     throw StateError(
       'The $name progression has ${progression.length} entries, '
-      'run ${index + 1} on ${date.toIso8601String().substring(0, 10)} '
+      'run ${index + 1} on $date '
       'has none.',
     );
   }

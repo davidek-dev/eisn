@@ -28,6 +28,16 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
+      # The sqlite3 hook loads the system libsqlite3.so on Linux (pubspec.yaml).
+      # Install it unless the runner image already has it.
+      - name: System SQLite
+        run: |
+          dpkg -s libsqlite3-dev > /dev/null 2>&1 || {
+            sudo apt-get update
+            sudo apt-get install -y libsqlite3-dev
+          }
+          ls -l /usr/lib/x86_64-linux-gnu/libsqlite3.so*
+
       - name: Dependencies
         run: flutter pub get
 
@@ -42,3 +52,16 @@ jobs:
 
       - name: Test
         run: flutter test --coverage
+        env:
+          # Midnight regression tests only bite east of UTC (EIS-38).
+          TZ: Europe/Berlin
+
+      # pubspec.yaml points the sqlite3 hook at the system SQLite on Linux.
+      # Fail if it fell back to downloading the prebuilt library from GitHub.
+      - name: No SQLite download
+        run: |
+          if compgen -G ".dart_tool/hooks_runner/shared/sqlite3/build/download-*" > /dev/null; then
+            echo "sqlite3 hook downloaded SQLite from GitHub"
+            exit 1
+          fi
+          echo "no sqlite3 download"
