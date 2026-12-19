@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash, dark mode: darkBackground, darkForeground, darkAccent. -->
+<resources>
+    <color name="splash_background">#0A0A0B</color>
+    <color name="splash_foreground">#F2F2F0</color>
+    <color name="splash_accent">#F58E84</color>
+</resources>
