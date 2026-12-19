@@ -1,7 +1,6 @@
 import 'package:eisn/app.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
-import 'package:eisn/core/design/number_preview.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/design/tokens.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
@@ -25,7 +24,7 @@ Widget _app() => ProviderScope(
   child: const EisnApp(),
 );
 
-Widget _shell({required bool showNumberPreview}) => ProviderScope(
+Widget _shell({required bool showGallery}) => ProviderScope(
   overrides: [
     trainingSessionRepositoryProvider.overrideWithValue(
       FakeTrainingSessionRepository(),
@@ -35,7 +34,7 @@ Widget _shell({required bool showNumberPreview}) => ProviderScope(
     theme: EisnTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: HomeShell(showNumberPreview: showNumberPreview),
+    home: HomeShell(showGallery: showGallery),
   ),
 );
 
@@ -83,27 +82,27 @@ void main() {
     expect(find.text('coming in v0.3'), findsOneWidget);
   });
 
-  testWidgets('shows the number preview on the plan tab when enabled', (
+  testWidgets('shows the gallery button on the plan tab when enabled', (
     tester,
   ) async {
-    await tester.pumpWidget(_shell(showNumberPreview: true));
+    await tester.pumpWidget(_shell(showGallery: true));
     await tester.pumpAndSettle();
 
     expect(find.text('today'), findsOneWidget);
-    expect(find.byType(NumberPreview), findsOneWidget);
+    expect(find.text('component gallery'), findsOneWidget);
 
     await tester.tap(_icon(EisnIcons.run));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NumberPreview), findsNothing);
+    expect(find.text('component gallery'), findsNothing);
   });
 
-  testWidgets('hides the number preview when disabled', (tester) async {
-    await tester.pumpWidget(_shell(showNumberPreview: false));
+  testWidgets('hides the gallery button when disabled', (tester) async {
+    await tester.pumpWidget(_shell(showGallery: false));
     await tester.pumpAndSettle();
 
     expect(find.text('today'), findsOneWidget);
-    expect(find.byType(NumberPreview), findsNothing);
+    expect(find.text('component gallery'), findsNothing);
   });
 
   testWidgets('draws the app in coral in both modes', (tester) async {
@@ -126,7 +125,7 @@ void main() {
   testWidgets('lets the plan content scroll behind the floating bar', (
     tester,
   ) async {
-    await tester.pumpWidget(_shell(showNumberPreview: true));
+    await tester.pumpWidget(_shell(showGallery: true));
     await tester.pumpAndSettle();
 
     expect(tester.widget<Scaffold>(find.byType(Scaffold)).extendBody, isTrue);

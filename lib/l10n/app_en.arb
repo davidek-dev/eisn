@@ -59,5 +59,105 @@
         "example": "40"
       }
     }
+  },
+  "galleryOpen": "component gallery",
+  "@galleryOpen": {
+    "description": "Debug-only button on the plan tab that opens the component gallery."
+  },
+  "galleryTitle": "gallery",
+  "@galleryTitle": {
+    "description": "Title of the debug-only component gallery."
+  },
+  "gallerySectionCards": "cards and tiles",
+  "@gallerySectionCards": {
+    "description": "Heading of the card and metric tile section in the debug gallery."
+  },
+  "gallerySectionButtons": "buttons",
+  "@gallerySectionButtons": {
+    "description": "Heading of the button section in the debug gallery."
+  },
+  "gallerySectionChips": "chips",
+  "@gallerySectionChips": {
+    "description": "Heading of the chip section in the debug gallery."
+  },
+  "gallerySectionRows": "session rows",
+  "@gallerySectionRows": {
+    "description": "Heading of the session row section in the debug gallery."
+  },
+  "gallerySectionSheet": "bottom sheet",
+  "@gallerySectionSheet": {
+    "description": "Heading of the bottom sheet section in the debug gallery."
+  },
+  "gallerySectionNumbers": "number styles",
+  "@gallerySectionNumbers": {
+    "description": "Heading of the number style samples in the debug gallery."
+  },
+  "galleryCardBody": "a card holds one piece of content",
+  "@galleryCardBody": {
+    "description": "Sample text inside a card in the debug gallery."
+  },
+  "galleryMetricPace": "pace",
+  "@galleryMetricPace": {
+    "description": "Sample metric label in the debug gallery."
+  },
+  "galleryMetricDistance": "distance",
+  "@galleryMetricDistance": {
+    "description": "Sample metric label in the debug gallery."
+  },
+  "galleryUnitPace": "/km",
+  "@galleryUnitPace": {
+    "description": "Sample pace unit in the debug gallery."
+  },
+  "galleryUnitDistance": "km",
+  "@galleryUnitDistance": {
+    "description": "Sample distance unit in the debug gallery."
+  },
+  "galleryPrimary": "start session",
+  "@galleryPrimary": {
+    "description": "Sample primary button label in the debug gallery."
+  },
+  "gallerySecondary": "skip",
+  "@gallerySecondary": {
+    "description": "Sample secondary button label in the debug gallery."
+  },
+  "galleryDisabled": "disabled",
+  "@galleryDisabled": {
+    "description": "Sample label of a disabled control in the debug gallery."
+  },
+  "galleryChipEasy": "easy",
+  "@galleryChipEasy": {
+    "description": "Sample chip label in the debug gallery."
+  },
+  "galleryChipTempo": "tempo",
+  "@galleryChipTempo": {
+    "description": "Sample chip label in the debug gallery."
+  },
+  "galleryChipLong": "long run",
+  "@galleryChipLong": {
+    "description": "Sample chip label in the debug gallery."
+  },
+  "galleryRowTitle": "easy run",
+  "@galleryRowTitle": {
+    "description": "Sample session title in the debug gallery."
+  },
+  "galleryRowTitleDone": "strength a",
+  "@galleryRowTitleDone": {
+    "description": "Sample completed session title in the debug gallery."
+  },
+  "galleryRowSubtitle": "40 min",
+  "@galleryRowSubtitle": {
+    "description": "Sample session subtitle in the debug gallery."
+  },
+  "galleryOpenSheet": "open sheet",
+  "@galleryOpenSheet": {
+    "description": "Button that opens a sample bottom sheet in the debug gallery."
+  },
+  "gallerySheetTitle": "log a session",
+  "@gallerySheetTitle": {
+    "description": "Title inside the sample bottom sheet in the debug gallery."
+  },
+  "galleryClose": "close",
+  "@galleryClose": {
+    "description": "Button that closes the sample bottom sheet in the debug gallery."
   }
 }

@@ -1,6 +1,6 @@
-import 'package:eisn/core/design/number_preview.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/design/typography.dart';
+import 'package:eisn/features/gallery/presentation/gallery_numbers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: EisnTheme.dark(),
-        home: const Scaffold(body: NumberPreview()),
+        home: const Scaffold(body: GalleryNumbers()),
       ),
     );
 

@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/design/components/components.dart';
 import '../../core/design/icons.dart';
 import '../../core/design/navigation_bar.dart';
-import '../../core/design/number_preview.dart';
+import '../../core/design/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../gallery/presentation/gallery_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import 'placeholder_screen.dart';
 
@@ -14,11 +16,11 @@ import 'placeholder_screen.dart';
 /// under the glass. Scrolling content pads its end by the bar's height,
 /// which the Scaffold reports as the bottom padding.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, this.showNumberPreview = kDebugMode});
+  const HomeShell({super.key, this.showGallery = kDebugMode});
 
-  /// Shows the number style [NumberPreview] under the plan tab. Debug
-  /// builds only; EIS-6 replaces it with the component gallery.
-  final bool showNumberPreview;
+  /// Shows a button under the plan tab that opens the [GalleryScreen].
+  /// Debug builds only.
+  final bool showGallery;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -32,14 +34,25 @@ class _HomeShellState extends State<HomeShell> {
     final l10n = AppLocalizations.of(context);
 
     final Widget body = switch (_index) {
-      0 when widget.showNumberPreview => Builder(
-        builder: (context) => SingleChildScrollView(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.paddingOf(context).bottom,
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [TodayScreen(), NumberPreview()],
+      0 when widget.showGallery => Builder(
+        builder: (context) => SizedBox.expand(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const TodayScreen(),
+                Padding(
+                  padding: const EdgeInsets.all(Space.l),
+                  child: EisnSecondaryButton(
+                    label: l10n.galleryOpen,
+                    onPressed: () => openGallery(context),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
