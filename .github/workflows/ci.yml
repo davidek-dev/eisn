@@ -28,6 +28,16 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
+      # The sqlite3 hook loads the system libsqlite3.so on Linux (pubspec.yaml).
+      # Install it unless the runner image already has it.
+      - name: System SQLite
+        run: |
+          dpkg -s libsqlite3-dev > /dev/null 2>&1 || {
+            sudo apt-get update
+            sudo apt-get install -y libsqlite3-dev
+          }
+          ls -l /usr/lib/x86_64-linux-gnu/libsqlite3.so*
+
       - name: Dependencies
         run: flutter pub get
 
@@ -39,9 +49,6 @@ jobs:
 
       - name: Analyze
         run: flutter analyze
-
-      - name: System SQLite
-        run: ls -l /usr/lib/x86_64-linux-gnu/libsqlite3.so*
 
       - name: Test
         run: flutter test --coverage
