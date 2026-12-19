@@ -1,8 +1,11 @@
-# Accent colour candidates from Sanzo Wada
+# Colour palette from Sanzo Wada
 
-Used in: `lib/core/design/palette.dart` (EIS-37). The candidates are only
-shown in the debug palette picker; release builds keep the current orange
-until the owner picks one.
+Used in: `lib/core/design/tokens.dart` (`EisnColors`) and
+`lib/core/design/theme.dart`. Coral (combination 332) is the production
+palette since EIS-55. Sea (284), olympic (67) and apricot (328) are the
+shortlist for the user theme setting of EIS-50; their values are kept here
+only, not in code. The orange the app shipped with before (`#ff4f1f`) is
+gone from the app code.
 
 ## Sources
 
@@ -53,14 +56,14 @@ the book's numbers (1 to 348).
 Combination 67 has only two colours, so olympic has no companions.
 Names keep the dataset's spelling, such as "Antwarp" below.
 
-## How the candidates were chosen
+## How the candidates were chosen (EIS-37)
 
 Each candidate is one Wada combination that holds a lighter colour for
 dark mode and a darker colour of the same hue family for light mode, so
 both accents come from the same printed combination and neither hex is
 adjusted. Combinations whose colours could not pass the criteria below
-unchanged were skipped, not adjusted. The WCAG 2.x criteria, checked by
-`test/core/design/palette_test.dart` in both modes:
+unchanged were skipped, not adjusted. The WCAG 2.x criteria, checked for
+coral by `test/core/design/palette_test.dart` in both modes:
 
 - accent on the scaffold background and surface: at least 4.5:1, so the
   accent can carry text, not only icons;
@@ -82,12 +85,11 @@ as in `navigation_glass_test.dart`):
 | olympic (67) | light | Dark Tyrian Blue | 11.50 | 12.77 | 12.41 | 12.75 | 11.50 |
 | apricot (328) | dark | Apricot Orange | 8.28 | 7.70 | 7.94 | 6.11 | 8.28 |
 | apricot (328) | light | Brick Red | 5.46 | 6.06 | 5.89 | 6.05 | 5.46 |
-| current | dark | `#ff4f1f` | 6.02 | 5.60 | 5.78 | 4.45 | 6.02 |
-| current | light | `#ff4f1f` | 2.96 | 3.29 | 3.19 | 3.28 | 6.02 |
+| former orange | dark | `#ff4f1f` | 6.02 | 5.60 | 5.78 | 4.45 | 6.02 |
+| former orange | light | `#ff4f1f` | 2.96 | 3.29 | 3.19 | 3.28 | 6.02 |
 
-The picker shows the same ratios, computed in the app. The current orange
-fails 3:1 on the light background, which is why light mode needs a darker
-accent.
+The former orange fails 3:1 on the light background, which is why light
+mode needs a darker accent.
 
 ## Considered and dropped
 
@@ -112,7 +114,8 @@ The owner asked to see each candidate as a combination, not as a single
 accent. Each candidate now has a secondary colour and, where the
 combination allows, a tertiary colour, both from its own combination.
 
-Rules, checked by `test/core/design/palette_test.dart`:
+Rules, checked for coral by `test/core/design/palette_test.dart` and
+summed up in `.claude/rules/ui.md`:
 
 | Role | Used for | Minimum |
 | --- | --- | --- |
@@ -128,7 +131,8 @@ Unlike the accents, role colours may be adjusted. A role colour is used
 unchanged when it reaches 3:1 in a mode. When it does not, only its
 OKLab lightness is moved, in steps of 0.005, until it reaches 3:1 on
 both background and surface; hue and chroma stay, and chroma shrinks
-only where sRGB cannot hold it. Hue drift stays under 7 degrees (HSL).
+only where sRGB cannot hold it. Hue drift stays under 4 degrees (HSL); the
+largest is 3.3 degrees, coral's dark-mode green.
 
 One exception, at the owner's request: coral's green at the 3:1 minimum
 (`#2c6e64` in dark mode, the unchanged `#004f46` in light mode) looked
@@ -141,11 +145,13 @@ too dark on small elements, so it was lightened the same way to about
 | coral (332) | tertiary | Deep Slate Olive | `#253122` | `#596756` (L +0.200) | unchanged |
 | sea (284) | secondary | Eugenia Red \| A | `#e2625e` | unchanged | unchanged |
 | sea (284) | tertiary | Apricot Yellow | `#ffdd00` | unchanged | `#9f8a08` (L -0.265) |
-| olympic (67) | secondary | Dark Tyrian Blue (dark), Olympic Blue (light) | `#12354e`, `#5a82b3` | `#456884` (L +0.185) | unchanged |
+| olympic (67) | secondary | Dark Tyrian Blue (dark), Olympic Blue (light) | `#12354e`, `#5a82b3` | `#456884` (L +0.186) | unchanged |
 | apricot (328) | secondary | Light Porcelain Green | `#00908a` | unchanged | unchanged |
 | apricot (328) | tertiary | Vandyke Brown | `#4b3317` | `#795e42` (L +0.160) | unchanged |
 
 Olympic has no tertiary: it is a two-colour combination, so its
 secondary is the other blue of each mode.
 The light-mode tertiaries of coral and apricot are very dark (Deep
-Slate Olive, Vandyke Brown) and may read close to the text colour.
+Slate Olive, Vandyke Brown) and may read close to the text colour
+(coral's `#253122` is 1.37:1 against the light foreground `#121214`), so
+they must never be used where they could be read as text.
