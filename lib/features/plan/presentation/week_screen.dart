@@ -57,7 +57,8 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
             ),
           ),
         // Always shown, so a failed week can be left again.
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
           children: [
             EisnButton(
               label: l10n.planWeekPrevious,
@@ -65,7 +66,6 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
               size: EisnButtonSize.small,
               onPressed: () => setState(() => _offset--),
             ),
-            const Spacer(),
             EisnButton(
               label: l10n.planWeekNext,
               variant: EisnButtonVariant.text,

@@ -224,12 +224,19 @@ void main() {
     expect(back, 1);
   });
 
-  testWidgets('does not overflow at 200 % text', (tester) async {
+  testWidgets('does not overflow at 200 % text on a phone', (tester) async {
+    tester.view
+      ..physicalSize = const Size(412, 915)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(
       _app(FakeTrainingSessionRepository(), textScale: 2),
     );
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    expect(find.text('previous week'), findsOneWidget);
+    expect(find.text('next week'), findsOneWidget);
   });
 }
