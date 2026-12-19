@@ -31,3 +31,22 @@ the logic instead.
 `mk.py` and `gen.py` expect the files in one folder and a LaTeX
 installation with `pdflatex`. They are only needed to regenerate the
 reference output for golden tests.
+
+## Golden fixtures (EIS-10)
+
+`python tool/reference/plan_generator/export_golden.py` imports the
+reference (no LaTeX needed) and writes `test/fixtures/golden/*.json`:
+
+- `run_walk_mk.json`: the run/walk plan of `mk.py`, day by day.
+- `morning_routine_sessions.json`: week Mondays, routine level, deload
+  and reduced weeks, and every routine step (exercise, variant, sets,
+  amount with unit, per side, hold, rest) from `sessions.py` and
+  `gen.py`. German step names map to Dart enum names through exact-match
+  tables in the exporter; an unknown step fails the export.
+
+`test/features/plan/domain/reference_golden_test.dart` compares the Dart
+engine against them. When two reference plans disagree, the most recent
+one wins: for 18.11.-01.12.2026 that is `mk.py`, not `runs_for_week` in
+`sessions.py`. When a rule changes on purpose (for example after EIS-39
+cites new sources), regenerate the fixtures deliberately and commit them
+with the Dart change.
