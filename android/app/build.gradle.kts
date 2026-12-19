@@ -9,9 +9,11 @@ plugins {
 
 // Release signing reads android/key.properties (gitignored) with the keys
 // storePassword, keyPassword, keyAlias and storeFile. The keystore lives
-// outside the repository; give storeFile as an absolute path. Without the
-// file, release builds fall back to the debug key so `flutter run --release`
-// and CI keep working.
+// outside the repository; give storeFile as an absolute path with forward
+// slashes (C:/Users/...). Properties files treat a backslash as an escape,
+// so C:\Users\... loses its separators and \u... breaks every build.
+// Without the file, or without storeFile in it, release builds fall back to
+// the debug key so `flutter run --release` and CI keep working.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties =
     Properties().apply {
@@ -19,7 +21,7 @@ val keystoreProperties =
             FileInputStream(keystorePropertiesFile).use { load(it) }
         }
     }
-val hasReleaseKeystore = keystorePropertiesFile.exists()
+val hasReleaseKeystore = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "dev.davidek.eisn"
