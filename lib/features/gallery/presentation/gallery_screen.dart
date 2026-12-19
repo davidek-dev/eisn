@@ -31,11 +31,25 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.galleryTitle)),
+      extendBodyBehindAppBar: true,
+      appBar: EisnGlassAppBar(title: l10n.galleryTitle),
       body: SafeArea(
+        top: false,
         child: ListView(
-          padding: const EdgeInsets.all(Space.l),
+          padding: const EdgeInsets.all(Space.l).copyWith(
+            top:
+                MediaQuery.paddingOf(context).top +
+                const EisnGlassAppBar(title: '').preferredSize.height +
+                Space.l,
+          ),
           children: [
+            _Section(
+              title: l10n.gallerySectionAppBar,
+              children: [
+                // The bar above is the live sample; this note names it.
+                Text(l10n.galleryAppBarNote),
+              ],
+            ),
             _Section(
               title: l10n.gallerySectionCards,
               children: [

@@ -159,5 +159,13 @@
   "galleryClose": "close",
   "@galleryClose": {
     "description": "Button that closes the sample bottom sheet in the debug gallery."
+  },
+  "gallerySectionAppBar": "glass app bar",
+  "@gallerySectionAppBar": {
+    "description": "Heading of the glass app bar section in the debug gallery."
+  },
+  "galleryAppBarNote": "the bar at the top is the glass app bar: scroll to see content blur behind it",
+  "@galleryAppBarNote": {
+    "description": "Explains in the debug gallery that the app bar at the top is the frosted glass app bar sample."
   }
 }

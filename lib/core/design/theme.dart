@@ -79,6 +79,11 @@ abstract final class EisnTheme {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
+      // Never tint a plain app bar when content scrolls under it.
+      appBarTheme: const AppBarTheme(
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
       extensions: [NumberTheme.withColor(foreground)],
       textTheme: TextTheme(
         displayLarge: style(
