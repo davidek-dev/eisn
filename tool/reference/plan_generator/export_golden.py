@@ -31,7 +31,6 @@ sys.path.insert(0, str(HERE))
 KIND = {"Hauptlauf": "main", "Leichter Lauf": "easy"}
 DAYHEAD = re.compile(r"\\dayhead\{[^}]*\}\{(\d{2})\.(\d{2})\.\}")
 SESS = re.compile(r"\\sess\{cRun\}\{LAUFEN\}\{[^}]*\}\{([^}]*)\}\{(\d+) min\}")
-DOSE = re.compile(r"(\d+) x (\d+)")
 
 
 def _import_mk():
@@ -97,6 +96,78 @@ def run_walk_fixture():
     }
 
 
+# Reference step heads (text before the colon) -> Dart Exercise and
+# ExerciseVariant names. Exact matches only: an unknown head fails loudly,
+# so a new or renamed reference step cannot slip through unmapped.
+EXERCISE_HEADS = [
+    ("Katze-Kuh", "catCow"),
+    ("World's Greatest Stretch", "worldsGreatestStretch"),
+    ("Glute Bridge", "gluteBridge"),
+    ("Unterarmstütz (Plank)", "plank"),
+    ("Seitstütz", "sidePlank"),
+    ("Dead Bug", "deadBug"),
+    ("Wadenheben", "calfRaise"),
+    ("Einbeinstand", "singleLegStand"),
+    ("Copenhagen Plank", "copenhagenPlank"),
+    ("Plank mit Schulter-Taps", "plankShoulderTaps"),
+]
+VARIANTS = {
+    "": None,
+    "im Vierfüßlerstand": None,
+    "auf den Knien": "kneeling",
+    "gestreckt": "straight",
+    "gestreckt (Füße)": "straight",
+    "gestreckt mit 10 Hüftsenkungen": "straightWithHipDips",
+    "beidbeinig": "bothLegs",
+    "einbeinig": "singleLeg",
+    "einbeinig, 3 s absenken": "singleLegSlowLowering",
+    "Augen offen": "eyesOpen",
+    "Augen offen, auf Kissen": "eyesOpenOnCushion",
+    "Augen geschlossen": "eyesClosed",
+    "kurz": "shortLever",
+    "kurz (Knie auf Bank)": "shortLever",
+}
+SETS_X = re.compile(r"(\d+) x (\d+)( s\b)?")
+SINGLE = re.compile(r"^(\d+) (?:langsame )?Wdh")
+HOLD = re.compile(r"(\d+) s oben halten|je (\d+) s in der Endposition")
+REST = re.compile(r"(\d+) s Pause")
+
+
+def _step(text):
+    """One morning routine step of the reference as a dose record."""
+    text = text.replace("**", "")
+    head, body = text.split(": ", 1)
+    for prefix, exercise in EXERCISE_HEADS:
+        if head == prefix or head.startswith(prefix + " "):
+            rest = head[len(prefix):].strip()
+            break
+    else:
+        raise ValueError(f"unknown exercise: {text}")
+    rest = rest.removesuffix(" an Treppenstufe")
+    if rest not in VARIANTS:
+        raise ValueError(f"unknown variant {rest!r}: {text}")
+    m = SETS_X.search(body)
+    if m:
+        sets, amount, unit = int(m[1]), int(m[2]), "seconds" if m[3] else "reps"
+    else:
+        single = SINGLE.match(body)
+        if not single:
+            raise ValueError(f"no dose: {text}")
+        sets, amount, unit = 1, int(single[1]), "reps"
+    hold = HOLD.search(body)
+    pause = REST.search(body)
+    return {
+        "exercise": exercise,
+        "variant": VARIANTS[rest],
+        "sets": sets,
+        "amount": amount,
+        "unit": unit,
+        "perSide": "je Seite" in body or "je Bein" in body,
+        "holdSeconds": int(hold[1] or hold[2]) if hold else None,
+        "restSeconds": int(pause[1]) if pause else None,
+    }
+
+
 def morning_routine_fixture():
     import gen
     import sessions
@@ -104,28 +175,31 @@ def morning_routine_fixture():
     weeks = []
     for w in gen.WEEK_ORDER:
         routine = sessions.morgenroutine(w)
-        doses = []
-        # Steps 0 and 1 (cat-cow, world's greatest stretch) are fixed.
-        for step in routine["steps"][2:]:
-            m = DOSE.search(step)
-            assert m, step
-            doses.append({"sets": int(m[1]), "amount": int(m[2])})
+        steps = [_step(text) for text in routine["steps"]]
+        level = sessions.mr_level(w)
+        plank = next(s for s in steps if s["exercise"] == "plank")
         weeks.append(
             {
                 "week": w,
                 "monday": gen.monday(w).isoformat(),
-                "level": sessions.mr_level(w),
+                "level": level,
                 "deload": w in sessions.DELOAD,
+                # Read off the output: the plank lost a set against its
+                # level table (MR_LEVELS), which only happens in reduced
+                # weeks (deload or taper from week 28).
+                "reduced": plank["sets"] < sessions.MR_LEVELS[level]["plank"][0],
                 "minutes": routine["minutes"],
-                "doses": doses,
+                "steps": steps,
             }
         )
     return {
         "source": "tool/reference/plan_generator/sessions.py and gen.py",
         "note": "Morning routine per plan week: level (mr_level), deload "
-        "(DELOAD), week Mondays (gen.monday, W1_MON). doses are the "
-        "'sets x amount' of each level-specific step of morgenroutine(w), "
-        "in order; amount is reps or seconds.",
+        "(DELOAD), reduced (read from the doses of morgenroutine(w)), week "
+        "Mondays (gen.monday, W1_MON). steps are every step of "
+        "morgenroutine(w) in order, mapped to Dart Exercise and "
+        "ExerciseVariant names; amount is reps or seconds as unit says, "
+        "holdSeconds is the hold per rep when unit is reps.",
         "generator": "tool/reference/plan_generator/export_golden.py",
         "week1Monday": gen.W1_MON.isoformat(),
         "weeks": weeks,

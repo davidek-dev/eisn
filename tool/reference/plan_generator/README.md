@@ -38,8 +38,11 @@ reference output for golden tests.
 reference (no LaTeX needed) and writes `test/fixtures/golden/*.json`:
 
 - `run_walk_mk.json`: the run/walk plan of `mk.py`, day by day.
-- `morning_routine_sessions.json`: week Mondays, morning routine level,
-  doses and deload weeks from `sessions.py` and `gen.py`.
+- `morning_routine_sessions.json`: week Mondays, routine level, deload
+  and reduced weeks, and every routine step (exercise, variant, sets,
+  amount with unit, per side, hold, rest) from `sessions.py` and
+  `gen.py`. German step names map to Dart enum names through exact-match
+  tables in the exporter; an unknown step fails the export.
 
 `test/features/plan/domain/reference_golden_test.dart` compares the Dart
 engine against them. When two reference plans disagree, the most recent

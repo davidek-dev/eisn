@@ -7,15 +7,28 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:eisn/features/plan/domain/exercise_dose.dart';
 import 'package:eisn/features/plan/domain/morning_routine.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_week.dart';
 import 'package:eisn/features/plan/domain/run_walk_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Map<String, Object?> _fixture(String name) =>
-    jsonDecode(File('test/fixtures/golden/$name').readAsStringSync())
-        as Map<String, Object?>;
+const _fixtureDir = 'test/fixtures/golden';
+
+Map<String, Object?> _fixture(String name) {
+  final file = File('$_fixtureDir/$name');
+  if (!file.existsSync()) {
+    fail(
+      'Golden fixture ${file.path} is missing. Regenerate it with '
+      'python tool/reference/plan_generator/export_golden.py',
+    );
+  }
+  return jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+}
+
+List<Map<String, Object?>> _records(Map<String, Object?> json, String key) =>
+    (json[key]! as List).cast<Map<String, Object?>>();
 
 /// Collects every mismatch, so one run shows all differences.
 final class _Diff {
@@ -38,22 +51,29 @@ final class _Diff {
 
 void main() {
   group('run/walk plan matches mk.py', () {
-    final fixture = _fixture('run_walk_mk.json');
-    final expectedDays = (fixture['days']! as List)
-        .cast<Map<String, Object?>>();
-    final plan = generateRunWalkPlan(
+    late Map<String, Object?> fixture;
+    late List<Map<String, Object?>> expectedDays;
+
+    setUpAll(() {
+      fixture = _fixture('run_walk_mk.json');
+      expectedDays = _records(fixture, 'days');
+    });
+
+    // Built inside each test, so a StateError fails a named test.
+    List<RunWalkDay> generate() => generateRunWalkPlan(
       start: PlanDate.parse(fixture['start']! as String),
       end: PlanDate.parse(fixture['end']! as String),
     );
 
-    test('covers the same dates', () {
+    test('the engine builds the whole range', () {
       expect(
-        [for (final day in plan) day.date.toString()],
+        [for (final day in generate()) day.date.toString()],
         [for (final day in expectedDays) day['date']],
       );
     });
 
     test('day by day', () {
+      final plan = generate();
       final diff = _Diff();
       for (final (i, expected) in expectedDays.indexed) {
         final where = expected['date']! as String;
@@ -73,24 +93,20 @@ void main() {
             session?.kind.name ?? 'rest',
           );
         if (session == null || expected['type'] == 'rest') continue;
+        final interval = session.interval;
         diff
-          ..check(
-            where,
-            'repeats',
-            expected['repeats'],
-            session.interval.repeats,
-          )
+          ..check(where, 'repeats', expected['repeats'], interval.repeats)
           ..check(
             where,
             'runSeconds',
             expected['runSeconds'],
-            session.interval.runSeconds,
+            interval.runSeconds,
           )
           ..check(
             where,
             'walkSeconds',
             expected['walkSeconds'],
-            session.interval.walkSeconds,
+            interval.walkSeconds,
           )
           ..check(
             where,
@@ -110,11 +126,16 @@ void main() {
   });
 
   group('morning routine and week index match sessions.py and gen.py', () {
-    final fixture = _fixture('morning_routine_sessions.json');
-    final week1Monday = PlanDate.parse(fixture['week1Monday']! as String);
-    final weeks = (fixture['weeks']! as List).cast<Map<String, Object?>>();
+    late PlanDate week1Monday;
+    late List<Map<String, Object?>> weeks;
 
-    test('week by week', () {
+    setUpAll(() {
+      final fixture = _fixture('morning_routine_sessions.json');
+      week1Monday = PlanDate.parse(fixture['week1Monday']! as String);
+      weeks = _records(fixture, 'weeks');
+    });
+
+    test('week by week, step by step', () {
       final diff = _Diff();
       for (final expected in weeks) {
         final week = expected['week']! as int;
@@ -131,28 +152,46 @@ void main() {
           )
           ..check(where, 'level', expected['level'], routine.level)
           ..check(where, 'deload', expected['deload'], isDeloadWeek(week))
+          ..check(where, 'reduced', expected['reduced'], isReducedWeek(week))
+          ..check(
+            where,
+            'routine.isReduced',
+            expected['reduced'],
+            routine.isReduced,
+          )
           ..check(where, 'minutes', expected['minutes'], routine.totalMinutes);
 
-        // Cat-cow and world's greatest stretch open every level and carry
-        // no "sets x amount" in the reference; the rest follow in order.
-        final doses = routine.exercises.skip(2).toList();
-        final expectedDoses = (expected['doses']! as List)
-            .cast<Map<String, Object?>>();
-        diff.check(where, 'dose count', expectedDoses.length, doses.length);
-        for (final (i, dose) in doses.indexed) {
-          if (i >= expectedDoses.length) break;
-          final field = '${dose.exercise.name} (step ${i + 3})';
-          diff
-            ..check(where, '$field sets', expectedDoses[i]['sets'], dose.sets)
-            ..check(
-              where,
-              '$field amount',
-              expectedDoses[i]['amount'],
-              dose.reps ?? dose.holdSeconds,
-            );
+        final steps = _records(expected, 'steps');
+        final doses = routine.exercises;
+        diff.check(where, 'step count', steps.length, doses.length);
+        for (final (i, step) in steps.indexed) {
+          if (i >= doses.length) break;
+          _checkStep(diff, '$where step ${i + 1}', step, doses[i]);
         }
       }
       diff.expectNone('sessions.py/gen.py');
     });
   });
+}
+
+void _checkStep(
+  _Diff diff,
+  String where,
+  Map<String, Object?> step,
+  ExerciseDose dose,
+) {
+  final unit = dose.reps != null ? 'reps' : 'seconds';
+  diff
+    ..check(where, 'exercise', step['exercise'], dose.exercise.name)
+    ..check(where, 'variant', step['variant'], dose.variant?.name)
+    ..check(where, 'sets', step['sets'], dose.sets)
+    ..check(where, 'unit', step['unit'], unit)
+    ..check(where, 'amount', step['amount'], dose.reps ?? dose.holdSeconds)
+    ..check(where, 'perSide', step['perSide'], dose.perSide)
+    ..check(where, 'restSeconds', step['restSeconds'], dose.restSeconds);
+  // With reps, holdSeconds is the hold per rep (for example "2 s oben
+  // halten"); with seconds it is the amount itself, checked above.
+  if (unit == 'reps') {
+    diff.check(where, 'holdSeconds', step['holdSeconds'], dose.holdSeconds);
+  }
 }
