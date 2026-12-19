@@ -186,32 +186,6 @@ abstract final class Palettes {
     ),
   );
 
-  /// Combination 277: a vivid pink and a rose purple.
-  static const AccentPalette spinel = AccentPalette(
-    name: 'spinel',
-    combination: 277,
-    dark: NamedColor('Spinel Red', Color(0xFFF27291)),
-    light: NamedColor('Rosolanc Purple', Color(0xFFB73F74)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
-    companions: [
-      NamedColor('Olive', Color(0xFF837E31)),
-      NamedColor('Dull Violet Black', Color(0xFF1E0E3F)),
-    ],
-    secondary: RoleColor(
-      dark: ToneColor('Olive', Color(0xFF837E31)),
-      light: ToneColor('Olive', Color(0xFF837E31)),
-    ),
-    tertiary: RoleColor(
-      dark: ToneColor(
-        'Dull Violet Black',
-        Color(0xFF1E0E3F),
-        Color(0xFF675B93),
-      ),
-      light: ToneColor('Dull Violet Black', Color(0xFF1E0E3F)),
-    ),
-  );
-
   /// Combination 284: a bright sea green and a deep green.
   static const AccentPalette sea = AccentPalette(
     name: 'sea',
@@ -275,13 +249,7 @@ abstract final class Palettes {
   /// The owner's shortlist after three rounds. Each has a secondary and,
   /// where the combination allows, a tertiary colour. Dropped candidates
   /// are listed in `docs/sources/colour-wada.md`.
-  static const List<AccentPalette> candidates = [
-    coral,
-    spinel,
-    sea,
-    olympic,
-    apricot,
-  ];
+  static const List<AccentPalette> candidates = [coral, sea, olympic, apricot];
 
   /// [current] first, then the [candidates].
   static const List<AccentPalette> all = [current, ...candidates];

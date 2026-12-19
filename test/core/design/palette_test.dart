@@ -24,7 +24,6 @@ void main() {
 
     // (name, combination, dark colour, dark hex, light colour, light hex)
     const sources = [
-      ('spinel', 277, 'Spinel Red', 0xFFF27291, 'Rosolanc Purple', 0xFFB73F74),
       ('sea', 284, 'Sea Green', 0xFF00B49B, 'Dusky Green', 0xFF004F46),
       (
         'olympic',
@@ -47,7 +46,7 @@ void main() {
     }
 
     test('every candidate is its own combination', () {
-      expect(Palettes.candidates, hasLength(5));
+      expect(Palettes.candidates, hasLength(4));
       final names = {for (final p in Palettes.candidates) p.name};
       final combinations = {for (final p in Palettes.candidates) p.combination};
       expect(names, hasLength(Palettes.candidates.length));
@@ -152,10 +151,6 @@ void main() {
       ('coral', 's', 'light', 'Dusky Green', 0xFF004F46, 0xFF004F46),
       ('coral', 't', 'dark', 'Deep Slate Olive', 0xFF253122, 0xFF596756),
       ('coral', 't', 'light', 'Deep Slate Olive', 0xFF253122, 0xFF253122),
-      ('spinel', 's', 'dark', 'Olive', 0xFF837E31, 0xFF837E31),
-      ('spinel', 's', 'light', 'Olive', 0xFF837E31, 0xFF837E31),
-      ('spinel', 't', 'dark', 'Dull Violet Black', 0xFF1E0E3F, 0xFF675B93),
-      ('spinel', 't', 'light', 'Dull Violet Black', 0xFF1E0E3F, 0xFF1E0E3F),
       ('sea', 's', 'dark', 'Eugenia Red | A', 0xFFE2625E, 0xFFE2625E),
       ('sea', 's', 'light', 'Eugenia Red | A', 0xFFE2625E, 0xFFE2625E),
       ('sea', 't', 'dark', 'Apricot Yellow', 0xFFFFDD00, 0xFFFFDD00),
