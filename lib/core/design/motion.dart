@@ -31,6 +31,9 @@ abstract final class Motion {
   static const double dotPulse = 0.35;
   static const double dotFade = 0.5;
 
+  /// How far the skeleton placeholder breathes toward the surface colour.
+  static const double skeletonDepth = 0.6;
+
   static const Curve enter = Curves.easeOutCubic;
   static const Curve exit = Curves.easeInCubic;
   static const Curve move = Curves.easeInOutCubic;

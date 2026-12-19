@@ -339,5 +339,109 @@
   "gallerySearchLabel": "search exercises",
   "@gallerySearchLabel": {
     "description": "Sample search field label in the debug gallery."
+  },
+  "commonClose": "close",
+  "@commonClose": {
+    "description": "Screen reader label of a close button, for example on a banner."
+  },
+  "commonBannerInfo": "info",
+  "@commonBannerInfo": {
+    "description": "Spoken prefix of an informational banner. The banner also shows an icon."
+  },
+  "commonBannerSuccess": "success",
+  "@commonBannerSuccess": {
+    "description": "Spoken prefix of a success banner. The banner also shows an icon."
+  },
+  "commonBannerWarning": "warning",
+  "@commonBannerWarning": {
+    "description": "Spoken prefix of a warning banner. The banner also shows an icon."
+  },
+  "commonBannerError": "error",
+  "@commonBannerError": {
+    "description": "Spoken prefix of an error banner. The banner also shows an icon."
+  },
+  "gallerySectionFeedback": "feedback and progress",
+  "@gallerySectionFeedback": {
+    "description": "Heading of the feedback and progress section in the debug gallery."
+  },
+  "galleryBannerTitle": "heads up",
+  "@galleryBannerTitle": {
+    "description": "Sample banner title in the debug gallery."
+  },
+  "galleryBannerMessage": "a short message that wraps over more than one line when it is long",
+  "@galleryBannerMessage": {
+    "description": "Sample banner message in the debug gallery."
+  },
+  "galleryEmptyTitle": "nothing here yet",
+  "@galleryEmptyTitle": {
+    "description": "Sample empty state title in the debug gallery."
+  },
+  "galleryEmptyBody": "add a session and it shows up here",
+  "@galleryEmptyBody": {
+    "description": "Sample empty state body in the debug gallery."
+  },
+  "galleryEmptyAction": "add one",
+  "@galleryEmptyAction": {
+    "description": "Sample empty state button label in the debug gallery."
+  },
+  "galleryShowToast": "show toast",
+  "@galleryShowToast": {
+    "description": "Button that shows a sample toast in the debug gallery."
+  },
+  "galleryToastMessage": "session saved",
+  "@galleryToastMessage": {
+    "description": "Sample toast message in the debug gallery."
+  },
+  "galleryToastAction": "undo",
+  "@galleryToastAction": {
+    "description": "Sample toast action label in the debug gallery."
+  },
+  "galleryShowDialog": "show dialog",
+  "@galleryShowDialog": {
+    "description": "Button that shows a sample confirm dialog in the debug gallery."
+  },
+  "galleryShowDestructive": "show destructive dialog",
+  "@galleryShowDestructive": {
+    "description": "Button that shows a sample destructive dialog in the debug gallery."
+  },
+  "galleryDialogTitle": "delete this session",
+  "@galleryDialogTitle": {
+    "description": "Sample dialog title in the debug gallery."
+  },
+  "galleryDialogBody": "this cannot be undone",
+  "@galleryDialogBody": {
+    "description": "Sample dialog body in the debug gallery."
+  },
+  "galleryConfirm": "confirm",
+  "@galleryConfirm": {
+    "description": "Sample dialog confirm button in the debug gallery."
+  },
+  "galleryCancel": "cancel",
+  "@galleryCancel": {
+    "description": "Sample dialog cancel button in the debug gallery."
+  },
+  "galleryDelete": "delete",
+  "@galleryDelete": {
+    "description": "Sample destructive dialog confirm button in the debug gallery."
+  },
+  "galleryWordTooltip": "tooltip",
+  "@galleryWordTooltip": {
+    "description": "Gallery sample label for the tooltip: tooltip."
+  },
+  "galleryTooltipMessage": "a short hint",
+  "@galleryTooltipMessage": {
+    "description": "Sample tooltip text in the debug gallery."
+  },
+  "galleryWordProgress": "progress",
+  "@galleryWordProgress": {
+    "description": "Gallery sample label for progress indicators: progress."
+  },
+  "galleryWordSkeleton": "skeleton",
+  "@galleryWordSkeleton": {
+    "description": "Gallery sample label for the skeleton placeholder: skeleton."
+  },
+  "galleryWordLoader": "loader",
+  "@galleryWordLoader": {
+    "description": "Gallery sample label for the dot loader: loader."
   }
 }
