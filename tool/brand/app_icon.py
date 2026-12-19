@@ -45,14 +45,18 @@ VISIBLE_DP = 72
 
 # Geometry measured on the 1024 px draft (read as the 72 dp visible area),
 # in draft pixels. SCALE enlarges the whole group around its centre.
-SCALE = 1.0
+# The owner asked for the icon slightly bigger and bolder than the draft:
+# SCALE 1.2, the stroke 1.35x (about 1.5 dp of the 72 dp) and the dot 1.3x
+# wide, both measured after scaling. The stroke grows inwards from the
+# draft's outer edge; the dot keeps its left edge and baseline.
+SCALE = 1.2
 DRAFT_PX = 1024
 BOWL_CENTRE = (510.0, 511.5)
 BOWL_OUTER = (164.0, 173.5)  # outer half-width and half-height
-STROKE = 16.0
+STROKE = 16.0 * 1.35 / SCALE
 TERMINAL_DEG = 21.5  # the open end, below the horizontal on the right
-DOT_CENTRE = (729.5, 662.5)
-DOT_RADIUS = 20.0
+DOT_RADIUS = 20.0 * 1.3 / SCALE
+DOT_CENTRE = (710.0 + DOT_RADIUS, 682.5 - DOT_RADIUS)  # draft: left 710, bottom 682.5
 
 
 def geometry() -> dict:
