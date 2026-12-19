@@ -18,8 +18,8 @@ Exact sessions for every day, data from the apps you already use, and an AI coac
 ![Flutter](https://img.shields.io/badge/flutter-stable-0A0A0B?style=flat-square&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/dart-3-0A0A0B?style=flat-square&logo=dart&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios-0A0A0B?style=flat-square)
-![Status](https://img.shields.io/badge/status-pre--alpha-FF4F1F?style=flat-square&labelColor=0A0A0B)
-![Cost](https://img.shields.io/badge/running%20cost-0%20%E2%82%AC-FF4F1F?style=flat-square&labelColor=0A0A0B)
+![Status](https://img.shields.io/badge/status-pre--alpha-CB2F43?style=flat-square&labelColor=0A0A0B)
+![Cost](https://img.shields.io/badge/running%20cost-0%20%E2%82%AC-CB2F43?style=flat-square&labelColor=0A0A0B)
 
 [Why](#why) · [Features](#features) · [Principles](#principles) · [Architecture](#architecture) · [AI](#ai-on-the-device) · [Training science](#training-science) · [Getting started](#getting-started) · [Roadmap](#roadmap)
 
