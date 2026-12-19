@@ -15,6 +15,8 @@ class GlassColors {
     required this.edgeHigh,
     required this.edgeLow,
     required this.shadow,
+    required this.rimHigh,
+    required this.rimLow,
   });
 
   factory GlassColors.of(Brightness brightness) =>
@@ -26,6 +28,8 @@ class GlassColors {
     edgeHigh: Glass.darkEdgeHigh,
     edgeLow: Glass.darkEdgeLow,
     shadow: Glass.darkShadow,
+    rimHigh: Glass.darkRimHigh,
+    rimLow: Glass.darkRimLow,
   );
 
   static const GlassColors light = GlassColors(
@@ -34,6 +38,8 @@ class GlassColors {
     edgeHigh: Glass.lightEdgeHigh,
     edgeLow: Glass.lightEdgeLow,
     shadow: Glass.lightShadow,
+    rimHigh: Glass.lightRimHigh,
+    rimLow: Glass.lightRimLow,
   );
 
   final Color fill;
@@ -41,6 +47,12 @@ class GlassColors {
   final Color edgeHigh;
   final Color edgeLow;
   final Color shadow;
+
+  /// Light along the inside of the lens's top edge.
+  final Color rimHigh;
+
+  /// Shade along the inside of the lens's bottom edge.
+  final Color rimLow;
 }
 
 /// Floating frosted-glass panel: a soft drop shadow outside, then one
@@ -215,6 +227,10 @@ class NavMotion extends ChangeNotifier {
 /// piece of glass behind the selected icon, painted in the bar's own
 /// coordinates and following [motion] on every frame.
 ///
+/// The lens has no outline. A wide soft shadow lifts it off the bar, and
+/// a feathered rim inside it, lit at the top and shaded at the bottom,
+/// gives it a rounded glass edge.
+///
 /// While it moves it stretches toward where it is going and flattens a
 /// little, so it keeps its volume, then settles round.
 class GlassLensPainter extends CustomPainter {
@@ -236,10 +252,14 @@ class GlassLensPainter extends CustomPainter {
 
   final Paint _fill = Paint();
   final Paint _shadow = Paint()
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, Space.xs);
-  final Paint _edge = Paint()
+    ..maskFilter = const MaskFilter.blur(
+      BlurStyle.normal,
+      Glass.lensShadowBlur,
+    );
+  final Paint _rim = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = Sizes.hairline;
+    ..strokeWidth = Glass.rimWidth
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, Glass.rimBlur);
   Size? _shaderSize;
 
   /// Size of the lens at rest in a bar of [size].
@@ -293,11 +313,21 @@ class GlassLensPainter extends CustomPainter {
     if (alpha <= 0) return;
     if (_shaderSize != size) {
       _shaderSize = size;
-      _edge.shader = LinearGradient(
+      // The lens only moves sideways, so one vertical gradient over its
+      // resting height serves every frame.
+      final rest = restSize(size);
+      final top = (size.height - rest.height) / 2;
+      _rim.shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [colors.edgeHigh, colors.edgeLow],
-      ).createShader(Offset.zero & size);
+        colors: [
+          colors.rimHigh,
+          colors.rimHigh.withValues(alpha: 0),
+          colors.rimLow.withValues(alpha: 0),
+          colors.rimLow,
+        ],
+        stops: const [0, Glass.rimLightEnd, Glass.rimShadeStart, 1],
+      ).createShader(Rect.fromLTWH(0, top, size.width, rest.height));
     }
     final rect = indicatorRect(size);
     final lens = RRect.fromRectAndRadius(
@@ -306,11 +336,19 @@ class GlassLensPainter extends CustomPainter {
     );
 
     _shadow.color = colors.shadow.withValues(alpha: colors.shadow.a * alpha);
-    canvas.drawRRect(lens.shift(const Offset(0, Space.xxs / 2)), _shadow);
+    canvas.drawRRect(
+      lens.shift(const Offset(0, Glass.lensShadowOffset)),
+      _shadow,
+    );
     _fill.color = colors.lens.withValues(alpha: colors.lens.a * alpha);
     canvas.drawRRect(lens, _fill);
-    _edge.color = Color.fromRGBO(0, 0, 0, alpha);
-    canvas.drawRRect(lens.deflate(Sizes.hairline / 2), _edge);
+    // The shader carries the rim colours; the paint colour only fades it.
+    _rim.color = Color.fromRGBO(0, 0, 0, alpha);
+    canvas
+      ..save()
+      ..clipRRect(lens)
+      ..drawRRect(lens, _rim)
+      ..restore();
   }
 
   @override

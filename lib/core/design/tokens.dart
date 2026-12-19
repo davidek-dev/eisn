@@ -92,8 +92,14 @@ abstract final class Glass {
   static const Color darkEdgeHigh = Color(0x47FFFFFF);
   static const Color darkEdgeLow = Color(0x0DFFFFFF);
 
-  /// Dark mode drop shadow under the bar.
+  /// Dark mode drop shadow under the bar and the lens.
   static const Color darkShadow = Color(0x8C000000);
+
+  /// Dark mode lens rim: a feathered light along the inside of the top
+  /// edge, and a faint shade along the bottom, so the lens reads as a
+  /// raised piece of glass without an outline.
+  static const Color darkRimHigh = Color(0x38FFFFFF);
+  static const Color darkRimLow = Color(0x2E000000);
 
   /// Light mode: white at about 72 %.
   static const Color lightFill = Color(0xB8FFFFFF);
@@ -108,11 +114,35 @@ abstract final class Glass {
   /// Light mode drop shadow under the bar and the lens.
   static const Color lightShadow = Color(0x24000000);
 
+  /// Light mode lens rim: white light at the top, a faint shade at the
+  /// bottom. The lens shadow does most of the lifting.
+  static const Color lightRimHigh = Color(0xFFFFFFFF);
+  static const Color lightRimLow = Color(0x12000000);
+
   /// Blur of the drop shadow, as a Gaussian sigma.
   static const double shadowBlur = Space.m;
 
   /// How far the drop shadow sits below the bar.
   static const double shadowOffset = Space.xs;
+
+  /// Blur of the soft shadow under the lens, as a Gaussian sigma. Wide
+  /// enough that the lens has no visible edge line.
+  static const double lensShadowBlur = Space.s;
+
+  /// How far the lens shadow sits below the lens.
+  static const double lensShadowOffset = Space.xxs;
+
+  /// Width of the lens rim before it is feathered. Half of it lies
+  /// inside the lens.
+  static const double rimWidth = Space.xs;
+
+  /// Feathering of the lens rim, as a Gaussian sigma.
+  static const double rimBlur = Space.xxs;
+
+  /// Where the rim light fades out and the rim shade starts, as fractions
+  /// of the lens height from the top.
+  static const double rimLightEnd = 0.45;
+  static const double rimShadeStart = 0.6;
 }
 
 /// Modular type scale with the golden ratio.

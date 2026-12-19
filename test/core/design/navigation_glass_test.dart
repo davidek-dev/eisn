@@ -298,6 +298,41 @@ void main() {
       );
     });
 
+    testWidgets('keeps the soft rim clear of the resting icon', (tester) async {
+      // The rim only lights and shades the lens near its edge, so the
+      // accent icon is checked against the plain lens below. Three sigma
+      // of feathering past the half of the rim inside the lens.
+      await tester.pumpWidget(const _Harness());
+      final lens = _painter(tester).restSize(_bar(tester).size);
+      const reach = Glass.rimWidth / 2 + 3 * Glass.rimBlur;
+      expect(
+        reach,
+        lessThanOrEqualTo((lens.height - Sizes.navigationIcon) / 2),
+      );
+    });
+
+    for (final light in [false, true]) {
+      testWidgets('softens the lens edge: no crisp outline, '
+          '${light ? 'light' : 'dark'}', (tester) async {
+        await tester.pumpWidget(_Harness(light: light));
+        final canvas = _RecordingCanvas();
+        _painter(tester).paint(canvas, _bar(tester).size);
+
+        expect(canvas.paints, isNotEmpty);
+        for (final paint in canvas.paints) {
+          if (paint.style == PaintingStyle.stroke) {
+            expect(paint.maskFilter, isNotNull, reason: 'stroke is blurred');
+          }
+        }
+        // A soft shadow under the lens and a feathered rim inside it.
+        expect(
+          canvas.paints.where((p) => p.maskFilter != null).length,
+          greaterThanOrEqualTo(2),
+        );
+        expect(canvas.clips, 1, reason: 'the rim stays inside the lens');
+      });
+    }
+
     testWidgets('announces labels and the selected state', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(const _Harness());
@@ -339,4 +374,27 @@ void main() {
       });
     }
   });
+}
+
+/// Records the paints a painter draws rounded rectangles with.
+class _RecordingCanvas implements Canvas {
+  final List<Paint> paints = [];
+  int clips = 0;
+
+  @override
+  void drawRRect(RRect rrect, Paint paint) => paints.add(_copy(paint));
+
+  @override
+  void drawDRRect(RRect outer, RRect inner, Paint paint) =>
+      paints.add(_copy(paint));
+
+  @override
+  void clipRRect(RRect rrect, {bool doAntiAlias = true}) => clips++;
+
+  static Paint _copy(Paint p) => Paint()
+    ..style = p.style
+    ..maskFilter = p.maskFilter;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
