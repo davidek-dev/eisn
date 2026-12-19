@@ -1,14 +1,32 @@
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
-/// Color tokens. One accent, everything else is neutral.
+/// Color tokens. Three colour roles from Sanzo Wada's combination 332
+/// (coral), everything else is neutral.
+///
+/// - Accent: the wordmark dot, the active state, one highlight per screen.
+///   May carry text: at least 4.5:1 on background and surface. Labels on
+///   it use the background of the mode.
+/// - Secondary and tertiary: graphics only (charts, progress, category
+///   markers), never text. At least 3:1 on background and surface.
 ///
 /// Foreground and muted colors meet WCAG AA (4.5:1) on both the background
-/// and the surface of their mode; `test/core/design/tokens_test.dart`
-/// checks this.
+/// and the surface of their mode; `test/core/design/tokens_test.dart` and
+/// `test/core/design/palette_test.dart` check this. Sources and ratios are
+/// in `docs/sources/colour-wada.md`.
 abstract final class EisnColors {
-  /// Molten orange. Used for the wordmark dot, active state and highlights.
-  static const Color accent = Color(0xFFFF4F1F);
+  /// Coral Red in dark mode, Scarlet in light mode.
+  static const Color darkAccent = Color(0xFFF58E84);
+  static const Color lightAccent = Color(0xFFCB2F43);
+
+  /// Dusky Green, lightened at the owner's request.
+  static const Color darkSecondary = Color(0xFF48897E);
+  static const Color lightSecondary = Color(0xFF307167);
+
+  /// Deep Slate Olive, lightened for dark mode. Very dark in light mode,
+  /// close to the text colour: never use it for text.
+  static const Color darkTertiary = Color(0xFF596756);
+  static const Color lightTertiary = Color(0xFF253122);
 
   static const Color darkBackground = Color(0xFF0A0A0B);
   static const Color darkSurface = Color(0xFF141416);

@@ -20,7 +20,8 @@ the repo. Rebuild ideas in Flutter with our own tokens.
 - RonDesignLab and Nixtio (Dribbble): overall language, type, spacing.
 - Nothing phones: dot-matrix type and dot patterns as accents.
 - Sanzo Wada, *A Dictionary of Color Combinations*: palette direction for
-  the accent color (EIS-37, WCAG AA).
+  the palette: coral (combination 332) with its secondary and tertiary
+  role colors (EIS-37, EIS-55, WCAG AA). See `docs/sources/colour-wada.md`.
 
 ## Scrolltide set (tweet by @himanshubuildss, 2026-12-18)
 

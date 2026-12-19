@@ -127,9 +127,13 @@ void main() {
       });
     }
 
-    test('accent reads as text on the dark background', () {
+    test('the accent of each mode reads as text on its background', () {
       expect(
-        contrast(EisnColors.accent, EisnColors.darkBackground),
+        contrast(EisnColors.darkAccent, EisnColors.darkBackground),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        contrast(EisnColors.lightAccent, EisnColors.lightBackground),
         greaterThanOrEqualTo(4.5),
       );
     });

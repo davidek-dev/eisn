@@ -155,8 +155,22 @@ void main() {
         expect(text.displayLarge!.height, Leading.display);
       });
 
-      test('uses the single accent as primary', () {
-        expect(theme.colorScheme.primary, EisnColors.accent);
+      test('uses the coral roles of the mode', () {
+        final dark = theme.brightness == Brightness.dark;
+        final scheme = theme.colorScheme;
+        expect(
+          scheme.primary,
+          dark ? EisnColors.darkAccent : EisnColors.lightAccent,
+        );
+        expect(scheme.onPrimary, theme.scaffoldBackgroundColor);
+        expect(
+          scheme.secondary,
+          dark ? EisnColors.darkSecondary : EisnColors.lightSecondary,
+        );
+        expect(
+          scheme.tertiary,
+          dark ? EisnColors.darkTertiary : EisnColors.lightTertiary,
+        );
       });
 
       test('labels on the accent meet WCAG AA', () {

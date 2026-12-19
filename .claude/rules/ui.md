@@ -12,8 +12,11 @@ paths:
   radii or durations in widgets.
 - Every user-facing string goes into `lib/l10n/app_en.arb` with a
   description. Lowercase is intentional for section names and headings.
-- Thin type with generous spacing. One accent color, used sparingly: the
-  wordmark dot, the active state, one highlight per screen.
+- Thin type with generous spacing. Three color roles, everything else
+  neutral. Accent (`primary`), used sparingly: the wordmark dot, the
+  active state, one highlight per screen; it may carry text.
+- Secondary and tertiary are for graphics only: charts, progress,
+  category markers. Never text, never a fill with a label on it.
 - Dot-matrix type only for numbers and short accents, never for body text.
 - Motion: short and purposeful. Use `Motion.fast` for feedback,
   `Motion.base` for state changes, `Motion.slow` only for page-level
