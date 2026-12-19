@@ -164,4 +164,131 @@ void main() {
       );
     });
   });
+
+  group('secondary and tertiary roles', () {
+    // (palette, role, mode, Wada colour, source hex, drawn hex) as listed
+    // in docs/sources/colour-wada.md.
+    const table = [
+      ('coral', 's', 'dark', 'Dusky Green', 0xFF004F46, 0xFF2C6E64),
+      ('coral', 's', 'light', 'Dusky Green', 0xFF004F46, 0xFF004F46),
+      ('coral', 't', 'dark', 'Deep Slate Olive', 0xFF253122, 0xFF596756),
+      ('coral', 't', 'light', 'Deep Slate Olive', 0xFF253122, 0xFF253122),
+      ('spinel', 's', 'dark', 'Olive', 0xFF837E31, 0xFF837E31),
+      ('spinel', 's', 'light', 'Olive', 0xFF837E31, 0xFF837E31),
+      ('spinel', 't', 'dark', 'Dull Violet Black', 0xFF1E0E3F, 0xFF675B93),
+      ('spinel', 't', 'light', 'Dull Violet Black', 0xFF1E0E3F, 0xFF1E0E3F),
+      ('laelia', 's', 'dark', 'Vistoris Lake', 0xFF6D4145, 0xFF85575B),
+      ('laelia', 's', 'light', 'Vistoris Lake', 0xFF6D4145, 0xFF6D4145),
+      ('benzol', 's', 'dark', 'Cobalt Green', 0xFF96D1AA, 0xFF96D1AA),
+      ('benzol', 's', 'light', 'Cobalt Green', 0xFF96D1AA, 0xFF5D9672),
+      ('benzol', 't', 'dark', 'Pale Lemon Yellow', 0xFFFFEFAE, 0xFFFFEFAE),
+      ('benzol', 't', 'light', 'Pale Lemon Yellow', 0xFFFFEFAE, 0xFF9A8B4D),
+      ('sea', 's', 'dark', 'Eugenia Red | A', 0xFFE2625E, 0xFFE2625E),
+      ('sea', 's', 'light', 'Eugenia Red | A', 0xFFE2625E, 0xFFE2625E),
+      ('sea', 't', 'dark', 'Apricot Yellow', 0xFFFFDD00, 0xFFFFDD00),
+      ('sea', 't', 'light', 'Apricot Yellow', 0xFFFFDD00, 0xFF9F8A08),
+      ('olympic', 's', 'dark', 'Dark Tyrian Blue', 0xFF12354E, 0xFF456884),
+      ('olympic', 's', 'light', 'Olympic Blue', 0xFF5A82B3, 0xFF5A82B3),
+      ('apricot', 's', 'dark', 'Light Porcelain Green', 0xFF00908A, 0xFF00908A),
+      (
+        'apricot',
+        's',
+        'light',
+        'Light Porcelain Green',
+        0xFF00908A,
+        0xFF00908A,
+      ),
+      ('apricot', 't', 'dark', 'Vandyke Brown', 0xFF4B3317, 0xFF795E42),
+      ('apricot', 't', 'light', 'Vandyke Brown', 0xFF4B3317, 0xFF4B3317),
+      ('amber', 's', 'dark', 'Taupe Brown', 0xFF7A4456, 0xFF8B5365),
+      ('amber', 's', 'light', 'Taupe Brown', 0xFF7A4456, 0xFF7A4456),
+    ];
+
+    for (final (name, role, mode, colour, source, drawn) in table) {
+      test('$name ${role == 's' ? 'secondary' : 'tertiary'} $mode', () {
+        final palette = Palettes.all.singleWhere((p) => p.name == name);
+        final brightness = Brightness.values.byName(mode);
+        final tone = (role == 's' ? palette.secondary : palette.tertiary)!.of(
+          brightness,
+        );
+        expect(tone, ToneColor(colour, Color(source), Color(drawn)));
+      });
+    }
+
+    test('the table covers every role', () {
+      var roles = 0;
+      for (final palette in Palettes.all) {
+        if (palette.secondary != null) roles += 2;
+        if (palette.tertiary != null) roles += 2;
+      }
+      expect(roles, table.length);
+    });
+
+    test('every palette of the shortlist has a secondary colour', () {
+      for (final palette in Palettes.shortlist) {
+        expect(palette.secondary, isNotNull, reason: palette.name);
+      }
+      expect(Palettes.current.secondary, isNull);
+      expect(Palettes.current.tertiary, isNull);
+    });
+
+    for (final palette in Palettes.all) {
+      for (final brightness in Brightness.values) {
+        final roles = [
+          ('secondary', palette.secondary),
+          ('tertiary', palette.tertiary),
+        ];
+        for (final (role, colors) in roles) {
+          if (colors == null) continue;
+          final tone = colors.of(brightness);
+          test('${palette.name} $role ${brightness.name}: graphics, '
+              'at least 3:1', () {
+            final theme = _theme(palette, brightness);
+            expect(
+              contrast(tone.color, theme.scaffoldBackgroundColor),
+              greaterThanOrEqualTo(3),
+            );
+            expect(
+              contrast(tone.color, theme.colorScheme.surface),
+              greaterThanOrEqualTo(3),
+            );
+            expect(
+              RoleContrast.of(tone.color, brightness),
+              closeTo(
+                [
+                  contrast(tone.color, theme.scaffoldBackgroundColor),
+                  contrast(tone.color, theme.colorScheme.surface),
+                ].reduce((a, b) => a < b ? a : b),
+                1e-9,
+              ),
+            );
+            expect(tone.color, isNot(palette.accent(brightness)));
+          });
+
+          test('${palette.name} $role ${brightness.name}: '
+              'adjusted in lightness only', () {
+            if (!tone.adjusted) {
+              // Unchanged colours pass as they are.
+              expect(tone.color, tone.source);
+              return;
+            }
+            // The source misses 3:1 in this mode, which is why it moved.
+            expect(RoleContrast.of(tone.source, brightness), lessThan(3));
+            final from = HSLColor.fromColor(tone.source).hue;
+            final to = HSLColor.fromColor(tone.color).hue;
+            final drift = (from - to).abs();
+            expect(drift < 180 ? drift : 360 - drift, lessThan(8));
+          });
+        }
+      }
+    }
+
+    for (final brightness in Brightness.values) {
+      test('the theme carries the roles, ${brightness.name}', () {
+        final scheme = _theme(Palettes.sea, brightness).colorScheme;
+        expect(scheme.secondary, Palettes.sea.secondary!.of(brightness).color);
+        expect(scheme.tertiary, Palettes.sea.tertiary!.of(brightness).color);
+      });
+    }
+  });
 }

@@ -20,10 +20,80 @@ class NamedColor {
   int get hashCode => Object.hash(name, color);
 }
 
-/// The accent of the app in both modes, with the label colour on it.
+/// A role colour in one mode: the Wada colour it comes from, and the colour
+/// drawn.
 ///
-/// Everything else (backgrounds, text, glass) stays neutral and comes from
-/// [EisnColors] and [Glass].
+/// [color] equals [source] unless the source misses 3:1 against the
+/// background or surface of the mode. Then only its OKLab lightness is
+/// moved, in steps of 0.005, until it reaches 3:1; hue and chroma stay
+/// (chroma shrinks only where sRGB cannot hold it). The adjusted values
+/// and the lightness shift are listed in `docs/sources/colour-wada.md`.
+@immutable
+class ToneColor {
+  const ToneColor(this.name, this.source, [Color? color])
+    : color = color ?? source;
+
+  /// Name of the Wada colour.
+  final String name;
+
+  /// Hex of the Wada colour as the dataset gives it.
+  final Color source;
+
+  /// The colour drawn in this mode.
+  final Color color;
+
+  /// Whether [color] was moved away from [source] for contrast.
+  bool get adjusted => color != source;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ToneColor &&
+      other.name == name &&
+      other.source == source &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(name, source, color);
+}
+
+/// A secondary or tertiary colour in both modes.
+@immutable
+class RoleColor {
+  const RoleColor({required this.dark, required this.light});
+
+  final ToneColor dark;
+  final ToneColor light;
+
+  ToneColor of(Brightness brightness) =>
+      brightness == Brightness.dark ? dark : light;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoleColor && other.dark == dark && other.light == light;
+
+  @override
+  int get hashCode => Object.hash(dark, light);
+}
+
+/// The colours of the app in both modes: the accent with the label colour
+/// on it, and optional secondary and tertiary colours from the same Wada
+/// combination.
+///
+/// Roles, checked by `test/core/design/palette_test.dart`:
+///
+/// - primary (the accent): actions, the active state, the one highlight of
+///   a screen. May carry text: at least 4.5:1 on background and surface,
+///   and labels on it at least 4.5:1.
+/// - secondary: a second category or data series, such as strength next
+///   to running. Graphics only (bars, dots, strokes, icons): at least 3:1
+///   on background and surface, never body text and never a fill with a
+///   label on it.
+/// - tertiary: a third category or small markers, such as sleep. Same
+///   rules as secondary.
+///
+/// Colour is never the only cue: every category also has a label or an
+/// icon (WCAG 1.4.1). Backgrounds, text and glass stay neutral and come
+/// from [EisnColors] and [Glass].
 @immutable
 class AccentPalette {
   const AccentPalette({
@@ -34,6 +104,8 @@ class AccentPalette {
     required this.lightOnPrimary,
     this.combination,
     this.companions = const [],
+    this.secondary,
+    this.tertiary,
   });
 
   /// Short lowercase name, shown in the debug palette picker.
@@ -55,9 +127,15 @@ class AccentPalette {
   /// Labels on the accent in light mode.
   final Color lightOnPrimary;
 
-  /// The other colours of the combination. Shown in the picker only, not
-  /// used by the theme.
+  /// The other colours of the combination, as the book gives them. Shown
+  /// in the picker.
   final List<NamedColor> companions;
+
+  /// Second category colour, or null to keep the theme's default.
+  final RoleColor? secondary;
+
+  /// Third category colour, or null to keep the theme's default.
+  final RoleColor? tertiary;
 
   Color accent(Brightness brightness) =>
       (brightness == Brightness.dark ? dark : light).color;
@@ -123,6 +201,14 @@ abstract final class Palettes {
       NamedColor('Deep Slate Olive', Color(0xFF253122)),
       NamedColor('Dusky Green', Color(0xFF004F46)),
     ],
+    secondary: RoleColor(
+      dark: ToneColor('Dusky Green', Color(0xFF004F46), Color(0xFF2C6E64)),
+      light: ToneColor('Dusky Green', Color(0xFF004F46)),
+    ),
+    tertiary: RoleColor(
+      dark: ToneColor('Deep Slate Olive', Color(0xFF253122), Color(0xFF596756)),
+      light: ToneColor('Deep Slate Olive', Color(0xFF253122)),
+    ),
   );
 
   /// Combination 120: pale pink at night, a deep Pompeian red by day.
@@ -147,6 +233,18 @@ abstract final class Palettes {
       NamedColor('Olive', Color(0xFF837E31)),
       NamedColor('Dull Violet Black', Color(0xFF1E0E3F)),
     ],
+    secondary: RoleColor(
+      dark: ToneColor('Olive', Color(0xFF837E31)),
+      light: ToneColor('Olive', Color(0xFF837E31)),
+    ),
+    tertiary: RoleColor(
+      dark: ToneColor(
+        'Dull Violet Black',
+        Color(0xFF1E0E3F),
+        Color(0xFF675B93),
+      ),
+      light: ToneColor('Dull Violet Black', Color(0xFF1E0E3F)),
+    ),
   );
 
   /// Combination 337: a muted mauve.
@@ -161,6 +259,12 @@ abstract final class Palettes {
       NamedColor('Vistoris Lake', Color(0xFF6D4145)),
       NamedColor('Black', Color(0xFF111314)),
     ],
+    // Black is the only other colour; it would read as text, so no
+    // tertiary.
+    secondary: RoleColor(
+      dark: ToneColor('Vistoris Lake', Color(0xFF6D4145), Color(0xFF85575B)),
+      light: ToneColor('Vistoris Lake', Color(0xFF6D4145)),
+    ),
   );
 
   /// Combination 284: a bright sea green and a deep green.
@@ -175,6 +279,14 @@ abstract final class Palettes {
       NamedColor('Eugenia Red | A', Color(0xFFE2625E)),
       NamedColor('Apricot Yellow', Color(0xFFFFDD00)),
     ],
+    secondary: RoleColor(
+      dark: ToneColor('Eugenia Red | A', Color(0xFFE2625E)),
+      light: ToneColor('Eugenia Red | A', Color(0xFFE2625E)),
+    ),
+    tertiary: RoleColor(
+      dark: ToneColor('Apricot Yellow', Color(0xFFFFDD00)),
+      light: ToneColor('Apricot Yellow', Color(0xFFFFDD00), Color(0xFF9F8A08)),
+    ),
   );
 
   /// Combination 281: a green teal at night, the lagoon blue by day.
@@ -189,6 +301,18 @@ abstract final class Palettes {
       NamedColor('Pale Lemon Yellow', Color(0xFFFFEFAE)),
       NamedColor('Cobalt Green', Color(0xFF96D1AA)),
     ],
+    secondary: RoleColor(
+      dark: ToneColor('Cobalt Green', Color(0xFF96D1AA)),
+      light: ToneColor('Cobalt Green', Color(0xFF96D1AA), Color(0xFF5D9672)),
+    ),
+    tertiary: RoleColor(
+      dark: ToneColor('Pale Lemon Yellow', Color(0xFFFFEFAE)),
+      light: ToneColor(
+        'Pale Lemon Yellow',
+        Color(0xFFFFEFAE),
+        Color(0xFF9A8B4D),
+      ),
+    ),
   );
 
   /// Combination 49: an icy blue at night, a clear blue by day.
@@ -209,6 +333,12 @@ abstract final class Palettes {
     light: NamedColor('Dark Tyrian Blue', Color(0xFF12354E)),
     darkOnPrimary: EisnColors.darkBackground,
     lightOnPrimary: EisnColors.lightBackground,
+    // A two-colour combination: the secondary is the other blue of each
+    // mode. No tertiary.
+    secondary: RoleColor(
+      dark: ToneColor('Dark Tyrian Blue', Color(0xFF12354E), Color(0xFF456884)),
+      light: ToneColor('Olympic Blue', Color(0xFF5A82B3)),
+    ),
   );
 
   /// Combination 288: a golden orange and sepia.
@@ -223,6 +353,11 @@ abstract final class Palettes {
       NamedColor('Taupe Brown', Color(0xFF7A4456)),
       NamedColor('Black', Color(0xFF111314)),
     ],
+    // Black would read as text, so no tertiary.
+    secondary: RoleColor(
+      dark: ToneColor('Taupe Brown', Color(0xFF7A4456), Color(0xFF8B5365)),
+      light: ToneColor('Taupe Brown', Color(0xFF7A4456)),
+    ),
   );
 
   /// Combination 328: a soft apricot and brick red.
@@ -237,27 +372,56 @@ abstract final class Palettes {
       NamedColor('Vandyke Brown', Color(0xFF4B3317)),
       NamedColor('Light Porcelain Green', Color(0xFF00908A)),
     ],
+    secondary: RoleColor(
+      dark: ToneColor('Light Porcelain Green', Color(0xFF00908A)),
+      light: ToneColor('Light Porcelain Green', Color(0xFF00908A)),
+    ),
+    tertiary: RoleColor(
+      dark: ToneColor('Vandyke Brown', Color(0xFF4B3317), Color(0xFF795E42)),
+      light: ToneColor('Vandyke Brown', Color(0xFF4B3317)),
+    ),
   );
 
-  /// Grouped by hue: the owner's favourites coral and lagoon lead their
-  /// groups.
-  static const List<AccentPalette> candidates = [
+  /// The owner's shortlist after the second round. Each has secondary
+  /// and, where the combination allows, tertiary colours.
+  static const List<AccentPalette> shortlist = [
     coral,
-    cameo,
     spinel,
     laelia,
-    lagoon,
     benzol,
     sea,
-    frost,
     olympic,
-    ember,
     apricot,
     amber,
   ];
 
+  /// The [shortlist] first, then the candidates the owner set aside.
+  static const List<AccentPalette> candidates = [
+    ...shortlist,
+    cameo,
+    lagoon,
+    frost,
+    ember,
+  ];
+
   /// [current] first, then the [candidates].
   static const List<AccentPalette> all = [current, ...candidates];
+}
+
+/// WCAG contrast of a secondary or tertiary colour in one mode.
+abstract final class RoleContrast {
+  /// The lower of [color]'s ratios on the background and on the surface
+  /// of [brightness]. Role colours need [PaletteContrast.graphic].
+  static double of(Color color, Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final background = dark
+        ? EisnColors.darkBackground
+        : EisnColors.lightBackground;
+    final surface = dark ? EisnColors.darkSurface : EisnColors.lightSurface;
+    final onBackground = contrastRatio(color, background);
+    final onSurface = contrastRatio(color, surface);
+    return onBackground < onSurface ? onBackground : onSurface;
+  }
 }
 
 /// WCAG contrast ratios of a palette's accent in one mode.

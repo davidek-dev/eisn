@@ -50,6 +50,10 @@ abstract final class EisnTheme {
         ).copyWith(
           primary: accent,
           onPrimary: palette.onPrimary(brightness),
+          // Only palettes with roles change these; the current palette
+          // keeps the seeded defaults.
+          secondary: palette.secondary?.of(brightness).color,
+          tertiary: palette.tertiary?.of(brightness).color,
           surface: surface,
           onSurface: foreground,
           onSurfaceVariant: muted,
