@@ -70,7 +70,9 @@ lib/
   core/
     design/                tokens, theme, wordmark, components
     database/              Drift database, tables, provider
-    time/                  clock provider (inject "now")
+    time/                  clock provider (inject "now"); the plan engine
+                           takes calendar dates, convert at the edge
+                           with PlanDate.fromLocal
   features/
     plan/
       domain/              plan engine, models (pure Dart)

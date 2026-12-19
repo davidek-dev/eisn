@@ -52,6 +52,9 @@ jobs:
 
       - name: Test
         run: flutter test --coverage
+        env:
+          # Midnight regression tests only bite east of UTC (EIS-38).
+          TZ: Europe/Berlin
 
       # pubspec.yaml points the sqlite3 hook at the system SQLite on Linux.
       # Fail if it fell back to downloading the prebuilt library from GitHub.
