@@ -23,7 +23,10 @@ class PlaceholderScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: Space.xl),
-          Text(title, style: text.headlineMedium),
+          Semantics(
+            header: true,
+            child: Text(title, style: text.headlineMedium),
+          ),
           const SizedBox(height: Space.s),
           Text(
             AppLocalizations.of(context).comingSoon(version),
