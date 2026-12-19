@@ -19,6 +19,14 @@ Rules for this folder:
 | VDOT and training paces | Daniels, *Daniels' Running Formula*, 4th ed., Human Kinetics, 2021 | pace model, `gen_lib.py` |
 | Intensity distribution (about 80/20) | Seiler, "What is best practice for training intensity and duration distribution in endurance athletes?", *Int J Sports Physiol Perform* 5(3), 276-291, 2010 | week structure |
 | Fitness-fatigue model | Banister, Calvert, Savage, Bach, "A systems model of training for athletic performance", *Aust J Sports Med* 7, 57-61, 1975 | research track, EIS-26 |
+| Weekly volume and session spikes | [weekly-volume.md](weekly-volume.md): Buist 2008, Nielsen 2014, Damsted 2018, Frandsen 2025 | safety limits, `mk.py` progression |
+| Deload and taper | [deload.md](deload.md): Bell 2023, Coleman 2024, Bosquet 2007 | `plan_week.dart` |
+| Run/walk progression | [run-walk-progression.md](run-walk-progression.md): Galloway, NHS Couch to 5K, Hottenrott 2016, Bok 2022 | `run_walk_plan.dart` |
+| Daniels VDOT check | [daniels-vdot.md](daniels-vdot.md): equations and fractions checked | `pace_model.dart` |
+| Morning routine | [morning-routine.md](morning-routine.md): ACSM 2009, Garber 2011, Lauersen 2014, McGuine 2006, Harøy 2019 | `morning_routine.dart` |
+| Pain traffic light | [pain-traffic-light.md](pain-traffic-light.md): Silbernagel 2007 | pain check |
+| Exercise library | [exercises.md](exercises.md): dose, cue and target check | `assets/exercises/exercises.json` |
+| Open decisions | [open-decisions.md](open-decisions.md): where code and sources differ | owner |
 
 ## Implementation references
 

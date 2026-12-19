@@ -1,0 +1,3188 @@
+{
+  "source": "tool/reference/plan_generator/sessions.py and gen.py",
+  "note": "Morning routine per plan week: level (mr_level), deload (DELOAD), reduced (read from the doses of morgenroutine(w)), week Mondays (gen.monday, W1_MON). steps are every step of morgenroutine(w) in order, mapped to Dart Exercise and ExerciseVariant names; amount is reps or seconds as unit says, holdSeconds is the hold per rep when unit is reps.",
+  "generator": "tool/reference/plan_generator/export_golden.py",
+  "week1Monday": "2026-11-30",
+  "weeks": [
+    {
+      "week": -4,
+      "monday": "2026-11-02",
+      "level": 1,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "kneeling",
+          "sets": 2,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 6,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpen",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": -3,
+      "monday": "2026-11-09",
+      "level": 1,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "kneeling",
+          "sets": 2,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 6,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpen",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": -2,
+      "monday": "2026-11-16",
+      "level": 2,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "kneeling",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpen",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": -1,
+      "monday": "2026-11-23",
+      "level": 2,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "kneeling",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "bothLegs",
+          "sets": 2,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpen",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 1,
+      "monday": "2026-11-30",
+      "level": 3,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpenOnCushion",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "monday": "2026-12-07",
+      "level": 3,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpenOnCushion",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "monday": "2026-12-14",
+      "level": 3,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpenOnCushion",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "monday": "2026-12-21",
+      "level": 3,
+      "deload": true,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 1,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 1,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 8,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesOpenOnCushion",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "monday": "2026-12-28",
+      "level": 4,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 25,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "monday": "2027-01-04",
+      "level": 4,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 25,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 7,
+      "monday": "2027-01-11",
+      "level": 4,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 25,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "monday": "2027-01-18",
+      "level": 4,
+      "deload": true,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 25,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLeg",
+          "sets": 1,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 9,
+      "monday": "2027-01-25",
+      "level": 5,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 50,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 10,
+      "monday": "2027-02-01",
+      "level": 5,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 50,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "monday": "2027-02-08",
+      "level": 5,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 50,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "monday": "2027-02-15",
+      "level": 5,
+      "deload": true,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 50,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 1,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 13,
+      "monday": "2027-02-22",
+      "level": 6,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 14,
+      "monday": "2027-03-01",
+      "level": 6,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 15,
+      "monday": "2027-03-08",
+      "level": 6,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 16,
+      "monday": "2027-03-15",
+      "level": 6,
+      "deload": true,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 2,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 1,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 17,
+      "monday": "2027-03-22",
+      "level": 6,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 18,
+      "monday": "2027-03-29",
+      "level": 6,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 19,
+      "monday": "2027-04-05",
+      "level": 6,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 3,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 3,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 2,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 20,
+      "monday": "2027-04-12",
+      "level": 6,
+      "deload": true,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 35,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 2,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 1,
+          "amount": 20,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 21,
+      "monday": "2027-04-19",
+      "level": 7,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straightWithHipDips",
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "plankShoulderTaps",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 22,
+      "monday": "2027-04-26",
+      "level": 7,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straightWithHipDips",
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "plankShoulderTaps",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 23,
+      "monday": "2027-05-03",
+      "level": 7,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straightWithHipDips",
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "plankShoulderTaps",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 24,
+      "monday": "2027-05-10",
+      "level": 7,
+      "deload": true,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 1,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straightWithHipDips",
+          "sets": 2,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 2,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "plankShoulderTaps",
+          "variant": null,
+          "sets": 1,
+          "amount": 20,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 25,
+      "monday": "2027-05-17",
+      "level": 7,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straightWithHipDips",
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "plankShoulderTaps",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 26,
+      "monday": "2027-05-24",
+      "level": 7,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straightWithHipDips",
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "plankShoulderTaps",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 27,
+      "monday": "2027-05-31",
+      "level": 7,
+      "deload": false,
+      "reduced": false,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 60,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straightWithHipDips",
+          "sets": 3,
+          "amount": 40,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 3,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 3,
+          "amount": 15,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "plankShoulderTaps",
+          "variant": null,
+          "sets": 2,
+          "amount": 20,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 28,
+      "monday": "2027-06-07",
+      "level": 5,
+      "deload": false,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 50,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 1,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    },
+    {
+      "week": 29,
+      "monday": "2027-06-14",
+      "level": 5,
+      "deload": false,
+      "reduced": true,
+      "minutes": 15,
+      "steps": [
+        {
+          "exercise": "catCow",
+          "variant": null,
+          "sets": 1,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "worldsGreatestStretch",
+          "variant": null,
+          "sets": 1,
+          "amount": 5,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": null
+        },
+        {
+          "exercise": "gluteBridge",
+          "variant": "singleLeg",
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": 2,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "plank",
+          "variant": null,
+          "sets": 2,
+          "amount": 50,
+          "unit": "seconds",
+          "perSide": false,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "sidePlank",
+          "variant": "straight",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": 30
+        },
+        {
+          "exercise": "deadBug",
+          "variant": null,
+          "sets": 2,
+          "amount": 10,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "calfRaise",
+          "variant": "singleLegSlowLowering",
+          "sets": 2,
+          "amount": 12,
+          "unit": "reps",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "singleLegStand",
+          "variant": "eyesClosed",
+          "sets": 2,
+          "amount": 30,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        },
+        {
+          "exercise": "copenhagenPlank",
+          "variant": "shortLever",
+          "sets": 1,
+          "amount": 15,
+          "unit": "seconds",
+          "perSide": true,
+          "holdSeconds": null,
+          "restSeconds": null
+        }
+      ]
+    }
+  ]
+}

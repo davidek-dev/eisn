@@ -1,8 +1,11 @@
-/// Daily morning routine (mobility and core), levels 1 to 7.
+/// Morning routine (mobility and core), levels 1 to 7.
 ///
 /// Ported from `MR_LEVELS`, `mr_level` and `morgenroutine` in
 /// `tool/reference/plan_generator/sessions.py`. The doses are the
-/// reference's numbers; do not tune them here.
+/// reference's numbers; do not tune them here. The exercise types are
+/// supported by published guidance, the level table itself is not, see
+/// `docs/sources/morning-routine.md`. The reference schedules the routine
+/// on two days a week (`gen.py`), not daily.
 library;
 
 import 'exercise_dose.dart';
