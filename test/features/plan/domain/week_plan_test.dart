@@ -99,21 +99,73 @@ void main() {
       expect(week.focus, WeekFocus.build);
     });
 
-    test('week 4 is a deload week with the deload focus', () {
-      // Week 4 starts on Monday 21.12.2026.
+    test('week 4 is scheduled as deload but is not lighter: build', () {
+      // Week 4 starts on Monday 21.12.2026. mk.py has no deload week, so
+      // with these settings it plans as many minutes as week 3 or more.
       final week = weekOf(PlanDate(2026, 12, 22));
       expect(week.weekIndex, 4);
+      expect(
+        week.plannedMinutes,
+        greaterThanOrEqualTo(week.previousPlannedMinutes),
+      );
+      expect(week.isDeload, isFalse);
+      expect(week.isReduced, isFalse);
+      expect(week.focus, WeekFocus.build);
+    });
+
+    test('the previous week is the baseline for lighter', () {
+      final week3 = weekOf(PlanDate(2026, 12, 17));
+      final week4 = weekOf(PlanDate(2026, 12, 22));
+      expect(week4.previousPlannedMinutes, week3.plannedMinutes);
+      expect(week3.previousPlannedMinutes, 0);
+    });
+
+    WeekPlan withBaseline(int weekIndex, int previous) {
+      final base = weekOf(PlanDate(2026, 12, 17));
+      return WeekPlan(
+        monday: base.monday,
+        weekIndex: weekIndex,
+        days: base.days,
+        previousPlannedMinutes: previous,
+      );
+    }
+
+    test('a deload week lighter than the week before has the deload focus', () {
+      final week = withBaseline(4, 1000);
       expect(week.isDeload, isTrue);
       expect(week.isReduced, isTrue);
       expect(week.focus, WeekFocus.deload);
     });
 
-    test('weeks from 28 on are reduced but not deload (taper)', () {
-      final week = weekOf(PlanDate(2026, 11, 30).addDays(27 * 7));
-      expect(week.weekIndex, 28);
+    test('a deload week as heavy as the week before is a build week', () {
+      final week = withBaseline(
+        4,
+        weekOf(PlanDate(2026, 12, 17)).plannedMinutes,
+      );
+      expect(week.isDeload, isFalse);
+      expect(week.focus, WeekFocus.build);
+    });
+
+    test('weeks from 28 on that are lighter are taper, not deload', () {
+      final week = withBaseline(28, 1000);
       expect(week.isDeload, isFalse);
       expect(week.isReduced, isTrue);
       expect(week.focus, WeekFocus.taper);
+      expect(withBaseline(28, 0).focus, WeekFocus.build);
+    });
+
+    test('a week without runs has no focus, even when scheduled as deload', () {
+      // Week 28 of the interim plan: the progression tables are used up.
+      final late = weekOf(PlanDate(2026, 11, 30).addDays(27 * 7));
+      expect(late.plannedMinutes, 0);
+      expect(late.focus, isNull);
+      final ended = WeekPlan(
+        monday: late.monday,
+        weekIndex: 4,
+        days: late.days,
+        previousPlannedMinutes: 1000,
+      );
+      expect(ended.focus, isNull);
     });
   });
 }

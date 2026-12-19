@@ -5,6 +5,8 @@ import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/domain/plan_date.dart';
+import 'package:eisn/features/plan/domain/plan_settings.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/week_screen.dart';
 import 'package:eisn/l10n/app_localizations.dart';
@@ -19,11 +21,12 @@ Widget _app(
   TrainingSessionRepository repository, {
   VoidCallback? onBack,
   double textScale = 1,
+  PlanSettings? settings,
 }) {
   return ProviderScope(
     retry: (_, _) => null,
     overrides: [
-      planSettingsProvider.overrideWithValue(testPlanSettings),
+      planSettingsProvider.overrideWithValue(settings ?? testPlanSettings),
       trainingSessionRepositoryProvider.overrideWithValue(repository),
       nowProvider.overrideWithValue(DateTime(2026, 12, 17, 9)),
     ],
@@ -95,7 +98,7 @@ void main() {
     expect(done.single.title, 'tue, dec 15');
   });
 
-  testWidgets('next week is a deload week with a badge and its focus', (
+  testWidgets('week 4 is scheduled as deload but not lighter: no badge', (
     tester,
   ) async {
     await tester.pumpWidget(_app(FakeTrainingSessionRepository()));
@@ -105,14 +108,72 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('week 4'), findsOneWidget);
-    expect(find.text('deload'), findsOneWidget);
-    expect(find.text('deload: less volume to recover'), findsOneWidget);
+    expect(find.text('deload'), findsNothing);
+    expect(find.text('deload: less volume to recover'), findsNothing);
+    expect(
+      find.text('build: progress the run/walk plan step by step'),
+      findsOneWidget,
+    );
     expect(find.text('today'), findsNothing);
 
     await tester.tap(find.text('previous week'));
     await tester.pumpAndSettle();
     expect(find.text('week 3'), findsOneWidget);
+  });
+
+  testWidgets('a lighter deload week shows the badge and its focus', (
+    tester,
+  ) async {
+    // Seven run days: week 3 has four main runs, week 4 only three.
+    final settings = PlanSettings(
+      week1Monday: testPlanSettings.week1Monday,
+      runWalkStart: PlanDate(2026, 12, 14),
+      runDays: const {1, 2, 3, 4, 5, 6, 7},
+      fiveKmTime: const Duration(minutes: 28),
+    );
+    await tester.pumpWidget(
+      _app(FakeTrainingSessionRepository(), settings: settings),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('deload'), findsNothing);
+
+    await tester.tap(find.text('next week'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('week 4'), findsOneWidget);
+    expect(find.text('deload'), findsOneWidget);
+    expect(find.text('deload: less volume to recover'), findsOneWidget);
+  });
+
+  testWidgets('the navigation stays and the old week shows while loading', (
+    tester,
+  ) async {
+    final repository = FakeTrainingSessionRepository();
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+
+    repository.gate = Completer<void>();
+    await tester.tap(find.text('next week'));
+    await tester.pump();
+
+    expect(find.text('week 3'), findsOneWidget);
+    expect(find.text('next week'), findsOneWidget);
+    expect(find.byType(EisnSkeleton), findsNothing);
+
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('week 4'), findsOneWidget);
+  });
+
+  testWidgets('the navigation stays when a week fails to load', (tester) async {
+    await tester.pumpWidget(
+      _app(FakeTrainingSessionRepository(error: StateError('db'))),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('could not load the week'), findsOneWidget);
+    expect(find.text('previous week'), findsOneWidget);
+    expect(find.text('next week'), findsOneWidget);
   });
 
   testWidgets('a week before the plan has no focus line', (tester) async {

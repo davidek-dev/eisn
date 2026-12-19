@@ -64,7 +64,8 @@ void main() {
     final previous = await load(container, offset: -1);
 
     expect(next.week.weekIndex, 4);
-    expect(next.week.focus, WeekFocus.deload);
+    // mk.py has no deload week, so week 4 is not lighter than week 3.
+    expect(next.week.focus, WeekFocus.build);
     expect(previous.week.weekIndex, 2);
     expect(previous.week.monday, PlanDate(2026, 12, 7));
   });

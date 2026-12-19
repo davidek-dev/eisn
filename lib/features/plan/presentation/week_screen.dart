@@ -27,10 +27,16 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
   /// Weeks from the current one; negative shows earlier weeks.
   int _offset = 0;
 
+  /// The last week that loaded, shown while the next one loads so the
+  /// screen does not blank on every tap.
+  WeekState? _last;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final week = ref.watch(weekViewModelProvider(_offset));
+    if (week.value case final value?) _last = value;
+    final shown = week.value ?? (week.isLoading ? _last : null);
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -50,22 +56,36 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
               onPressed: onBack,
             ),
           ),
-        switch (week) {
-          // Keep showing the previous week while the next one loads.
-          AsyncError() || AsyncValue(value: null, hasError: true) => Padding(
+        // Always shown, so a failed week can be left again.
+        Row(
+          children: [
+            EisnButton(
+              label: l10n.planWeekPrevious,
+              variant: EisnButtonVariant.text,
+              size: EisnButtonSize.small,
+              onPressed: () => setState(() => _offset--),
+            ),
+            const Spacer(),
+            EisnButton(
+              label: l10n.planWeekNext,
+              variant: EisnButtonVariant.text,
+              size: EisnButtonSize.small,
+              onPressed: () => setState(() => _offset++),
+            ),
+          ],
+        ),
+        if (shown != null)
+          _WeekContent(state: shown)
+        else if (week.hasError)
+          Padding(
             padding: const EdgeInsets.only(top: Space.xl),
             child: Text(
               l10n.planWeekLoadError,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-          ),
-          AsyncValue(:final value?) => _WeekContent(
-            state: value,
-            onPrevious: () => setState(() => _offset--),
-            onNext: () => setState(() => _offset++),
-          ),
-          _ => const _WeekSkeleton(),
-        },
+          )
+        else
+          const _WeekSkeleton(),
       ],
     );
   }
@@ -95,15 +115,9 @@ class _WeekSkeleton extends StatelessWidget {
 }
 
 class _WeekContent extends StatelessWidget {
-  const _WeekContent({
-    required this.state,
-    required this.onPrevious,
-    required this.onNext,
-  });
+  const _WeekContent({required this.state});
 
   final WeekState state;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -136,23 +150,6 @@ class _WeekContent extends StatelessWidget {
             range.format(week.days.last.date.toLocalDateTime()).toLowerCase(),
           ),
           style: text.bodyMedium,
-        ),
-        Row(
-          children: [
-            EisnButton(
-              label: l10n.planWeekPrevious,
-              variant: EisnButtonVariant.text,
-              size: EisnButtonSize.small,
-              onPressed: onPrevious,
-            ),
-            const Spacer(),
-            EisnButton(
-              label: l10n.planWeekNext,
-              variant: EisnButtonVariant.text,
-              size: EisnButtonSize.small,
-              onPressed: onNext,
-            ),
-          ],
         ),
         const SizedBox(height: Space.s),
         EisnMetricTile(
