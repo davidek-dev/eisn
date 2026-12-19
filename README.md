@@ -209,7 +209,7 @@ docs/                        architecture, ADRs, assets
 
 ## Design
 
-The interface uses thin type with generous spacing, a single accent color and dot-matrix accents for numbers. Sizes follow the golden ratio: the type scale grows by 1.618 per step and spacing follows the Fibonacci sequence (3, 5, 8, 13, 21, 34, 55, 89). All values live in [`lib/core/design/tokens.dart`](lib/core/design/tokens.dart).
+The interface uses thin type with generous spacing, a coral accent with two graphics-only companion colors (Sanzo Wada combination 332) and dot-matrix accents for numbers. Sizes follow the golden ratio: the type scale grows by 1.618 per step and spacing follows the Fibonacci sequence (3, 5, 8, 13, 21, 34, 55, 89). All values live in [`lib/core/design/tokens.dart`](lib/core/design/tokens.dart).
 
 ## Roadmap
 
