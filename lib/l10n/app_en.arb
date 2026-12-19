@@ -507,5 +507,13 @@
   "galleryWordDivider": "divider",
   "@galleryWordDivider": {
     "description": "Gallery sample label for the divider."
+  },
+  "commonSessionSkipped": "skipped",
+  "@commonSessionSkipped": {
+    "description": "Spoken state of a session row that was skipped on purpose."
+  },
+  "commonSessionRest": "rest day",
+  "@commonSessionRest": {
+    "description": "Spoken state of a session row that is a rest day."
   }
 }

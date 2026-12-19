@@ -87,6 +87,10 @@ class EisnCard extends StatelessWidget {
       );
     }
 
+    if (selected && onTap == null) {
+      content = Semantics(selected: true, container: true, child: content);
+    }
+
     final card = Material(
       color: isGlass ? glass.fill : scheme.surface,
       shape: shape,

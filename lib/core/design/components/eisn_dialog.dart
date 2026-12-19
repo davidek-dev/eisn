@@ -76,7 +76,13 @@ class EisnDialog extends StatelessWidget {
             ),
             if (body != null) ...[
               const SizedBox(height: Space.s),
-              Text(body, style: theme.textTheme.bodyMedium),
+              // Scrolls on its own, so the buttons stay reachable at large
+              // text sizes and in landscape.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Text(body, style: theme.textTheme.bodyMedium),
+                ),
+              ),
             ],
             const SizedBox(height: Space.l),
             Wrap(

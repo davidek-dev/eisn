@@ -35,24 +35,35 @@ class EisnStepper extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final numbers = NumberTheme.of(context);
     final change = onChanged;
+    final canDecrease = change != null && value > min;
+    final canIncrease = change != null && value < max;
+    final name = label == null ? '' : ' $label';
+    int clamp(int v) => v.clamp(min, max);
+
     return Semantics(
       container: true,
       label: label,
       value: '$value',
-      excludeSemantics: false,
+      increasedValue: '${clamp(value + step)}',
+      decreasedValue: '${clamp(value - step)}',
+      onIncrease: canIncrease ? () => change(clamp(value + step)) : null,
+      onDecrease: canDecrease ? () => change(clamp(value - step)) : null,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           EisnIconButton(
             icon: EisnGlyphs.minus,
-            label: l10n.commonDecrease,
-            onPressed: change == null || value <= min
-                ? null
-                : () => change((value - step).clamp(min, max)),
+            label: '${l10n.commonDecrease}$name',
+            onPressed: canDecrease ? () => change(clamp(value - step)) : null,
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: Space.xxl),
-            child: ExcludeSemantics(
+            // Read out again whenever the number changes.
+            child: Semantics(
+              container: true,
+              liveRegion: true,
+              label: '$value',
+              excludeSemantics: true,
               child: Text(
                 '$value',
                 textAlign: TextAlign.center,
@@ -62,10 +73,8 @@ class EisnStepper extends StatelessWidget {
           ),
           EisnIconButton(
             icon: EisnGlyphs.plus,
-            label: l10n.commonIncrease,
-            onPressed: change == null || value >= max
-                ? null
-                : () => change((value + step).clamp(min, max)),
+            label: '${l10n.commonIncrease}$name',
+            onPressed: canIncrease ? () => change(clamp(value + step)) : null,
           ),
         ],
       ),

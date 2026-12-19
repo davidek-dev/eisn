@@ -39,22 +39,19 @@ class EisnSegmentedControl<T> extends StatelessWidget {
           side: BorderSide(color: scheme.outlineVariant, width: Sizes.hairline),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(Space.xxs),
-        child: Row(
-          children: [
-            for (final segment in segments)
-              Expanded(
-                child: _Segment(
-                  label: segment.label,
-                  selected: segment.value == selected,
-                  onTap: onChanged == null
-                      ? null
-                      : () => onChanged!(segment.value),
-                ),
+      child: Row(
+        children: [
+          for (final segment in segments)
+            Expanded(
+              child: _Segment(
+                label: segment.label,
+                selected: segment.value == selected,
+                onTap: onChanged == null
+                    ? null
+                    : () => onChanged!(segment.value),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -92,28 +89,31 @@ class _Segment extends StatelessWidget {
               }
             : null,
         customBorder: const StadiumBorder(),
-        child: AnimatedContainer(
-          duration: Motion.of(context, Motion.fast),
-          curve: Motion.enter,
-          constraints: const BoxConstraints(
-            minHeight: Sizes.tapTarget - Space.xxs * 2,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.m,
-            vertical: Space.s,
-          ),
-          alignment: Alignment.center,
-          decoration: ShapeDecoration(
-            color: selected ? scheme.onSurface : Colors.transparent,
-            shape: const StadiumBorder(),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge!.copyWith(
-              color: selected
-                  ? scheme.surface
-                  : (enabled ? scheme.onSurface : scheme.onSurfaceVariant),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.xxs),
+            child: AnimatedContainer(
+              duration: Motion.of(context, Motion.fast),
+              curve: Motion.enter,
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.m,
+                vertical: Space.s,
+              ),
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                color: selected ? scheme.onSurface : Colors.transparent,
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  color: selected
+                      ? scheme.surface
+                      : (enabled ? scheme.onSurface : scheme.onSurfaceVariant),
+                ),
+              ),
             ),
           ),
         ),

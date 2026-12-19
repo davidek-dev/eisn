@@ -19,8 +19,8 @@ class _FormSectionState extends State<FormSection> {
   bool _check = true;
   String _radio = 'easy';
   String _segment = 'regular';
-  double _slider = 0.4;
-  RangeValues _range = const RangeValues(0.2, 0.7);
+  double _slider = 4;
+  RangeValues _range = const RangeValues(2, 7);
   int _sets = 3;
 
   @override
@@ -79,6 +79,11 @@ class _FormSectionState extends State<FormSection> {
           l10n.galleryWordSlider,
           child: EisnSlider(
             value: _slider,
+            max: 10,
+            divisions: 10,
+            label: _slider.round().toString(),
+            semanticLabel: l10n.galleryWordSlider,
+            semanticFormatter: (v) => v.round().toString(),
             onChanged: (v) => setState(() => _slider = v),
           ),
         ),
@@ -86,7 +91,10 @@ class _FormSectionState extends State<FormSection> {
           l10n.galleryWordRange,
           child: EisnRangeSlider(
             values: _range,
+            max: 10,
             divisions: 10,
+            semanticLabel: l10n.galleryWordRange,
+            semanticFormatter: (v) => v.round().toString(),
             onChanged: (v) => setState(() => _range = v),
           ),
         ),

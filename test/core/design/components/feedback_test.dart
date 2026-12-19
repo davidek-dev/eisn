@@ -1,5 +1,4 @@
 import 'package:eisn/core/design/components/components.dart';
-import 'package:eisn/core/design/glyphs.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/motion.dart';
 import 'package:eisn/core/design/tokens.dart';
@@ -228,6 +227,52 @@ void main() {
     });
   });
 
+  group('showEisnToast with a screen reader', () {
+    testWidgets('stays visible past the toast duration', (tester) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(accessibleNavigation: true),
+          child: host(
+            Builder(
+              builder: (context) => EisnButton(
+                label: 'go',
+                onPressed: () => showEisnToast(context, message: 'hi'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await tester.pump(Motion.toast * 2);
+      await tester.pump();
+      expect(find.text('hi'), findsOneWidget);
+    });
+
+    testWidgets('an action keeps the toast until used', (tester) async {
+      await tester.pumpWidget(
+        host(
+          Builder(
+            builder: (context) => EisnButton(
+              label: 'go',
+              onPressed: () => showEisnToast(
+                context,
+                message: 'saved',
+                actionLabel: 'undo',
+                onAction: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await tester.pump(Motion.toast * 2);
+      await tester.pump();
+      expect(find.text('saved'), findsOneWidget);
+    });
+  });
+
   group('showEisnDialog', () {
     Future<void> open(
       WidgetTester tester,
@@ -282,6 +327,51 @@ void main() {
       expect(button.variant, EisnButtonVariant.destructive);
     });
 
+    testWidgets('buttons stay reachable at 200 % text on small screens', (
+      tester,
+    ) async {
+      for (final size in const [Size(320, 480), Size(800, 360)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          host(
+            Builder(
+              builder: (context) => EisnButton(
+                label: 'go',
+                onPressed: () => showEisnDialog(
+                  context: context,
+                  title: 'delete this session',
+                  body:
+                      'This removes the session and its notes. '
+                      'It cannot be undone, so be sure.',
+                  confirmLabel: 'delete',
+                  cancelLabel: 'cancel',
+                  destructive: true,
+                ),
+              ),
+            ),
+            textScale: 2,
+          ),
+        );
+        await tester.tap(find.text('go'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$size');
+        final confirm = tester.getRect(
+          find.widgetWithText(EisnButton, 'delete'),
+        );
+        final screen = Offset.zero & size;
+        expect(
+          screen.contains(confirm.topLeft) &&
+              screen.contains(confirm.bottomRight),
+          isTrue,
+          reason: 'confirm on screen at $size',
+        );
+        await tester.tap(find.text('delete'));
+        await tester.pumpAndSettle();
+      }
+    });
+
     testWidgets('dismissing by the barrier returns null', (tester) async {
       var called = false;
       bool? result = true;
@@ -311,6 +401,5 @@ void main() {
       tester.getSize(find.byType(EisnIconButton)).shortestSide,
       greaterThanOrEqualTo(Sizes.tapTarget),
     );
-    expect(EisnGlyphs.close.name, 'close');
   });
 }

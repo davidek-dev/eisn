@@ -25,6 +25,9 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showEisnToast(
       padding: EdgeInsets.zero,
       margin: const EdgeInsets.all(Space.l),
       duration: Motion.toast,
+      // Stays while an action is offered or a screen reader is in use, so
+      // the action can still be reached.
+      persist: onAction != null || MediaQuery.accessibleNavigationOf(context),
       content: _ToastBody(
         message: message,
         actionLabel: actionLabel,

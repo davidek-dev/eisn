@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../icons.dart';
 import '../tokens.dart';
 import 'eisn_checkbox.dart';
@@ -61,7 +62,16 @@ class EisnSessionRow extends StatelessWidget {
     final rest = state == EisnSessionState.rest;
     final enabled = onChanged != null && !rest;
     final quiet = state != EisnSessionState.planned;
-    final spoken = subtitle == null ? title : '$title, $subtitle';
+    final l10n = AppLocalizations.of(context);
+    final spoken = [
+      title,
+      ?subtitle,
+      switch (state) {
+        EisnSessionState.skipped => l10n.commonSessionSkipped,
+        EisnSessionState.rest => l10n.commonSessionRest,
+        _ => null,
+      },
+    ].nonNulls.join(', ');
 
     final Widget marker = rest
         ? SizedBox.square(

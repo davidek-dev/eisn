@@ -41,6 +41,14 @@ void main() {
   testWidgets('does not overflow at 200 % text', (tester) async {
     await tester.pumpWidget(_host(textScale: 2));
     expect(tester.takeException(), isNull);
+    // A single line that fits inside the bar, ellipsised when too long.
+    const bar = EisnGlassAppBar(title: '');
+    final title = tester.getRect(find.text('a very long gallery title here'));
+    final barRect = tester.getRect(find.byType(EisnGlassAppBar));
+    expect(title.height, lessThanOrEqualTo(bar.preferredSize.height));
+    expect(title.top, greaterThanOrEqualTo(barRect.top));
+    expect(title.bottom, lessThanOrEqualTo(barRect.bottom));
+    expect(title.right, lessThanOrEqualTo(barRect.right));
   });
 
   testWidgets('does not tint when content scrolls under it', (tester) async {

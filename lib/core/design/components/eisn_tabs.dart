@@ -43,24 +43,21 @@ class EisnTabs extends StatelessWidget {
               side: BorderSide(color: glass.edgeLow, width: Sizes.hairline),
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(Space.xxs),
-            child: Row(
-              children: [
-                for (var i = 0; i < labels.length; i++)
-                  Expanded(
-                    child: _Tab(
-                      label: labels[i],
-                      selected: i == selectedIndex,
-                      lens: glass.lens,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        onChanged(i);
-                      },
-                    ),
+          child: Row(
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                Expanded(
+                  child: _Tab(
+                    label: labels[i],
+                    selected: i == selectedIndex,
+                    lens: glass.lens,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onChanged(i);
+                    },
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
@@ -95,23 +92,26 @@ class _Tab extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
-        child: AnimatedContainer(
-          duration: Motion.of(context, Motion.fast),
-          curve: Motion.enter,
-          constraints: const BoxConstraints(
-            minHeight: Sizes.tapTarget - Space.xxs * 2,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
-          alignment: Alignment.center,
-          decoration: ShapeDecoration(
-            color: selected ? lens : Colors.transparent,
-            shape: const StadiumBorder(),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyLarge!.copyWith(
-              color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.xxs),
+            child: AnimatedContainer(
+              duration: Motion.of(context, Motion.fast),
+              curve: Motion.enter,
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                color: selected ? lens : Colors.transparent,
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                ),
+              ),
             ),
           ),
         ),

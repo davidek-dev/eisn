@@ -56,6 +56,19 @@ void main() {
       expect(await fill(EisnButtonVariant.destructive), Colors.transparent);
     });
 
+    testWidgets('loading reports the button as not enabled', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(EisnButton(label: 'save', loading: true, onPressed: () {})),
+      );
+      final flags = tester
+          .getSemantics(find.byType(EisnButton))
+          .getSemanticsData()
+          .flagsCollection;
+      expect(flags.isEnabled, Tristate.isFalse);
+      handle.dispose();
+    });
+
     testWidgets('shows a leading icon', (tester) async {
       await tester.pumpWidget(
         host(EisnButton(label: 'add', icon: EisnGlyphs.plus, onPressed: () {})),
@@ -183,6 +196,19 @@ void main() {
       expect(shape.side, BorderSide.none);
     });
 
+    testWidgets('a static selected card exposes selected', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(const EisnCard(selected: true, child: Text('plan a'))),
+      );
+      final flags = tester
+          .getSemantics(find.text('plan a'))
+          .getSemanticsData()
+          .flagsCollection;
+      expect(flags.isSelected, Tristate.isTrue);
+      handle.dispose();
+    });
+
     testWidgets('selected outlines in the accent and reports selected', (
       tester,
     ) async {
@@ -213,11 +239,6 @@ void main() {
     testWidgets('sizes use small, large and display number styles', (
       tester,
     ) async {
-      double sizeOf(EisnMetricSize s) {
-        return 0;
-      }
-
-      expect(sizeOf(EisnMetricSize.compact), 0);
       var last = 0.0;
       for (final size in EisnMetricSize.values) {
         await tester.pumpWidget(
@@ -285,6 +306,35 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('skipped and rest state words are spoken', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          Column(
+            children: [
+              EisnSessionRow(
+                title: 'long run',
+                subtitle: '90 min',
+                state: EisnSessionState.skipped,
+                onChanged: (_) {},
+              ),
+              EisnSessionRow(
+                title: 'recovery',
+                state: EisnSessionState.rest,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        find.bySemanticsLabel('long run, 90 min, skipped'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('recovery, rest day'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('skipped title is struck through; trailing is shown', (
       tester,
     ) async {
@@ -330,7 +380,14 @@ void main() {
       await tester.pumpWidget(
         host(EisnCheckbox(value: null, label: 'mixed', onChanged: (_) {})),
       );
+      final handle = tester.ensureSemantics();
+      final flags = tester
+          .getSemantics(find.byType(EisnCheckbox))
+          .getSemanticsData()
+          .flagsCollection;
+      expect(flags.isChecked, CheckedState.mixed);
       expect(find.byType(EisnIcon), findsOneWidget);
+      handle.dispose();
     });
   });
 

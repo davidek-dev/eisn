@@ -1,5 +1,6 @@
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/tokens.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -109,6 +110,135 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('slider semantics', () {
+    testWidgets('speaks name and formatted value, and can be adjusted', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var value = 7.0;
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => host(
+            EisnSlider(
+              value: value,
+              min: 1,
+              max: 10,
+              divisions: 9,
+              semanticLabel: 'effort',
+              semanticFormatter: (v) => v.round().toString(),
+              onChanged: (v) => setState(() => value = v),
+            ),
+          ),
+        ),
+      );
+      final node = tester.getSemantics(find.byType(Slider));
+      final data = node.getSemanticsData();
+      expect(data.label, contains('effort'));
+      expect(data.value, '7');
+      expect(data.hasAction(SemanticsAction.increase), isTrue);
+      expect(data.hasAction(SemanticsAction.decrease), isTrue);
+      node.owner!.performAction(node.id, SemanticsAction.increase);
+      await tester.pump();
+      expect(value, 8);
+      handle.dispose();
+    });
+
+    testWidgets('range slider has a spoken name and two thumbs', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          EisnRangeSlider(
+            values: const RangeValues(2, 7),
+            max: 10,
+            divisions: 10,
+            semanticLabel: 'pace range',
+            semanticFormatter: (v) => v.round().toString(),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('pace range'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^[27]$')), findsNothing);
+      handle.dispose();
+    });
+  });
+
+  group('stepper semantics', () {
+    testWidgets('is adjustable and announces the new value', (tester) async {
+      final handle = tester.ensureSemantics();
+      var value = 3;
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => host(
+            EisnStepper(
+              label: 'sets',
+              value: value,
+              onChanged: (v) => setState(() => value = v),
+            ),
+          ),
+        ),
+      );
+      final stepper = find.semantics.byAction(SemanticsAction.increase);
+      final data = stepper.evaluate().single.getSemanticsData();
+      expect(data.label, 'sets');
+      expect(data.value, '3');
+      expect(data.increasedValue, '4');
+      expect(data.decreasedValue, '2');
+      expect(data.hasAction(SemanticsAction.increase), isTrue);
+      expect(data.hasAction(SemanticsAction.decrease), isTrue);
+      expect(find.bySemanticsLabel('increase sets'), findsOneWidget);
+      expect(find.bySemanticsLabel('decrease sets'), findsOneWidget);
+
+      final node = stepper.evaluate().single;
+      node.owner!.performAction(node.id, SemanticsAction.increase);
+      await tester.pump();
+      expect(value, 4);
+      final live = tester.getSemantics(find.bySemanticsLabel('4').last);
+      expect(live.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('no increase action at the maximum', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(EisnStepper(label: 'sets', value: 5, max: 5, onChanged: (_) {})),
+      );
+      final data = find.semantics
+          .byLabel('sets')
+          .evaluate()
+          .single
+          .getSemanticsData();
+      expect(data.hasAction(SemanticsAction.increase), isFalse);
+      handle.dispose();
+    });
+  });
+
+  group('segmented control tap targets', () {
+    testWidgets('segments are 48 dp and meet the guideline', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          EisnSegmentedControl<int>(
+            selected: 1,
+            onChanged: (_) {},
+            segments: const [
+              EisnSegment(value: 1, label: 'one'),
+              EisnSegment(value: 2, label: 'two'),
+            ],
+          ),
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      expect(
+        tester.getSize(find.byType(InkWell).first).height,
+        greaterThanOrEqualTo(Sizes.tapTarget),
+      );
+      handle.dispose();
     });
   });
 

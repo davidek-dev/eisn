@@ -34,6 +34,7 @@ class EisnSlider extends StatelessWidget {
     this.divisions,
     this.label,
     this.semanticLabel,
+    this.semanticFormatter,
     super.key,
   });
 
@@ -47,20 +48,31 @@ class EisnSlider extends StatelessWidget {
 
   /// Shown above the thumb while dragging.
   final String? label;
+
+  /// Spoken name of the slider, for example "pace".
   final String? semanticLabel;
+
+  /// Spoken form of a value, for example `(v) => '${v.round()}'` so a 1
+  /// to 10 slider reads "7" and not "67 %".
+  final String Function(double value)? semanticFormatter;
 
   @override
   Widget build(BuildContext context) {
     return SliderTheme(
       data: _theme(context),
-      child: Slider(
-        value: value,
-        min: min,
-        max: max,
-        divisions: divisions,
-        label: label,
-        semanticFormatterCallback: null,
-        onChanged: onChanged,
+      child: MergeSemantics(
+        child: Semantics(
+          label: semanticLabel,
+          child: Slider(
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            label: label,
+            semanticFormatterCallback: semanticFormatter,
+            onChanged: onChanged,
+          ),
+        ),
       ),
     );
   }
@@ -75,6 +87,8 @@ class EisnRangeSlider extends StatelessWidget {
     this.max = 1,
     this.divisions,
     this.labels,
+    this.semanticLabel,
+    this.semanticFormatter,
     super.key,
   });
 
@@ -87,17 +101,29 @@ class EisnRangeSlider extends StatelessWidget {
   final int? divisions;
   final RangeLabels? labels;
 
+  /// Spoken name of the range, for example "pace range".
+  final String? semanticLabel;
+
+  /// Spoken form of a value, see [EisnSlider.semanticFormatter].
+  final String Function(double value)? semanticFormatter;
+
   @override
   Widget build(BuildContext context) {
     return SliderTheme(
       data: _theme(context),
-      child: RangeSlider(
-        values: values,
-        min: min,
-        max: max,
-        divisions: divisions,
-        labels: labels,
-        onChanged: onChanged,
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: semanticLabel,
+        child: RangeSlider(
+          values: values,
+          min: min,
+          max: max,
+          divisions: divisions,
+          labels: labels,
+          semanticFormatterCallback: semanticFormatter,
+          onChanged: onChanged,
+        ),
       ),
     );
   }

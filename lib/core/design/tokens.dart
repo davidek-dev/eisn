@@ -116,6 +116,11 @@ abstract final class Sizes {
   /// Opacity of the press and drag overlay on sliders.
   static const double overlayOpacity = 0.12;
 
+  /// Largest text scale of a toolbar title. The toolbar has a fixed height,
+  /// so beyond this the title would not fit; body content still scales to
+  /// 200 %.
+  static const double toolbarTitleMaxScale = 1.5;
+
   /// Small glyphs inside chips, rows and banners.
   static const double glyph = Space.m + Space.xxs;
 

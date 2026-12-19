@@ -20,15 +20,15 @@ class EisnPainIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final text =
-        label ??
-        switch (level) {
-          EisnSignalLevel.green => l10n.commonPainGreen,
-          EisnSignalLevel.amber => l10n.commonPainAmber,
-          EisnSignalLevel.red => l10n.commonPainRed,
-        };
+    final word = switch (level) {
+      EisnSignalLevel.green => l10n.commonPainGreen,
+      EisnSignalLevel.amber => l10n.commonPainAmber,
+      EisnSignalLevel.red => l10n.commonPainRed,
+    };
+    final text = label ?? word;
     return Semantics(
-      label: text,
+      // The level word is always spoken, even with a custom label.
+      label: label == null ? word : '$word, $label',
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

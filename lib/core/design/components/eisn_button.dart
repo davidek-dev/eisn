@@ -107,7 +107,7 @@ class EisnButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      enabled: onPressed != null,
+      enabled: enabled,
       excludeSemantics: true,
       label: loading ? '$label, ${l10n.commonLoading}' : label,
       onTap: enabled ? onPressed : null,

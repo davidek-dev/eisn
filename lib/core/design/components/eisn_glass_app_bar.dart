@@ -61,13 +61,16 @@ class EisnGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
                   else
                     const SizedBox(width: Space.l),
                   Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge,
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: Sizes.toolbarTitleMaxScale,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge,
+                        ),
                       ),
                     ),
                   ),

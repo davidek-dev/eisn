@@ -36,6 +36,25 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('meets the tap target guideline', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          const EisnTabs(
+            labels: ['week', 'month'],
+            selectedIndex: 0,
+            onChanged: _noop,
+          ),
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      expect(
+        tester.getSize(find.byType(InkWell).first).height,
+        greaterThanOrEqualTo(Sizes.tapTarget),
+      );
+      handle.dispose();
+    });
+
     testWidgets('does not overflow at 200 % text', (tester) async {
       await tester.pumpWidget(
         host(
@@ -188,6 +207,21 @@ void main() {
           );
         }
       }
+      handle.dispose();
+    });
+
+    testWidgets('a custom label still speaks the level word', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          const EisnPainIndicator(
+            level: EisnSignalLevel.red,
+            label: 'left knee',
+          ),
+        ),
+      );
+      expect(find.text('left knee'), findsOneWidget);
+      expect(find.bySemanticsLabel('stop, left knee'), findsOneWidget);
       handle.dispose();
     });
 

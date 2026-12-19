@@ -17,6 +17,9 @@ paths:
   active state, one highlight per screen; it may carry text.
 - Secondary and tertiary are for graphics only: charts, progress,
   category markers. Never text, never a fill with a label on it.
+- The only other colours are the three pain signal colours (`EisnSignal`),
+  used by the pain indicator alone and always with a text label, see
+  `docs/design/signal-colours.md`.
 - Dot-matrix type only for numbers and short accents, never for body text.
 - Motion: short and purposeful. Use `Motion.fast` for feedback,
   `Motion.base` for state changes, `Motion.slow` only for page-level
