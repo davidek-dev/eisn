@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderSubscription;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/database_provider.dart';
@@ -8,6 +10,38 @@ import '../../plan/presentation/today_view_model.dart';
 
 part 'startup_providers.g.dart';
 
+/// Keeps preloaded providers alive until the home screen has taken over.
+///
+/// Most view models are `autoDispose`. Without a listener a provider that
+/// a task only reads is disposed a frame later, its future completes with
+/// an error, and the screen loads it a second time. A task therefore calls
+/// [keep] first, then awaits the provider's `.future`. The gate calls
+/// [release] once the home screen is mounted and listening itself.
+class PreloadHold {
+  final List<ProviderSubscription<Object?>> _held = [];
+
+  /// Listens to [provider] until [release], so it is not disposed.
+  void keep(Ref ref, ProviderListenable<Object?> provider) {
+    _held.add(ref.container.listen(provider, (_, _) {}));
+  }
+
+  /// Drops every listener. Safe to call twice.
+  void release() {
+    for (final sub in _held) {
+      sub.close();
+    }
+    _held.clear();
+  }
+}
+
+/// The [PreloadHold] of the startup gate.
+@Riverpod(keepAlive: true)
+PreloadHold preloadHold(Ref ref) {
+  final hold = PreloadHold();
+  ref.onDispose(hold.release);
+  return hold;
+}
+
 /// Warm-up tasks the startup gate runs in parallel, behind the intro and
 /// the loader, so the app is snappy afterwards.
 ///
@@ -16,32 +50,40 @@ part 'startup_providers.g.dart';
 /// preference reads, image precaching (`precacheImage`), the route table
 /// of EIS-7, and any heavy provider the first screen of a section needs.
 /// Keep every task short and independent: they all start at once, and the
-/// gate gives up waiting after [preloadTimeout].
+/// gate gives up waiting after [preloadTimeout]. A task that loads an
+/// `autoDispose` provider calls `hold.keep(ref, provider)` before awaiting
+/// its `.future`, see [PreloadHold].
 ///
 /// Tests override this provider with their own list.
 @Riverpod(keepAlive: true)
-List<PreloadTask> preloadTasks(Ref ref) => [
-  PreloadTask(
-    'database',
-    // Opens the file and runs the first statement, so the first real
-    // query does not pay for it.
-    () => ref.read(appDatabaseProvider).customSelect('SELECT 1').get(),
-  ),
-  PreloadTask('today', () => ref.read(todayViewModelProvider.future)),
-  PreloadTask('fonts', () async {
-    // Laying out a line loads the font into the engine, so the first
-    // screen does not draw in the fallback font and then swap.
-    for (final style in [
-      DotMatrix.style(fontSize: 16, weight: DotMatrix.largeWeight),
-      const TextStyle(fontSize: 16, fontWeight: FontWeight.w200),
-    ]) {
-      TextPainter(
-        text: TextSpan(text: '0123456789 eisn.', style: style),
-        textDirection: TextDirection.ltr,
-      ).layout();
-    }
-  }),
-];
+List<PreloadTask> preloadTasks(Ref ref) {
+  final hold = ref.watch(preloadHoldProvider);
+  return [
+    PreloadTask(
+      'database',
+      // Opens the file and runs the first statement, so the first real
+      // query does not pay for it.
+      () => ref.read(appDatabaseProvider).customSelect('SELECT 1').get(),
+    ),
+    PreloadTask('today', () {
+      hold.keep(ref, todayViewModelProvider);
+      return ref.read(todayViewModelProvider.future);
+    }),
+    PreloadTask('fonts', () async {
+      // Laying out a line loads the font into the engine, so the first
+      // screen does not draw in the fallback font and then swap.
+      for (final style in [
+        DotMatrix.style(fontSize: 16, weight: DotMatrix.largeWeight),
+        const TextStyle(fontSize: 16, fontWeight: FontWeight.w200),
+      ]) {
+        TextPainter(
+          text: TextSpan(text: '0123456789 eisn.', style: style),
+          textDirection: TextDirection.ltr,
+        ).layout();
+      }
+    }),
+  ];
+}
 
 /// Completes when the preload is over. The gate keeps the intro or the
 /// loader up until then.

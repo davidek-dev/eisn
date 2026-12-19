@@ -169,4 +169,30 @@ void main() {
     await tester.pump(preloadTimeout * 2);
     await tester.pumpAndSettle();
   });
+
+  testWidgets('logs failed and timed out tasks in debug builds', (
+    tester,
+  ) async {
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logs.add(message ?? '');
+    addTearDown(() => debugPrint = original);
+
+    await tester.pumpWidget(
+      _gate(tasks: [PreloadTask('bad', () async => throw StateError('x'))]),
+    );
+    await tester.pumpAndSettle();
+    expect(logs.single, contains('bad failed'));
+  });
+
+  testWidgets('logs nothing when the preload is clean', (tester) async {
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logs.add(message ?? '');
+    addTearDown(() => debugPrint = original);
+
+    await tester.pumpWidget(_gate(tasks: [PreloadTask('ok', () async {})]));
+    await tester.pumpAndSettle();
+    expect(logs, isEmpty);
+  });
 }

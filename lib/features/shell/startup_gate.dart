@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,18 +34,30 @@ class _StartupGateState extends ConsumerState<StartupGate>
   late final AnimationController _fade = AnimationController(vsync: this)
     ..addStatusListener(_onFadeStatus);
 
+  // Kept in a field: `ref` is unsafe to read in `dispose`.
+  late final PreloadHold _hold;
+
   bool _ready = false;
   bool _introDone = false;
   bool _overlayGone = false;
 
   @override
+  void initState() {
+    super.initState();
+    _hold = ref.read(preloadHoldProvider);
+  }
+
+  @override
   void dispose() {
+    _hold.release();
     _fade.dispose();
     super.dispose();
   }
 
   void _onFadeStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed) {
+      // The home screen is mounted and listening itself now.
+      _hold.release();
       setState(() => _overlayGone = true);
     }
   }
@@ -69,9 +82,13 @@ class _StartupGateState extends ConsumerState<StartupGate>
     // bring the loader back. A failed preload still counts as done, it
     // never throws and reports what failed.
     if (!_ready) {
-      final ready = !ref.watch(appReadyProvider).isLoading;
-      if (ready) {
+      final ready = ref.watch(appReadyProvider);
+      if (!ready.isLoading) {
         _ready = true;
+        final report = ready.value;
+        if (kDebugMode && report != null && !report.isClean) {
+          debugPrint('startup preload: ${report.describe()}');
+        }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _maybeFade();
         });

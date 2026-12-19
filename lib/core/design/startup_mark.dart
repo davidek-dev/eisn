@@ -138,7 +138,7 @@ class StartupMarkPainter extends CustomPainter {
   static const double loaderDiscRatio = 3.2;
   static const double loaderDotFill = 0.36;
 
-  /// Strongest alpha of the halo; it stays a soft veil of dots.
+  /// Strongest alpha of the halo dots; the bands fade it out with distance.
   static const double haloAlpha = 1;
 
   final Paint _fill = Paint();

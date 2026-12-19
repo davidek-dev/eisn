@@ -3,7 +3,8 @@ import 'dart:async';
 /// One warm-up task of the startup gate: open the database, run the first
 /// queries, load fonts and images, warm up providers of the first screen.
 ///
-/// Features add theirs in `lib/features/shell/presentation/preload_tasks.dart`.
+/// Features add theirs in
+/// `lib/features/shell/presentation/startup_providers.dart`.
 final class PreloadTask {
   const PreloadTask(this.name, this.run);
 
@@ -24,6 +25,12 @@ final class PreloadReport {
   final List<String> timedOut;
 
   bool get isClean => failed.isEmpty && timedOut.isEmpty;
+
+  /// One line naming each failed or timed-out task, for the debug log.
+  String describe() => [
+    for (final e in failed.entries) '${e.key} failed: ${e.value}',
+    for (final name in timedOut) '$name timed out after $preloadTimeout',
+  ].join('; ');
 }
 
 /// The longest the startup gate waits for the tasks. After this the app
