@@ -31,6 +31,8 @@ void main() {
         // the variation axis.
         expect(style.fontWeight, weight);
         expect(style.fontFamily, DotMatrix.fontFamily);
+        // Doto has no GSUB table: OpenType features would do nothing.
+        expect(style.fontFeatures, isNull);
       }
     });
 

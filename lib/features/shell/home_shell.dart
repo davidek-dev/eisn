@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design/icons.dart';
 import '../../core/design/navigation_bar.dart';
 import '../../core/design/number_preview.dart';
+import '../../core/design/palette_picker.dart';
 import '../../l10n/app_localizations.dart';
 import '../plan/presentation/today_screen.dart';
 import 'placeholder_screen.dart';
@@ -16,8 +17,9 @@ import 'placeholder_screen.dart';
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.showNumberPreview = kDebugMode});
 
-  /// Shows the number style [NumberPreview] under the plan tab. Debug
-  /// builds only; EIS-6 replaces it with the component gallery.
+  /// Shows the debug tools under the plan tab: the [PalettePicker]
+  /// (EIS-37) and the number style [NumberPreview]. Debug builds only;
+  /// EIS-6 replaces the preview with the component gallery.
   final bool showNumberPreview;
 
   @override
@@ -39,7 +41,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [TodayScreen(), NumberPreview()],
+            children: [TodayScreen(), PalettePicker(), NumberPreview()],
           ),
         ),
       ),

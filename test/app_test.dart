@@ -2,7 +2,11 @@ import 'package:eisn/app.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/number_preview.dart';
+import 'package:eisn/core/design/palette.dart';
+import 'package:eisn/core/design/palette_choice.dart';
+import 'package:eisn/core/design/palette_picker.dart';
 import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/core/design/tokens.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/shell/home_shell.dart';
 import 'package:eisn/l10n/app_localizations.dart';
@@ -87,11 +91,13 @@ void main() {
 
     expect(find.text('today'), findsOneWidget);
     expect(find.byType(NumberPreview), findsOneWidget);
+    expect(find.byType(PalettePicker), findsOneWidget);
 
     await tester.tap(_icon(EisnIcons.run));
     await tester.pumpAndSettle();
 
     expect(find.byType(NumberPreview), findsNothing);
+    expect(find.byType(PalettePicker), findsNothing);
   });
 
   testWidgets('hides the number preview when disabled', (tester) async {
@@ -100,6 +106,38 @@ void main() {
 
     expect(find.text('today'), findsOneWidget);
     expect(find.byType(NumberPreview), findsNothing);
+    expect(find.byType(PalettePicker), findsNothing);
+  });
+
+  testWidgets('draws the app in the current palette by default', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(HomeShell));
+    expect(Theme.of(context).colorScheme.primary, EisnColors.accent);
+  });
+
+  testWidgets('redraws the whole app in the chosen palette', (tester) async {
+    final container = ProviderContainer.test(
+      overrides: [
+        trainingSessionRepositoryProvider.overrideWithValue(
+          FakeTrainingSessionRepository(),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const EisnApp()),
+    );
+    await tester.pumpAndSettle();
+
+    container.read(paletteChoiceProvider.notifier).select(Palettes.sea);
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(HomeShell));
+    final theme = Theme.of(context);
+    expect(theme.colorScheme.primary, Palettes.sea.accent(theme.brightness));
   });
 
   testWidgets('lets the plan content scroll behind the floating bar', (

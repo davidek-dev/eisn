@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
@@ -8,8 +9,12 @@ import 'typography.dart';
 /// Thin weights with generous letter spacing for text. The dot-matrix face
 /// is reserved for numbers and accents and lives in [NumberTheme], never in
 /// the [TextTheme].
+///
+/// [palette] sets the accent; release builds always use
+/// [Palettes.current]. The debug palette picker passes a candidate.
 abstract final class EisnTheme {
-  static ThemeData dark() => _build(
+  static ThemeData dark({AccentPalette palette = Palettes.current}) => _build(
+    palette: palette,
     brightness: Brightness.dark,
     background: EisnColors.darkBackground,
     surface: EisnColors.darkSurface,
@@ -18,7 +23,8 @@ abstract final class EisnTheme {
     dim: EisnColors.darkDim,
   );
 
-  static ThemeData light() => _build(
+  static ThemeData light({AccentPalette palette = Palettes.current}) => _build(
+    palette: palette,
     brightness: Brightness.light,
     background: EisnColors.lightBackground,
     surface: EisnColors.lightSurface,
@@ -28,6 +34,7 @@ abstract final class EisnTheme {
   );
 
   static ThemeData _build({
+    required AccentPalette palette,
     required Brightness brightness,
     required Color background,
     required Color surface,
@@ -35,14 +42,18 @@ abstract final class EisnTheme {
     required Color muted,
     required Color dim,
   }) {
+    final accent = palette.accent(brightness);
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: EisnColors.accent,
+          seedColor: accent,
           brightness: brightness,
         ).copyWith(
-          primary: EisnColors.accent,
-          // White on the accent is only 3.3:1; near-black reaches 6:1.
-          onPrimary: EisnColors.darkBackground,
+          primary: accent,
+          onPrimary: palette.onPrimary(brightness),
+          // Only palettes with roles change these; the current palette
+          // keeps the seeded defaults.
+          secondary: palette.secondary?.of(brightness).color,
+          tertiary: palette.tertiary?.of(brightness).color,
           surface: surface,
           onSurface: foreground,
           onSurfaceVariant: muted,

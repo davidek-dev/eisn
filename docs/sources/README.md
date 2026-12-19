@@ -34,6 +34,7 @@ Rules for this folder:
 | --- | --- |
 | Original plan logic | [`tool/reference/plan_generator/`](../../tool/reference/plan_generator/) |
 | Strava API terms (no AI use of API data) | Strava API Agreement, read through Health Connect only, see `docs/ARCHITECTURE.md` |
+| Accent colour candidates (Sanzo Wada) | [`colour-wada.md`](colour-wada.md) |
 | Flutter architecture guide | official Dart and Flutter agent plugin, skill `flutter-apply-architecture-best-practices` |
 
 ## Adding a source
