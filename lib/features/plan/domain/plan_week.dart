@@ -4,6 +4,10 @@
 /// `gen.py` (`monday`). The week index has preparation weeks -4 to -1
 /// followed directly by main weeks 1 to 29. There is no week 0.
 ///
+/// The deload rhythm is coaching practice from the superseded triathlon
+/// plan; no published source supports every 4th week specifically. See
+/// `docs/sources/deload.md` and `docs/sources/open-decisions.md` (OD-3).
+///
 /// Days are plain calendar dates ([PlanDate]). Callers convert the clock
 /// with [PlanDate.fromLocal], so a UTC instant never shifts the day.
 library;
