@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
 import 'palette_choice.dart';
+import 'palette_sample.dart';
 import 'tokens.dart';
 
 /// Debug-only picker that redraws the whole app in one of [Palettes.all],
@@ -10,7 +11,9 @@ import 'tokens.dart';
 ///
 /// Each row shows the palette's name, its Wada combination number, the hex
 /// values of its colours and the WCAG contrast ratios of its accent in
-/// both modes. Switch the system dark mode to compare the other mode.
+/// both modes. The chosen row also shows a [PaletteSample] of the accent
+/// on common components. Switch the system dark mode to compare the other
+/// mode.
 ///
 /// Shown on the plan tab in debug builds only, next to the number preview.
 /// Delete it once the owner has picked a palette. The labels are developer
@@ -112,6 +115,10 @@ class _PaletteRow extends StatelessWidget {
               const SizedBox(height: Space.xs),
               for (final brightness in Brightness.values)
                 Text(_ratios(brightness), style: text.labelSmall),
+              if (selected) ...[
+                const SizedBox(height: Space.m),
+                const PaletteSample(),
+              ],
             ],
           ),
         ),
