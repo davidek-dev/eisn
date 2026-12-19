@@ -1,0 +1,164 @@
+# Open decisions: code vs. published guidance
+
+Every place found in EIS-39 where the plan rules differ from what the
+sources say, or where no source was found. The owner decides these; no
+rule or number in code has been changed. Details and citations are in the
+linked topic files.
+
+| ID | Topic |
+| --- | --- |
+| OD-1 | Week-over-week run volume in `mk.py` |
+| OD-2 | Single-session spikes in `mk.py` |
+| OD-3 | Fixed deload every 4th week |
+| OD-4 | Six run days a week from the restart |
+| OD-5 | Threshold pace fraction 0.88 |
+| OD-6 | Race pace factor 1.05 |
+| OD-7 | Stretching as the main-run follow-up |
+| OD-8 | Pain traffic light thresholds and 24 h check |
+| OD-9 | Agent-written and prep-level doses in the exercise library |
+| OD-10 | Missing contraindications in the exercise library |
+| OD-11 | The +10 % weekly safety limit itself |
+
+## OD-1: week-over-week run volume
+
+- **Current rule:** `mk.py` main and easy run tables. Run minutes go from
+  42 (18.11.-24.11.) to 60.5 (25.11.-01.12.), **+44 %**. Time in the
+  run/walk block goes from 118 to 132.5 min, +12 %.
+- **Evidence:** documented project limit is +10 % weekly. Nielsen 2014: a
+  trend to more distance-related injuries above +30 % in novices
+  (HR 1.59, P = .07). Damsted 2018: very limited evidence overall.
+  [`weekly-volume.md`](weekly-volume.md)
+- **Proposed change:** either cap run minutes per rolling 7 days at
+  +10 % (or at most +30 %), or define the +10 % rule on total time in the
+  block, which `mk.py` already nearly meets (+12 %).
+- **Impact:** a slower first month if capped on run minutes; the tables
+  `H`/`L` and the golden tests would change. Defining the rule on block
+  time changes no numbers.
+
+## OD-2: single-session spikes
+
+- **Current rule:** main run run-minutes 6, 8, 12, 12, 12, 14. Jumps of
+  +33 % and +50 % over the longest previous session.
+- **Evidence:** Frandsen 2025 (5205 runners): a session > 10 % longer
+  than the longest run in the last 30 days is linked to more overuse
+  injuries. Cohort was experienced runners and measured distance.
+  [`weekly-volume.md`](weekly-volume.md)
+- **Proposed change:** add a rule "no session more than 10 % above the
+  longest run of the last 30 days" to the plan engine, measured in run
+  minutes for run/walk sessions.
+- **Impact:** new domain rule and tests; `mk.py`-style tables would need
+  more, smaller steps. Extrapolates the study to beginners.
+
+## OD-3: fixed deload every 4th week
+
+- **Current rule:** `deloadWeeks = {4, 8, 12, 16, 20, 24}` from
+  `sessions.py` (superseded triathlon plan), listed as a safety limit in
+  `.claude/rules/domain.md`.
+- **Evidence:** deloading is "under-researched" and how to integrate it
+  "is unknown" (Bell 2023 Delphi). No source found for a fixed 3:1 rhythm
+  for runners. The 2-week taper length matches Bosquet 2007.
+  [`deload.md`](deload.md)
+- **Proposed change:** keep the 3:1 rhythm, but relabel it in docs as
+  coaching practice instead of science. Optionally allow a deload
+  triggered by the pain light or fatigue instead of only by calendar.
+- **Impact:** docs only if kept. A triggered deload is a new feature.
+
+## OD-4: six run days a week from the restart
+
+- **Current rule:** `generateRunWalkPlan`: every day except Friday.
+- **Evidence:** NHS Couch to 5K uses 3 runs a week "with rest days in
+  between"; the superseded triathlon plan also used 3. No source found
+  for 6 run/walk days a week for a beginner or restart.
+  [`run-walk-progression.md`](run-walk-progression.md)
+- **Proposed change:** owner confirms 6 days as a deliberate choice
+  (short easy days, as `mk.py` explains), or move to 3-4 run days with
+  walking or rest between.
+- **Impact:** if changed, the plan generator, its tests and the today
+  view change. Weekly volume would drop unless sessions get longer.
+
+## OD-5: threshold pace fraction 0.88
+
+- **Current rule:** `thresholdFraction = 0.88` (`gen_lib.py`,
+  `pace_model.dart`).
+- **Evidence:** a blog summary of *Daniels' Running Formula* puts T at
+  80-85 % of VO2max (80-86 % for lesser-trained runners). E (0.62-0.70)
+  and I (0.975) fall inside its ranges. No official table was read.
+  [`daniels-vdot.md`](daniels-vdot.md)
+- **Proposed change:** check the fraction against the book's VDOT table
+  (for example VDOT 50: reference gives T = 4:15 min/km). Keep 0.88 if it
+  matches; otherwise adjust.
+- **Impact:** threshold paces only; `mk.py` does not use paces, so no
+  effect on the current plan.
+
+## OD-6: race pace factor 1.05
+
+- **Current rule:** `racePaceSlowdown = 1.05`, half-marathon pace + 5 %
+  for the triathlon run.
+- **Evidence:** no source found. Author heuristic.
+  [`daniels-vdot.md`](daniels-vdot.md)
+- **Proposed change:** mark it as a heuristic in the code docs (done in
+  this issue), or drop it until a triathlon plan returns.
+- **Impact:** none on the current run plan.
+
+## OD-7: stretching as the main-run follow-up
+
+- **Current rule:** after a main run, 5 min static stretching (calf and
+  hip flexor, 2 x 30 s); after an easy run, 5 min strength.
+- **Evidence:** Lauersen 2014 meta-analysis: stretching has no injury
+  prevention effect (RR 0.963); strength (RR 0.315) and balance
+  (RR 0.550) do. The 2 x 30 s dose itself matches ACSM (60 s per stretch).
+  [`morning-routine.md`](morning-routine.md)
+- **Proposed change:** keep stretching for comfort, or replace the
+  main-run follow-up with strength/balance work.
+- **Impact:** follow-up exercise lists and tests in `run_walk_plan.dart`.
+
+## OD-8: pain traffic light thresholds and 24 h check
+
+- **Current rule:** continue at 0-2/10, stop at 3-4 or worsening, doctor
+  at 5+ / limping / bone point pain.
+- **Evidence:** the published pain-monitoring model (Silbernagel 2007, as
+  described by Habets 2021) allows up to 5/10 during activity if symptoms
+  settle within 24 h. It is a rehab model for Achilles tendinopathy. The
+  bone-pain rule has no source found.
+  [`pain-traffic-light.md`](pain-traffic-light.md)
+- **Proposed change:** keep the stricter thresholds; add the 24 h /
+  next-morning check ("pain the next morning higher than before: next
+  session walk only").
+- **Impact:** one more question in the future pain check-in; no change to
+  existing code (not implemented yet).
+
+## OD-9: exercise library doses
+
+- **Current rule:** `bird_dog` 2 x 8 per side and `lateral_band_walk`
+  2 x 15 per side have no reference dose (agent-written).
+  `goblet_squat` and `romanian_deadlift` default to 2 x 12, the prep and
+  deload dose, while normal main weeks use 3 x 12.
+- **Evidence:** no source for these numbers; reference has no dose for
+  the first two. [`exercises.md`](exercises.md)
+- **Proposed change:** owner sets the two missing doses; decide whether
+  library defaults should be the main-week dose.
+- **Impact:** `assets/exercises/exercises.json` only.
+
+## OD-10: missing contraindications
+
+- **Current rule:** 31 of 32 exercises have no contraindications.
+- **Evidence:** none read; the reference has none except for jumps.
+  [`exercises.md`](exercises.md)
+- **Proposed change:** owner reviews at least the loaded exercises
+  (Bulgarian split squat, step-up, Romanian deadlift, goblet squat) and
+  adds the pain traffic light as a general rule for all exercises.
+- **Impact:** content only.
+
+## OD-11: the +10 % weekly safety limit itself
+
+- **Current rule:** `.claude/rules/domain.md` treats "max +10 % weekly
+  volume" as a non-configurable safety limit. It is not implemented.
+- **Evidence:** the 10 % rule failed in an RCT (Buist 2008); the
+  week-to-week ratio showed no link with injury in the largest cohort
+  (Frandsen 2025); the session-level spike did.
+  [`weekly-volume.md`](weekly-volume.md)
+- **Proposed change:** keep +10 % weekly as a conservative cap, but add
+  the single-session rule (OD-2), and state in docs that the weekly
+  number is convention, not evidence.
+- **Impact:** wording in `domain.md`, `README.md`, `reviewer.md`; the
+  rule engine (not built yet) checks both.

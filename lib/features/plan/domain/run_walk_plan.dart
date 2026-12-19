@@ -2,8 +2,11 @@
 ///
 /// Ported from `tool/reference/plan_generator/mk.py` (plan 18.11. to
 /// 01.12.2026). The run/walk method follows Galloway, *The Run-Walk-Run
-/// Method* (2016), see `docs/sources/README.md`; the intervals themselves
-/// are the reference's numbers.
+/// Method* (2016); the intervals themselves are the reference's numbers
+/// and have no published source. Evidence and gaps (6 run days a week,
+/// week-over-week and single-session progression) are in
+/// `docs/sources/run-walk-progression.md`, `docs/sources/weekly-volume.md`
+/// and `docs/sources/open-decisions.md` (OD-1, OD-2, OD-4, OD-7).
 library;
 
 import 'exercise_dose.dart';

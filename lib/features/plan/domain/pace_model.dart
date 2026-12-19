@@ -1,9 +1,12 @@
 /// Running pace model after Daniels and Gilbert (VDOT).
 ///
 /// Ported from `vdot_from`, `pace_for_frac`, `race_time` and `run_paces` in
-/// `tool/reference/plan_generator/gen_lib.py`. The formulas and the
-/// intensity fractions are from Daniels, *Daniels' Running Formula*, 4th ed.,
-/// Human Kinetics, 2021 (see `docs/sources/README.md`). The Python reference
+/// `tool/reference/plan_generator/gen_lib.py`. The formulas go back to
+/// Daniels and Gilbert, *Oxygen Power* (1979), and the system to Daniels,
+/// *Daniels' Running Formula*, 4th ed., Human Kinetics, 2021. What has been
+/// checked against which source (oxygen cost verified; threshold fraction
+/// and race pace factor open) is in `docs/sources/daniels-vdot.md` and
+/// `docs/sources/open-decisions.md` (OD-5, OD-6). The Python reference
 /// wins when the two disagree.
 library;
 
@@ -23,6 +26,9 @@ const double intervalFraction = 0.975;
 
 /// Race pace for brick and race runs is this much slower than an all-out
 /// half marathon (reference: "ca. 5 % langsamer als offener HM").
+///
+/// A heuristic of the reference author with no published source, see
+/// `docs/sources/daniels-vdot.md`.
 const double racePaceSlowdown = 1.05;
 
 const double _fiveKmMeters = 5000;

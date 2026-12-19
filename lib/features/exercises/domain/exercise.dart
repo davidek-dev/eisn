@@ -79,6 +79,9 @@ final class HoldDosage extends Dosage {
 
 /// One exercise from the library: what it is, how to do it and its default
 /// dose. Immutable. The text is content data (English), not UI chrome.
+///
+/// Where each dose, cue and target in the seed library comes from, and
+/// which ones still need an owner check, is in `docs/sources/exercises.md`.
 final class Exercise {
   Exercise({
     required this.id,
