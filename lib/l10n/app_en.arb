@@ -59,5 +59,495 @@
         "example": "40"
       }
     }
+  },
+  "galleryOpen": "component gallery",
+  "@galleryOpen": {
+    "description": "Debug-only button on the plan tab that opens the component gallery."
+  },
+  "galleryTitle": "gallery",
+  "@galleryTitle": {
+    "description": "Title of the debug-only component gallery."
+  },
+  "gallerySectionCards": "cards and tiles",
+  "@gallerySectionCards": {
+    "description": "Heading of the card and metric tile section in the debug gallery."
+  },
+  "gallerySectionButtons": "buttons",
+  "@gallerySectionButtons": {
+    "description": "Heading of the button section in the debug gallery."
+  },
+  "gallerySectionChips": "chips",
+  "@gallerySectionChips": {
+    "description": "Heading of the chip section in the debug gallery."
+  },
+  "gallerySectionRows": "session rows",
+  "@gallerySectionRows": {
+    "description": "Heading of the session row section in the debug gallery."
+  },
+  "gallerySectionSheet": "bottom sheet",
+  "@gallerySectionSheet": {
+    "description": "Heading of the bottom sheet section in the debug gallery."
+  },
+  "gallerySectionNumbers": "number styles",
+  "@gallerySectionNumbers": {
+    "description": "Heading of the number style samples in the debug gallery."
+  },
+  "galleryCardBody": "a card holds one piece of content",
+  "@galleryCardBody": {
+    "description": "Sample text inside a card in the debug gallery."
+  },
+  "galleryMetricPace": "pace",
+  "@galleryMetricPace": {
+    "description": "Sample metric label in the debug gallery."
+  },
+  "galleryMetricDistance": "distance",
+  "@galleryMetricDistance": {
+    "description": "Sample metric label in the debug gallery."
+  },
+  "galleryUnitPace": "/km",
+  "@galleryUnitPace": {
+    "description": "Sample pace unit in the debug gallery."
+  },
+  "galleryUnitDistance": "km",
+  "@galleryUnitDistance": {
+    "description": "Sample distance unit in the debug gallery."
+  },
+  "galleryPrimary": "start session",
+  "@galleryPrimary": {
+    "description": "Sample primary button label in the debug gallery."
+  },
+  "gallerySecondary": "skip",
+  "@gallerySecondary": {
+    "description": "Sample secondary button label in the debug gallery."
+  },
+  "galleryDisabled": "disabled",
+  "@galleryDisabled": {
+    "description": "Sample label of a disabled control in the debug gallery."
+  },
+  "galleryChipEasy": "easy",
+  "@galleryChipEasy": {
+    "description": "Sample chip label in the debug gallery."
+  },
+  "galleryChipTempo": "tempo",
+  "@galleryChipTempo": {
+    "description": "Sample chip label in the debug gallery."
+  },
+  "galleryChipLong": "long run",
+  "@galleryChipLong": {
+    "description": "Sample chip label in the debug gallery."
+  },
+  "galleryRowTitle": "easy run",
+  "@galleryRowTitle": {
+    "description": "Sample session title in the debug gallery."
+  },
+  "galleryRowTitleDone": "strength a",
+  "@galleryRowTitleDone": {
+    "description": "Sample completed session title in the debug gallery."
+  },
+  "galleryRowSubtitle": "40 min",
+  "@galleryRowSubtitle": {
+    "description": "Sample session subtitle in the debug gallery."
+  },
+  "galleryOpenSheet": "open sheet",
+  "@galleryOpenSheet": {
+    "description": "Button that opens a sample bottom sheet in the debug gallery."
+  },
+  "gallerySheetTitle": "log a session",
+  "@gallerySheetTitle": {
+    "description": "Title inside the sample bottom sheet in the debug gallery."
+  },
+  "galleryClose": "close",
+  "@galleryClose": {
+    "description": "Button that closes the sample bottom sheet in the debug gallery."
+  },
+  "gallerySectionAppBar": "glass app bar",
+  "@gallerySectionAppBar": {
+    "description": "Heading of the glass app bar section in the debug gallery."
+  },
+  "galleryAppBarNote": "the bar at the top is the glass app bar: scroll to see content blur behind it",
+  "@galleryAppBarNote": {
+    "description": "Explains in the debug gallery that the app bar at the top is the frosted glass app bar sample."
+  },
+  "commonLoading": "loading",
+  "@commonLoading": {
+    "description": "Screen reader label for a loading indicator and for a button that is busy."
+  },
+  "commonRemove": "remove",
+  "@commonRemove": {
+    "description": "Screen reader label of the remove action on an input chip."
+  },
+  "commonTrendUp": "up",
+  "@commonTrendUp": {
+    "description": "Screen reader word for an increasing metric."
+  },
+  "commonTrendDown": "down",
+  "@commonTrendDown": {
+    "description": "Screen reader word for a decreasing metric."
+  },
+  "commonTrendFlat": "unchanged",
+  "@commonTrendFlat": {
+    "description": "Screen reader word for a metric that did not change."
+  },
+  "galleryWordFilled": "filled",
+  "@galleryWordFilled": {
+    "description": "Gallery sample word naming a component variant or state: filled."
+  },
+  "galleryWordTonal": "tonal",
+  "@galleryWordTonal": {
+    "description": "Gallery sample word naming a component variant or state: tonal."
+  },
+  "galleryWordOutlined": "outlined",
+  "@galleryWordOutlined": {
+    "description": "Gallery sample word naming a component variant or state: outlined."
+  },
+  "galleryWordText": "text",
+  "@galleryWordText": {
+    "description": "Gallery sample word naming a component variant or state: text."
+  },
+  "galleryWordDestructive": "destructive",
+  "@galleryWordDestructive": {
+    "description": "Gallery sample word naming a component variant or state: destructive."
+  },
+  "galleryWordSmall": "small",
+  "@galleryWordSmall": {
+    "description": "Gallery sample word naming a component variant or state: small."
+  },
+  "galleryWordRegular": "regular",
+  "@galleryWordRegular": {
+    "description": "Gallery sample word naming a component variant or state: regular."
+  },
+  "galleryWordLarge": "large",
+  "@galleryWordLarge": {
+    "description": "Gallery sample word naming a component variant or state: large."
+  },
+  "galleryWordIcon": "icon",
+  "@galleryWordIcon": {
+    "description": "Gallery sample word naming a component variant or state: icon."
+  },
+  "galleryWordFilter": "filter",
+  "@galleryWordFilter": {
+    "description": "Gallery sample word naming a component variant or state: filter."
+  },
+  "galleryWordInput": "input",
+  "@galleryWordInput": {
+    "description": "Gallery sample word naming a component variant or state: input."
+  },
+  "galleryWordAssist": "assist",
+  "@galleryWordAssist": {
+    "description": "Gallery sample word naming a component variant or state: assist."
+  },
+  "galleryWordGlass": "glass",
+  "@galleryWordGlass": {
+    "description": "Gallery sample word naming a component variant or state: glass."
+  },
+  "galleryWordSelected": "selected",
+  "@galleryWordSelected": {
+    "description": "Gallery sample word naming a component variant or state: selected."
+  },
+  "galleryWordCompact": "compact",
+  "@galleryWordCompact": {
+    "description": "Gallery sample word naming a component variant or state: compact."
+  },
+  "galleryWordDotted": "dotted bar",
+  "@galleryWordDotted": {
+    "description": "Gallery sample word naming a component variant or state: dotted."
+  },
+  "galleryWordSkipped": "skipped",
+  "@galleryWordSkipped": {
+    "description": "Gallery sample word naming a component variant or state: skipped."
+  },
+  "galleryWordRest": "rest",
+  "@galleryWordRest": {
+    "description": "Gallery sample word naming a component variant or state: rest."
+  },
+  "galleryWordChoice": "choice",
+  "@galleryWordChoice": {
+    "description": "Gallery sample word naming a component variant or state: choice."
+  },
+  "galleryUnitBpm": "bpm",
+  "@galleryUnitBpm": {
+    "description": "Sample heart rate unit in the debug gallery."
+  },
+  "gallerySectionTiles": "metric tiles",
+  "@gallerySectionTiles": {
+    "description": "Heading of the metric tile section in the debug gallery."
+  },
+  "commonDecrease": "decrease",
+  "@commonDecrease": {
+    "description": "Screen reader label of the minus button of a number stepper."
+  },
+  "commonIncrease": "increase",
+  "@commonIncrease": {
+    "description": "Screen reader label of the plus button of a number stepper."
+  },
+  "commonClear": "clear",
+  "@commonClear": {
+    "description": "Screen reader label of the button that clears a search field."
+  },
+  "gallerySectionForm": "form controls",
+  "@gallerySectionForm": {
+    "description": "Heading of the form controls section in the debug gallery."
+  },
+  "galleryWordSwitch": "switch",
+  "@galleryWordSwitch": {
+    "description": "Gallery sample label: switch."
+  },
+  "galleryWordCheckbox": "checkbox",
+  "@galleryWordCheckbox": {
+    "description": "Gallery sample label: checkbox."
+  },
+  "galleryWordRadio": "radio",
+  "@galleryWordRadio": {
+    "description": "Gallery sample label: radio."
+  },
+  "galleryWordMixed": "mixed",
+  "@galleryWordMixed": {
+    "description": "Gallery sample label: mixed."
+  },
+  "galleryWordSets": "sets",
+  "@galleryWordSets": {
+    "description": "Gallery sample label: sets."
+  },
+  "galleryWordSlider": "slider",
+  "@galleryWordSlider": {
+    "description": "Gallery sample label: slider."
+  },
+  "galleryWordRange": "range",
+  "@galleryWordRange": {
+    "description": "Gallery sample label: range."
+  },
+  "galleryWordSegmented": "segmented",
+  "@galleryWordSegmented": {
+    "description": "Gallery sample label: segmented."
+  },
+  "galleryFieldLabel": "name",
+  "@galleryFieldLabel": {
+    "description": "Sample text field label in the debug gallery."
+  },
+  "galleryFieldHint": "what is it called",
+  "@galleryFieldHint": {
+    "description": "Sample text field hint in the debug gallery."
+  },
+  "galleryFieldHelper": "shown under the field",
+  "@galleryFieldHelper": {
+    "description": "Sample text field helper text in the debug gallery."
+  },
+  "galleryFieldError": "this is required",
+  "@galleryFieldError": {
+    "description": "Sample text field error message in the debug gallery."
+  },
+  "gallerySearchLabel": "search exercises",
+  "@gallerySearchLabel": {
+    "description": "Sample search field label in the debug gallery."
+  },
+  "commonClose": "close",
+  "@commonClose": {
+    "description": "Screen reader label of a close button, for example on a banner."
+  },
+  "commonBannerInfo": "info",
+  "@commonBannerInfo": {
+    "description": "Spoken prefix of an informational banner. The banner also shows an icon."
+  },
+  "commonBannerSuccess": "success",
+  "@commonBannerSuccess": {
+    "description": "Spoken prefix of a success banner. The banner also shows an icon."
+  },
+  "commonBannerWarning": "warning",
+  "@commonBannerWarning": {
+    "description": "Spoken prefix of a warning banner. The banner also shows an icon."
+  },
+  "commonBannerError": "error",
+  "@commonBannerError": {
+    "description": "Spoken prefix of an error banner. The banner also shows an icon."
+  },
+  "gallerySectionFeedback": "feedback and progress",
+  "@gallerySectionFeedback": {
+    "description": "Heading of the feedback and progress section in the debug gallery."
+  },
+  "galleryBannerTitle": "heads up",
+  "@galleryBannerTitle": {
+    "description": "Sample banner title in the debug gallery."
+  },
+  "galleryBannerMessage": "a short message that wraps over more than one line when it is long",
+  "@galleryBannerMessage": {
+    "description": "Sample banner message in the debug gallery."
+  },
+  "galleryEmptyTitle": "nothing here yet",
+  "@galleryEmptyTitle": {
+    "description": "Sample empty state title in the debug gallery."
+  },
+  "galleryEmptyBody": "add a session and it shows up here",
+  "@galleryEmptyBody": {
+    "description": "Sample empty state body in the debug gallery."
+  },
+  "galleryEmptyAction": "add one",
+  "@galleryEmptyAction": {
+    "description": "Sample empty state button label in the debug gallery."
+  },
+  "galleryShowToast": "show toast",
+  "@galleryShowToast": {
+    "description": "Button that shows a sample toast in the debug gallery."
+  },
+  "galleryToastMessage": "session saved",
+  "@galleryToastMessage": {
+    "description": "Sample toast message in the debug gallery."
+  },
+  "galleryToastAction": "undo",
+  "@galleryToastAction": {
+    "description": "Sample toast action label in the debug gallery."
+  },
+  "galleryShowDialog": "show dialog",
+  "@galleryShowDialog": {
+    "description": "Button that shows a sample confirm dialog in the debug gallery."
+  },
+  "galleryShowDestructive": "show destructive dialog",
+  "@galleryShowDestructive": {
+    "description": "Button that shows a sample destructive dialog in the debug gallery."
+  },
+  "galleryDialogTitle": "delete this session",
+  "@galleryDialogTitle": {
+    "description": "Sample dialog title in the debug gallery."
+  },
+  "galleryDialogBody": "this cannot be undone",
+  "@galleryDialogBody": {
+    "description": "Sample dialog body in the debug gallery."
+  },
+  "galleryConfirm": "confirm",
+  "@galleryConfirm": {
+    "description": "Sample dialog confirm button in the debug gallery."
+  },
+  "galleryCancel": "cancel",
+  "@galleryCancel": {
+    "description": "Sample dialog cancel button in the debug gallery."
+  },
+  "galleryDelete": "delete",
+  "@galleryDelete": {
+    "description": "Sample destructive dialog confirm button in the debug gallery."
+  },
+  "galleryWordTooltip": "tooltip",
+  "@galleryWordTooltip": {
+    "description": "Gallery sample label for the tooltip: tooltip."
+  },
+  "galleryTooltipMessage": "a short hint",
+  "@galleryTooltipMessage": {
+    "description": "Sample tooltip text in the debug gallery."
+  },
+  "galleryWordProgress": "progress",
+  "@galleryWordProgress": {
+    "description": "Gallery sample label for progress indicators: progress."
+  },
+  "galleryWordSkeleton": "skeleton",
+  "@galleryWordSkeleton": {
+    "description": "Gallery sample label for the skeleton placeholder: skeleton."
+  },
+  "galleryWordLoader": "loader",
+  "@galleryWordLoader": {
+    "description": "Gallery sample label for the dot loader: loader."
+  },
+  "commonPainGreen": "no pain",
+  "@commonPainGreen": {
+    "description": "Pain traffic light, green level: no pain. Shown next to the green dot."
+  },
+  "commonPainAmber": "some pain",
+  "@commonPainAmber": {
+    "description": "Pain traffic light, amber level: some pain, be careful. Shown next to the amber dot."
+  },
+  "commonPainRed": "stop",
+  "@commonPainRed": {
+    "description": "Pain traffic light, red level: stop the activity. Shown next to the red dot."
+  },
+  "gallerySectionLayout": "navigation and layout",
+  "@gallerySectionLayout": {
+    "description": "Heading of the navigation and layout section in the debug gallery."
+  },
+  "galleryTabOne": "week",
+  "@galleryTabOne": {
+    "description": "Sample tab label in the debug gallery."
+  },
+  "galleryTabTwo": "month",
+  "@galleryTabTwo": {
+    "description": "Sample tab label in the debug gallery."
+  },
+  "galleryTabThree": "year",
+  "@galleryTabThree": {
+    "description": "Sample tab label in the debug gallery."
+  },
+  "galleryListTitle": "training zones",
+  "@galleryListTitle": {
+    "description": "Sample list tile title in the debug gallery."
+  },
+  "galleryListSubtitle": "heart rate and pace",
+  "@galleryListSubtitle": {
+    "description": "Sample list tile subtitle in the debug gallery."
+  },
+  "galleryHeaderTitle": "this week",
+  "@galleryHeaderTitle": {
+    "description": "Sample section header title in the debug gallery."
+  },
+  "galleryHeaderAction": "see all",
+  "@galleryHeaderAction": {
+    "description": "Sample section header action in the debug gallery."
+  },
+  "galleryPersonName": "david lech",
+  "@galleryPersonName": {
+    "description": "Sample person name for the avatar in the debug gallery."
+  },
+  "galleryWordPain": "pain traffic light",
+  "@galleryWordPain": {
+    "description": "Gallery sample label for the pain traffic light."
+  },
+  "galleryWordAvatar": "avatar",
+  "@galleryWordAvatar": {
+    "description": "Gallery sample label for the avatar."
+  },
+  "galleryWordBadge": "badge",
+  "@galleryWordBadge": {
+    "description": "Gallery sample label for the badge."
+  },
+  "galleryWordDivider": "divider",
+  "@galleryWordDivider": {
+    "description": "Gallery sample label for the divider."
+  },
+  "commonSessionSkipped": "skipped",
+  "@commonSessionSkipped": {
+    "description": "Spoken state of a session row that was skipped on purpose."
+  },
+  "commonSessionRest": "rest day",
+  "@commonSessionRest": {
+    "description": "Spoken state of a session row that is a rest day."
+  },
+  "commonPainWithLabel": "{level}, {label}",
+  "@commonPainWithLabel": {
+    "description": "Pain traffic light with a custom note: the level word followed by the note.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "stop"
+      },
+      "label": {
+        "type": "String",
+        "example": "left knee"
+      }
+    }
+  },
+  "commonIncreaseNamed": "increase {name}",
+  "@commonIncreaseNamed": {
+    "description": "Screen reader label of the plus button of a number stepper that has a name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "sets"
+      }
+    }
+  },
+  "commonDecreaseNamed": "decrease {name}",
+  "@commonDecreaseNamed": {
+    "description": "Screen reader label of the minus button of a number stepper that has a name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "sets"
+      }
+    }
   }
 }

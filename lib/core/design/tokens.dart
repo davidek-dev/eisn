@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Color;
+import 'dart:ui' show Brightness, Color;
 
 /// Color tokens. Three colour roles from Sanzo Wada's combination 332
 /// (coral), everything else is neutral.
@@ -86,6 +86,47 @@ abstract final class Sizes {
 
   /// Thin line for the glass edge.
   static const double hairline = 0.75;
+
+  /// Side of the checkbox square in a session row.
+  static const double checkbox = Space.l;
+
+  /// Stroke of the check mark and of outlines on controls.
+  static const double controlStroke = 1.5;
+
+  /// Dot of the pulsing loader and of the dotted progress bar.
+  static const double loaderDot = Space.m;
+  static const double progressDot = Space.s;
+
+  /// Thin track of linear progress bars and sliders.
+  static const double progressTrack = Space.xs;
+
+  /// Switch: track and thumb.
+  static const double switchWidth = Space.xl + Space.m;
+  static const double switchHeight = Space.l + Space.s;
+  static const double switchThumb = Space.l;
+
+  /// Progress ring: outer size and stroke.
+  static const double ringSize = Space.xxl;
+  static const double ringStroke = Space.xs;
+
+  /// Avatar and empty-state icon.
+  static const double avatar = Space.xl + Space.s;
+  static const double emptyIcon = Space.xxl;
+
+  /// Opacity of the press and drag overlay on sliders.
+  static const double overlayOpacity = 0.12;
+
+  /// Largest text scale of a toolbar title. The toolbar has a fixed height,
+  /// so beyond this the title would not fit; body content still scales to
+  /// 200 %.
+  static const double toolbarTitleMaxScale = 1.5;
+
+  /// Small glyphs inside chips, rows and banners.
+  static const double glyph = Space.m + Space.xxs;
+
+  /// Drag handle of a bottom sheet.
+  static const double sheetHandleWidth = Space.xl;
+  static const double sheetHandleHeight = Space.xs;
 }
 
 /// Frosted glass for the floating navigation bar.
@@ -208,4 +249,31 @@ abstract final class Tracking {
   static const double none = 0;
   static const double body = 0.2;
   static const double label = 0.8;
+}
+
+/// Levels of the pain traffic light.
+enum EisnSignalLevel { green, amber, red }
+
+/// The only place that holds the three signal colours of the pain traffic
+/// light (EIS-13). They are not part of the accent, secondary and tertiary
+/// roles and are used for the indicator dot only: the level is always also
+/// written as text, never carried by colour alone. Each colour keeps at
+/// least 3:1 against the background and the surface of its mode, which
+/// `test/core/design/components/signal_colors_test.dart` checks.
+abstract final class EisnSignal {
+  static const Color darkGreen = Color(0xFF5BC389);
+  static const Color darkAmber = Color(0xFFF0B24A);
+  static const Color darkRed = Color(0xFFFF6B6B);
+  static const Color lightGreen = Color(0xFF2E7D4F);
+  static const Color lightAmber = Color(0xFF9A5B00);
+  static const Color lightRed = Color(0xFFC62828);
+
+  static Color of(Brightness brightness, EisnSignalLevel level) {
+    final dark = brightness == Brightness.dark;
+    return switch (level) {
+      EisnSignalLevel.green => dark ? darkGreen : lightGreen,
+      EisnSignalLevel.amber => dark ? darkAmber : lightAmber,
+      EisnSignalLevel.red => dark ? darkRed : lightRed,
+    };
+  }
 }
