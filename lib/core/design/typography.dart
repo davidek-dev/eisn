@@ -38,7 +38,8 @@ abstract final class DotMatrix {
       FontVariation('wght', weight.value.toDouble()),
       const FontVariation('ROND', roundness),
     ],
-    fontFeatures: const [FontFeature.tabularFigures()],
+    // No `tabularFigures()`: Doto has no GSUB table, so the feature has no
+    // effect. Its digits all have the same advance width (600 units).
     height: Leading.display,
     letterSpacing: Tracking.none,
     color: color,
@@ -50,8 +51,8 @@ abstract final class DotMatrix {
 ///
 /// [large] and [small] use the [DotMatrix] face. [display] uses the thin
 /// text face instead, because dot-matrix digits lose legibility at hero
-/// sizes. All three use tabular figures so digits do not jump as values
-/// change.
+/// sizes. Digits do not jump as values change: [display] asks for tabular
+/// figures, and the [DotMatrix] digits share one width by design.
 ///
 /// Read them with `NumberTheme.of(context)`.
 @immutable
