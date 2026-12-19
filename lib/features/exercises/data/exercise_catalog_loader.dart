@@ -29,7 +29,9 @@ class ExerciseCatalogLoader {
 /// Expected shape: `{"exercises": [{id, name, category, target, cues,
 /// dosage: {sets, reps | holdSeconds, perSide?}, contraindications}]}`.
 /// Throws [FormatException] naming the offending entry if anything is
-/// missing, mistyped or violates a domain rule.
+/// missing, mistyped, unknown (a key at any level that is not part of the
+/// shape, usually a typo) or violates a domain rule, and if the library
+/// has no exercises.
 ExerciseCatalog decodeExerciseCatalog(String source) {
   final Object? document;
   try {
@@ -38,6 +40,10 @@ ExerciseCatalog decodeExerciseCatalog(String source) {
     throw FormatException('exercise library is not valid JSON: ${e.message}');
   }
   if (document case {'exercises': final List<Object?> entries}) {
+    _rejectUnknownKeys(document, _rootKeys, 'exercise library');
+    if (entries.isEmpty) {
+      throw const FormatException('exercise library has no exercises');
+    }
     final exercises = <Exercise>[];
     for (var i = 0; i < entries.length; i++) {
       exercises.add(_decodeEntry(entries[i], i));
@@ -55,7 +61,43 @@ ExerciseCatalog decodeExerciseCatalog(String source) {
   );
 }
 
+const _rootKeys = {'exercises'};
+const _exerciseKeys = {
+  'id',
+  'name',
+  'category',
+  'target',
+  'cues',
+  'dosage',
+  'contraindications',
+};
+const _dosageKeys = {'sets', 'reps', 'holdSeconds', 'perSide'};
+
+/// Map patterns accept extra keys, so a misspelled optional key would be
+/// dropped silently. This makes every unknown key an error.
+void _rejectUnknownKeys(
+  Map<Object?, Object?> json,
+  Set<String> known,
+  String where,
+) {
+  for (final key in json.keys) {
+    if (!known.contains(key)) {
+      throw FormatException('$where has unknown key "$key"');
+    }
+  }
+}
+
 Exercise _decodeEntry(Object? entry, int index) {
+  if (entry is Map<String, Object?>) {
+    final label = switch (entry['id']) {
+      final String id => 'exercise #$index ("$id")',
+      _ => 'exercise #$index',
+    };
+    _rejectUnknownKeys(entry, _exerciseKeys, label);
+    if (entry['dosage'] case final Map<String, Object?> dosage) {
+      _rejectUnknownKeys(dosage, _dosageKeys, '$label dosage');
+    }
+  }
   if (entry case {
     'id': final String id,
     'name': final String name,
