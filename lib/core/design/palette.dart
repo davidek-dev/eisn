@@ -125,7 +125,136 @@ abstract final class Palettes {
     ],
   );
 
-  static const List<AccentPalette> candidates = [ember, lagoon, coral];
+  /// Combination 120: pale pink at night, a deep Pompeian red by day.
+  static const AccentPalette cameo = AccentPalette(
+    name: 'cameo',
+    combination: 120,
+    dark: NamedColor('Cameo Pink', Color(0xFFE0B3B6)),
+    light: NamedColor('Pompeian Red', Color(0xFFAB2439)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+  );
+
+  /// Combination 277: a vivid pink and a rose purple.
+  static const AccentPalette spinel = AccentPalette(
+    name: 'spinel',
+    combination: 277,
+    dark: NamedColor('Spinel Red', Color(0xFFF27291)),
+    light: NamedColor('Rosolanc Purple', Color(0xFFB73F74)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+    companions: [
+      NamedColor('Olive', Color(0xFF837E31)),
+      NamedColor('Dull Violet Black', Color(0xFF1E0E3F)),
+    ],
+  );
+
+  /// Combination 337: a muted mauve.
+  static const AccentPalette laelia = AccentPalette(
+    name: 'laelia',
+    combination: 337,
+    dark: NamedColor('Laelia Pink', Color(0xFFCA92A8)),
+    light: NamedColor('Violet Carmine', Color(0xFF713B4C)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+    companions: [
+      NamedColor('Vistoris Lake', Color(0xFF6D4145)),
+      NamedColor('Black', Color(0xFF111314)),
+    ],
+  );
+
+  /// Combination 284: a bright sea green and a deep green.
+  static const AccentPalette sea = AccentPalette(
+    name: 'sea',
+    combination: 284,
+    dark: NamedColor('Sea Green', Color(0xFF00B49B)),
+    light: NamedColor('Dusky Green', Color(0xFF004F46)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+    companions: [
+      NamedColor('Eugenia Red | A', Color(0xFFE2625E)),
+      NamedColor('Apricot Yellow', Color(0xFFFFDD00)),
+    ],
+  );
+
+  /// Combination 281: a green teal at night, the lagoon blue by day.
+  static const AccentPalette benzol = AccentPalette(
+    name: 'benzol',
+    combination: 281,
+    dark: NamedColor('Benzol Green', Color(0xFF00978D)),
+    light: NamedColor('Antwarp Blue', Color(0xFF007190)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+    companions: [
+      NamedColor('Pale Lemon Yellow', Color(0xFFFFEFAE)),
+      NamedColor('Cobalt Green', Color(0xFF96D1AA)),
+    ],
+  );
+
+  /// Combination 49: an icy blue at night, a clear blue by day.
+  static const AccentPalette frost = AccentPalette(
+    name: 'frost',
+    combination: 49,
+    dark: NamedColor("Pale King's Blue", Color(0xFFA7D4E4)),
+    light: NamedColor('Blue', Color(0xFF006EB8)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+  );
+
+  /// Combination 67: a soft blue and a dark navy.
+  static const AccentPalette olympic = AccentPalette(
+    name: 'olympic',
+    combination: 67,
+    dark: NamedColor('Olympic Blue', Color(0xFF5A82B3)),
+    light: NamedColor('Dark Tyrian Blue', Color(0xFF12354E)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+  );
+
+  /// Combination 288: a golden orange and sepia.
+  static const AccentPalette amber = AccentPalette(
+    name: 'amber',
+    combination: 288,
+    dark: NamedColor('Yellow Orange', Color(0xFFF99D1B)),
+    light: NamedColor('Sepia', Color(0xFF644B1E)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+    companions: [
+      NamedColor('Taupe Brown', Color(0xFF7A4456)),
+      NamedColor('Black', Color(0xFF111314)),
+    ],
+  );
+
+  /// Combination 328: a soft apricot and brick red.
+  static const AccentPalette apricot = AccentPalette(
+    name: 'apricot',
+    combination: 328,
+    dark: NamedColor('Apricot Orange', Color(0xFFF68C50)),
+    light: NamedColor('Brick Red', Color(0xFFA84222)),
+    darkOnPrimary: EisnColors.darkBackground,
+    lightOnPrimary: EisnColors.lightBackground,
+    companions: [
+      NamedColor('Vandyke Brown', Color(0xFF4B3317)),
+      NamedColor('Light Porcelain Green', Color(0xFF00908A)),
+    ],
+  );
+
+  /// Grouped by hue: the owner's favourites coral and lagoon lead their
+  /// groups.
+  static const List<AccentPalette> candidates = [
+    coral,
+    cameo,
+    spinel,
+    laelia,
+    lagoon,
+    benzol,
+    sea,
+    frost,
+    olympic,
+    ember,
+    apricot,
+    amber,
+  ];
 
   /// [current] first, then the [candidates].
   static const List<AccentPalette> all = [current, ...candidates];

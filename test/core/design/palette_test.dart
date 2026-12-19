@@ -38,11 +38,48 @@ void main() {
       expect(Palettes.coral.light.color, const Color(0xFFCB2F43));
     });
 
-    test('every candidate names its combination and companions', () {
-      expect(Palettes.candidates, hasLength(3));
+    // (name, combination, dark colour, dark hex, light colour, light hex)
+    const sources = [
+      ('cameo', 120, 'Cameo Pink', 0xFFE0B3B6, 'Pompeian Red', 0xFFAB2439),
+      ('spinel', 277, 'Spinel Red', 0xFFF27291, 'Rosolanc Purple', 0xFFB73F74),
+      ('laelia', 337, 'Laelia Pink', 0xFFCA92A8, 'Violet Carmine', 0xFF713B4C),
+      ('sea', 284, 'Sea Green', 0xFF00B49B, 'Dusky Green', 0xFF004F46),
+      ('benzol', 281, 'Benzol Green', 0xFF00978D, 'Antwarp Blue', 0xFF007190),
+      ('frost', 49, "Pale King's Blue", 0xFFA7D4E4, 'Blue', 0xFF006EB8),
+      (
+        'olympic',
+        67,
+        'Olympic Blue',
+        0xFF5A82B3,
+        'Dark Tyrian Blue',
+        0xFF12354E,
+      ),
+      ('amber', 288, 'Yellow Orange', 0xFFF99D1B, 'Sepia', 0xFF644B1E),
+      ('apricot', 328, 'Apricot Orange', 0xFFF68C50, 'Brick Red', 0xFFA84222),
+    ];
+    for (final (name, combination, darkName, darkHex, lightName, lightHex)
+        in sources) {
+      test('$name is combination $combination', () {
+        final palette = Palettes.candidates.singleWhere((p) => p.name == name);
+        expect(palette.combination, combination);
+        expect(palette.dark, NamedColor(darkName, Color(darkHex)));
+        expect(palette.light, NamedColor(lightName, Color(lightHex)));
+      });
+    }
+
+    test('every candidate is its own combination', () {
+      expect(Palettes.candidates, hasLength(12));
+      final names = {for (final p in Palettes.candidates) p.name};
+      final combinations = {for (final p in Palettes.candidates) p.combination};
+      expect(names, hasLength(Palettes.candidates.length));
+      expect(combinations, hasLength(Palettes.candidates.length));
       for (final palette in Palettes.candidates) {
         expect(palette.combination, inInclusiveRange(1, 348));
-        expect(palette.companions, isNotEmpty);
+        // The lighter colour of the combination goes to dark mode.
+        expect(
+          palette.dark.color.computeLuminance(),
+          greaterThan(palette.light.color.computeLuminance()),
+        );
       }
       expect(Palettes.all.first, Palettes.current);
     });
