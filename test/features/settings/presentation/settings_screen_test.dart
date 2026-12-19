@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/palette.dart';
 import 'package:eisn/core/design/theme.dart';
@@ -130,6 +132,23 @@ void main() {
         greaterThanOrEqualTo(Sizes.tapTarget),
         reason: palette.id,
       );
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('the group has no tap action, each row keeps label and tap', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    final group = tester.getSemantics(find.bySemanticsLabel('colour themes'));
+    expect(group.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+    for (final palette in Palettes.all) {
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(palette.id))
+          .getSemanticsData();
+      expect(data.hasAction(SemanticsAction.tap), isTrue, reason: palette.id);
     }
     semantics.dispose();
   });

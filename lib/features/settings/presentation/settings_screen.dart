@@ -90,6 +90,7 @@ class _PaletteList extends ConsumerWidget {
                 ),
                 // The dots are part of the row: tapping them chooses too.
                 GestureDetector(
+                  excludeFromSemantics: true,
                   key: ValueKey('swatches-${palette.id}'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
