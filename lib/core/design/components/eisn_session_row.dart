@@ -91,7 +91,7 @@ class EisnSessionRow extends StatelessWidget {
             enabled: enabled,
           );
 
-    return Semantics(
+    final row = Semantics(
       container: true,
       checked: state == EisnSessionState.done,
       mixed: state == EisnSessionState.skipped,
@@ -136,15 +136,23 @@ class EisnSessionRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: Space.s),
-                  trailing!,
-                ],
               ],
             ),
           ),
         ),
       ),
+    );
+
+    final trailing = this.trailing;
+    if (trailing == null) return row;
+    // The trailing widget sits beside the row, not inside its excluded
+    // semantics, so screen readers still reach it as its own control.
+    return Row(
+      children: [
+        Expanded(child: row),
+        trailing,
+        const SizedBox(width: Space.s),
+      ],
     );
   }
 }

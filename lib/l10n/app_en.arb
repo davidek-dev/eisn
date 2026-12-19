@@ -924,7 +924,7 @@
   "@strengthContraindicationsTitle": {
     "description": "Title of the banner that lists when to skip or stop an exercise."
   },
-  "strengthPainNote": "Pain during any exercise follows the pain traffic light: stop when it gets worse.",
+  "strengthPainNote": "Pain follows the pain traffic light: 0 to 2 of 10 and not getting worse, carry on. At 3 or more, or when it gets worse, stop. At 5 or more, limping, or point pain on a bone, pause and see a doctor.",
   "@strengthPainNote": {
     "description": "Neutral note on every exercise detail screen that has no listed contraindications."
   },
