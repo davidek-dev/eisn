@@ -75,7 +75,20 @@ void main() {
         findsOneWidget,
       );
     }
-    expect(find.text('current'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(PalettePicker.rowKey(Palettes.current)),
+        matching: find.text('current'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'secondary dark: dusky green #2c6e64 from #004f46  '
+        '${RoleContrast.of(const Color(0xFF2C6E64), Brightness.dark).toStringAsFixed(2)}',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('dark: peach red #f15a30'), findsOneWidget);
     expect(find.text('light: burnt sienna #ae5224'), findsOneWidget);
     expect(find.text('with: light brown drab #b59392'), findsOneWidget);
