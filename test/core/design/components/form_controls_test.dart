@@ -163,7 +163,11 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('pace range'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'^[27]$')), findsNothing);
+      final thumbs = find.semantics
+          .byAction(SemanticsAction.increase)
+          .evaluate()
+          .toList();
+      expect(thumbs.map((n) => n.getSemanticsData().value), ['2', '7']);
       handle.dispose();
     });
   });

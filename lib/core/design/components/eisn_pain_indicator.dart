@@ -25,10 +25,10 @@ class EisnPainIndicator extends StatelessWidget {
       EisnSignalLevel.amber => l10n.commonPainAmber,
       EisnSignalLevel.red => l10n.commonPainRed,
     };
-    final text = label ?? word;
+    // The level word is always visible, so it never depends on colour.
+    final text = label == null ? word : l10n.commonPainWithLabel(word, label!);
     return Semantics(
-      // The level word is always spoken, even with a custom label.
-      label: label == null ? word : '$word, $label',
+      label: text,
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

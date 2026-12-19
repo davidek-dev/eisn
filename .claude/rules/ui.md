@@ -20,6 +20,10 @@ paths:
 - The only other colours are the three pain signal colours (`EisnSignal`),
   used by the pain indicator alone and always with a text label, see
   `docs/design/signal-colours.md`.
+- Toolbar titles are capped at `Sizes.toolbarTitleMaxScale` because the
+  toolbar has a fixed height (Flutter's own AppBar clamps at 1.34 too). The
+  full title is still spoken as a header; body content still scales to
+  200 %.
 - Dot-matrix type only for numbers and short accents, never for body text.
 - Motion: short and purposeful. Use `Motion.fast` for feedback,
   `Motion.base` for state changes, `Motion.slow` only for page-level

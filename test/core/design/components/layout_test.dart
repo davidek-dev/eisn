@@ -220,7 +220,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('left knee'), findsOneWidget);
+      expect(find.text('stop, left knee'), findsOneWidget);
       expect(find.bySemanticsLabel('stop, left knee'), findsOneWidget);
       handle.dispose();
     });

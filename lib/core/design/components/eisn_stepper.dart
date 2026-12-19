@@ -37,7 +37,7 @@ class EisnStepper extends StatelessWidget {
     final change = onChanged;
     final canDecrease = change != null && value > min;
     final canIncrease = change != null && value < max;
-    final name = label == null ? '' : ' $label';
+    final name = label;
     int clamp(int v) => v.clamp(min, max);
 
     return Semantics(
@@ -53,7 +53,9 @@ class EisnStepper extends StatelessWidget {
         children: [
           EisnIconButton(
             icon: EisnGlyphs.minus,
-            label: '${l10n.commonDecrease}$name',
+            label: name == null
+                ? l10n.commonDecrease
+                : l10n.commonDecreaseNamed(name),
             onPressed: canDecrease ? () => change(clamp(value - step)) : null,
           ),
           ConstrainedBox(
@@ -73,7 +75,9 @@ class EisnStepper extends StatelessWidget {
           ),
           EisnIconButton(
             icon: EisnGlyphs.plus,
-            label: '${l10n.commonIncrease}$name',
+            label: name == null
+                ? l10n.commonIncrease
+                : l10n.commonIncreaseNamed(name),
             onPressed: canIncrease ? () => change(clamp(value + step)) : null,
           ),
         ],

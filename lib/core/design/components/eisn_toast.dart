@@ -8,14 +8,20 @@ import '../tokens.dart';
 import 'eisn_button.dart';
 
 /// Shows a short message in frosted glass above the bottom of the screen,
-/// with an optional action such as "undo". It hides itself after
-/// [Motion.toast]. Returns the controller to hide it earlier.
+/// with an optional action such as "undo". Without an action it hides
+/// itself after [Motion.toast], unless a screen reader is in use; with an
+/// action it stays until the action is used or the toast is dismissed.
+/// Returns the controller to hide it. [onAction] needs an [actionLabel].
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showEisnToast(
   BuildContext context, {
   required String message,
   String? actionLabel,
   VoidCallback? onAction,
 }) {
+  assert(
+    onAction == null || actionLabel != null,
+    'onAction needs an actionLabel',
+  );
   final messenger = ScaffoldMessenger.of(context);
   return messenger.showSnackBar(
     SnackBar(

@@ -515,5 +515,39 @@
   "commonSessionRest": "rest day",
   "@commonSessionRest": {
     "description": "Spoken state of a session row that is a rest day."
+  },
+  "commonPainWithLabel": "{level}, {label}",
+  "@commonPainWithLabel": {
+    "description": "Pain traffic light with a custom note: the level word followed by the note.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "stop"
+      },
+      "label": {
+        "type": "String",
+        "example": "left knee"
+      }
+    }
+  },
+  "commonIncreaseNamed": "increase {name}",
+  "@commonIncreaseNamed": {
+    "description": "Screen reader label of the plus button of a number stepper that has a name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "sets"
+      }
+    }
+  },
+  "commonDecreaseNamed": "decrease {name}",
+  "@commonDecreaseNamed": {
+    "description": "Screen reader label of the minus button of a number stepper that has a name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "sets"
+      }
+    }
   }
 }

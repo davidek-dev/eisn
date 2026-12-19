@@ -1,5 +1,6 @@
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/core/design/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +42,10 @@ void main() {
   testWidgets('does not overflow at 200 % text', (tester) async {
     await tester.pumpWidget(_host(textScale: 2));
     expect(tester.takeException(), isNull);
+    final scale = MediaQuery.textScalerOf(
+      tester.element(find.text('a very long gallery title here')),
+    ).scale(1);
+    expect(scale, Sizes.toolbarTitleMaxScale);
     // A single line that fits inside the bar, ellipsised when too long.
     const bar = EisnGlassAppBar(title: '');
     final title = tester.getRect(find.text('a very long gallery title here'));
