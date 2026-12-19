@@ -380,7 +380,7 @@ class _StartupMarkState extends State<StartupMark>
     if (run) {
       if (!_loader.isAnimating) _loader.repeat();
       _loaderMix.forward();
-    } else if (_loaderMix.value > 0) {
+    } else if (_loaderMix.isForwardOrCompleted) {
       // Settle back to the solid dot instead of freezing mid-pulse.
       _loaderMix.reverse();
     }

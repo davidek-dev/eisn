@@ -215,19 +215,23 @@ void main() {
     expect(_homeTaps, 1);
   });
 
-  testWidgets('the loader settles back to the solid dot', (tester) async {
-    final slow = Completer<void>();
-    await tester.pumpWidget(
-      _gate(tasks: [PreloadTask('slow', () => slow.future)]),
-    );
+  testWidgets('home is hidden from screen readers until the fade', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_gate(tasks: const []));
     await tester.pump(Motion.startup);
-    await tester.pump(Motion.startupLoaderPeriod ~/ 2);
-    slow.complete();
-    await tester.pump();
-    await tester.pump(Motion.base * 2);
-    expect(tester.hasRunningAnimations, isTrue); // the hold is still running
+    const step = Duration(milliseconds: 16);
+    await tester.pump(step);
+    await tester.pump(step);
+    expect(_opacity(tester), 1);
+    // During the hold only the wordmark is reachable.
+    expect(find.bySemanticsLabel('home'), findsNothing);
+    expect(find.bySemanticsLabel('eisn.'), findsOneWidget);
+
     await tester.pumpAndSettle();
-    expect(find.text('home'), findsOneWidget);
+    expect(find.bySemanticsLabel('home'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('draws on the theme background in both modes', (tester) async {

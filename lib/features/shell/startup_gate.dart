@@ -127,14 +127,22 @@ class _StartupGateState extends ConsumerState<StartupGate>
           // rest of the hold. Once the fade is visible, taps pass through.
           AnimatedBuilder(
             animation: _fade,
-            builder: (context, child) => IgnorePointer(
-              ignoring: _fade.isAnimating && _fade.value >= _holdShare,
-              child: Listener(
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (_) => _skipHold(),
-                child: child,
-              ),
-            ),
+            builder: (context, child) {
+              final passThrough =
+                  _fade.isAnimating && _fade.value >= _holdShare;
+              // The same window hides home from screen readers.
+              return BlockSemantics(
+                blocking: !passThrough,
+                child: IgnorePointer(
+                  ignoring: passThrough,
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: (_) => _skipHold(),
+                    child: child,
+                  ),
+                ),
+              );
+            },
             child: FadeTransition(
               key: StartupGate.overlayKey,
               // Fully opaque during the hold, then eased out.
