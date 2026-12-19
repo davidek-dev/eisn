@@ -43,10 +43,6 @@ the book's numbers (1 to 348).
 | Rosolanc Purple | `#b73f74` | 30/90/33/0 | 277 | spinel, light accent |
 | Olive | `#837e31` | 48/38/100/15 | 277 | spinel, companion |
 | Dull Violet Black | `#1e0e3f` | 95/106/38/50 | 277 | spinel, companion |
-| Benzol Green | `#00978d` | 100/15/55/0 | 281 | benzol, dark accent |
-| Antwarp Blue | `#007190` | 100/40/30/10 | 281 | benzol, light accent |
-| Pale Lemon Yellow | `#ffefae` | 0/4/38/0 | 281 | benzol, companion |
-| Cobalt Green | `#96d1aa` | 42/0/42/0 | 281 | benzol, companion |
 | Sea Green | `#00b49b` | 80/0/51/0 | 284 | sea, dark accent |
 | Dusky Green | `#004f46` | 100/30/64/50 | 284 | sea, light accent |
 | Eugenia Red \| A | `#e2625e` | 7/76/60/0 | 284 | sea, companion |
@@ -60,7 +56,7 @@ the book's numbers (1 to 348).
 
 Combination 67 has only two colours, so olympic has no companions. The
 CMYK of Dull Violet Black (magenta 106) is copied as the dataset gives
-it. Names keep the dataset's spelling ("Antwarp").
+it. Names keep the dataset's spelling, such as "Antwarp" below.
 
 ## How the candidates were chosen
 
@@ -87,8 +83,6 @@ as in `navigation_glass_test.dart`):
 | coral (332) | light | Scarlet | 4.70 | 5.21 | 5.07 | 5.21 | 4.70 |
 | spinel (277) | dark | Spinel Red | 7.15 | 6.65 | 6.86 | 5.28 | 7.15 |
 | spinel (277) | light | Rosolanc Purple | 4.76 | 5.28 | 5.13 | 5.27 | 4.76 |
-| benzol (281) | dark | Benzol Green | 5.48 | 5.09 | 5.25 | 4.04 | 5.48 |
-| benzol (281) | light | Antwarp Blue | 5.03 | 5.58 | 5.42 | 5.57 | 5.03 |
 | sea (284) | dark | Sea Green | 7.54 | 7.01 | 7.23 | 5.57 | 7.54 |
 | sea (284) | light | Dusky Green | 8.58 | 9.52 | 9.25 | 9.50 | 8.58 |
 | olympic (67) | dark | Olympic Blue | 4.97 | 4.62 | 4.77 | 3.67 | 4.97 |
@@ -115,6 +109,7 @@ and were removed after the owner looked at them on the phone:
 | frost | 49 | Pale King's Blue `#a7d4e4` / Blue `#006eb8` | the owner did not like it |
 | amber | 288 | Yellow Orange `#f99d1b` / Sepia `#644b1e` | not on the owner's favourite list |
 | laelia | 337 | Laelia Pink `#ca92a8` / Violet Carmine `#713b4c` | its brown and violet were not distinct enough |
+| benzol | 281 | Benzol Green `#00978d` / Antwarp Blue `#007190` | the owner dropped it after the third round |
 | salvia | 139 | Salvia Blue `#97acc8` / Deep Indigo `#051230` | never shown: the light accent is almost black |
 
 ## Colour roles (secondary and tertiary)
@@ -147,8 +142,6 @@ only where sRGB cannot hold it. Hue drift stays under 7 degrees (HSL).
 | coral (332) | tertiary | Deep Slate Olive | `#253122` | `#596756` (L +0.200) | unchanged |
 | spinel (277) | secondary | Olive | `#837e31` | unchanged | unchanged |
 | spinel (277) | tertiary | Dull Violet Black | `#1e0e3f` | `#675b93` (L +0.285) | unchanged |
-| benzol (281) | secondary | Cobalt Green | `#96d1aa` | unchanged | `#5d9672` (L -0.185) |
-| benzol (281) | tertiary | Pale Lemon Yellow | `#ffefae` | unchanged | `#9a8b4d` (L -0.315) |
 | sea (284) | secondary | Eugenia Red \| A | `#e2625e` | unchanged | unchanged |
 | sea (284) | tertiary | Apricot Yellow | `#ffdd00` | unchanged | `#9f8a08` (L -0.265) |
 | olympic (67) | secondary | Dark Tyrian Blue (dark), Olympic Blue (light) | `#12354e`, `#5a82b3` | `#456884` (L +0.185) | unchanged |

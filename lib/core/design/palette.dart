@@ -234,32 +234,6 @@ abstract final class Palettes {
     ),
   );
 
-  /// Combination 281: a green teal at night, Antwarp Blue by day.
-  static const AccentPalette benzol = AccentPalette(
-    name: 'benzol',
-    combination: 281,
-    dark: NamedColor('Benzol Green', Color(0xFF00978D)),
-    light: NamedColor('Antwarp Blue', Color(0xFF007190)),
-    darkOnPrimary: EisnColors.darkBackground,
-    lightOnPrimary: EisnColors.lightBackground,
-    companions: [
-      NamedColor('Pale Lemon Yellow', Color(0xFFFFEFAE)),
-      NamedColor('Cobalt Green', Color(0xFF96D1AA)),
-    ],
-    secondary: RoleColor(
-      dark: ToneColor('Cobalt Green', Color(0xFF96D1AA)),
-      light: ToneColor('Cobalt Green', Color(0xFF96D1AA), Color(0xFF5D9672)),
-    ),
-    tertiary: RoleColor(
-      dark: ToneColor('Pale Lemon Yellow', Color(0xFFFFEFAE)),
-      light: ToneColor(
-        'Pale Lemon Yellow',
-        Color(0xFFFFEFAE),
-        Color(0xFF9A8B4D),
-      ),
-    ),
-  );
-
   /// Combination 67: a soft blue and a dark navy.
   static const AccentPalette olympic = AccentPalette(
     name: 'olympic',
@@ -304,7 +278,6 @@ abstract final class Palettes {
   static const List<AccentPalette> candidates = [
     coral,
     spinel,
-    benzol,
     sea,
     olympic,
     apricot,
