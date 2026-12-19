@@ -1,13 +1,10 @@
 import 'package:eisn/app.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
-import 'package:eisn/core/design/number_preview.dart';
-import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/design/tokens.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
-import 'package:eisn/features/shell/home_shell.dart';
 import 'package:eisn/features/shell/presentation/startup_providers.dart';
-import 'package:eisn/l10n/app_localizations.dart';
+import 'package:eisn/features/shell/shell_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,20 +20,6 @@ Widget _app() => ProviderScope(
     ),
   ],
   child: const EisnApp(),
-);
-
-Widget _shell({required bool showNumberPreview}) => ProviderScope(
-  overrides: [
-    trainingSessionRepositoryProvider.overrideWithValue(
-      FakeTrainingSessionRepository(),
-    ),
-  ],
-  child: MaterialApp(
-    theme: EisnTheme.light(),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: HomeShell(showNumberPreview: showNumberPreview),
-  ),
 );
 
 Finder _icon(EisnIconData icon) =>
@@ -83,36 +66,13 @@ void main() {
     expect(find.text('coming in v0.3'), findsOneWidget);
   });
 
-  testWidgets('shows the number preview on the plan tab when enabled', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_shell(showNumberPreview: true));
-    await tester.pumpAndSettle();
-
-    expect(find.text('today'), findsOneWidget);
-    expect(find.byType(NumberPreview), findsOneWidget);
-
-    await tester.tap(_icon(EisnIcons.run));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(NumberPreview), findsNothing);
-  });
-
-  testWidgets('hides the number preview when disabled', (tester) async {
-    await tester.pumpWidget(_shell(showNumberPreview: false));
-    await tester.pumpAndSettle();
-
-    expect(find.text('today'), findsOneWidget);
-    expect(find.byType(NumberPreview), findsNothing);
-  });
-
   testWidgets('draws the app in coral in both modes', (tester) async {
     for (final brightness in Brightness.values) {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       await tester.pumpWidget(_app());
       await tester.pumpAndSettle();
 
-      final context = tester.element(find.byType(HomeShell));
+      final context = tester.element(find.byType(ShellScaffold));
       expect(
         Theme.of(context).colorScheme.primary,
         brightness == Brightness.dark
@@ -126,10 +86,13 @@ void main() {
   testWidgets('lets the plan content scroll behind the floating bar', (
     tester,
   ) async {
-    await tester.pumpWidget(_shell(showNumberPreview: true));
+    await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    expect(tester.widget<Scaffold>(find.byType(Scaffold)).extendBody, isTrue);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold).first).extendBody,
+      isTrue,
+    );
     final bar = tester.getRect(find.byType(EisnNavigationBar));
     final content = tester.getRect(find.byType(SingleChildScrollView));
     expect(content.bottom, greaterThanOrEqualTo(bar.bottom));

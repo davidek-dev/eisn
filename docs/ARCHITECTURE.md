@@ -96,7 +96,7 @@ docs/                      architecture, ADRs, assets
 | --- | --- | --- |
 | State | MVVM layers with Riverpod 3 (code generation) | decided, ADR 0002 |
 | Persistence | Drift (SQLite), `drift_flutter` | adopted, EIS-3 |
-| Navigation | go_router | dependency added in EIS-3, wired in EIS-7 |
+| Navigation | go_router | adopted, EIS-7: `StatefulShellRoute.indexedStack`, one branch per section |
 | Health data | `health` (Health Connect) | v0.2, EIS-17 |
 | Localization | `flutter_localizations` + `gen-l10n` | in place |
 | On-device LLM | flutter_gemma / LiteRT or ML Kit GenAI | spike, EIS-23 |
