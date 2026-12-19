@@ -169,6 +169,8 @@ void main() {
       expect(find.text('gym'), findsOneWidget);
       expect(find.text('40 min'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('gym'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('gym'));
       await tester.pumpAndSettle();
       expect(repository.sessions.single.isCompleted, isTrue);

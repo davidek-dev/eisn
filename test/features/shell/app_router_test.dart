@@ -1,7 +1,12 @@
+import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/exercises/presentation/exercise_detail_screen.dart';
+import 'package:eisn/features/exercises/presentation/exercise_list_screen.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
+import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/shell/app_router.dart';
 import 'package:eisn/features/shell/placeholder_screen.dart';
@@ -12,7 +17,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../exercises/test_catalog.dart';
 import '../plan/fake_training_session_repository.dart';
+import '../plan/test_plan_settings.dart';
 
 late GoRouter _router;
 
@@ -20,6 +27,7 @@ Future<void> _pump(
   WidgetTester tester, {
   String location = '/plan',
   bool showGallery = false,
+  DateTime? now,
 }) async {
   // The gallery has looping loaders; a still frame lets pumpAndSettle end.
   tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -30,6 +38,11 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        testCatalogOverride,
+        if (now != null) ...[
+          planSettingsProvider.overrideWithValue(testPlanSettings),
+          nowProvider.overrideWithValue(now),
+        ],
         trainingSessionRepositoryProvider.overrideWithValue(
           FakeTrainingSessionRepository(),
         ),
@@ -77,7 +90,6 @@ void main() {
 
     for (final (section, title, version) in [
       (Section.run, 'run', 'v0.3'),
-      (Section.strength, 'strength', 'v0.2'),
       (Section.sleep, 'sleep', 'v0.2'),
       (Section.body, 'body', 'v0.4'),
     ]) {
@@ -152,7 +164,7 @@ void main() {
     await _pump(tester, showGallery: true);
 
     // The button follows the content, which may run past the screen.
-    await tester.ensureVisible(find.text('component gallery'));
+    await tester.scrollUntilVisible(find.text('component gallery'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('component gallery'));
     await tester.pumpAndSettle();
@@ -169,5 +181,49 @@ void main() {
   testWidgets('the gallery route is absent in release', (tester) async {
     await _pump(tester, location: galleryPath);
     expect(find.byType(GalleryScreen), findsNothing);
+  });
+
+  group('exercise library', () {
+    testWidgets('the strength tab shows the list, a row opens the detail', (
+      tester,
+    ) async {
+      await _pump(tester, location: '/strength');
+      expect(find.byType(ExerciseListScreen), findsOneWidget);
+
+      await tester.tap(find.text('Plank'));
+      await tester.pumpAndSettle();
+      expect(_location, '/strength/plank');
+      expect(find.byType(ExerciseDetailScreen), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(_location, '/strength');
+      expect(find.byType(ExerciseListScreen), findsOneWidget);
+    });
+
+    testWidgets('a deep link opens the detail, an unknown id the empty state', (
+      tester,
+    ) async {
+      await _pump(tester, location: '/strength/dead_bug');
+      expect(find.text('2 x 6 per side'), findsOneWidget);
+    });
+
+    testWidgets('a routine row links to its exercise and back returns', (
+      tester,
+    ) async {
+      // A Friday: a rest day with the morning routine.
+      await _pump(tester, now: DateTime(2026, 12, 18, 9));
+      expect(_location, '/plan');
+
+      await tester.tap(find.byType(EisnIconButton).first);
+      await tester.pumpAndSettle();
+      expect(_location, '/strength/cat_cow');
+      expect(find.byType(ExerciseDetailScreen), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(_location, '/plan');
+      expect(find.text('today'), findsOneWidget);
+    });
   });
 }

@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/components/components.dart';
+import '../../../core/design/glyphs.dart';
 import '../../../core/design/motion.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../exercises/presentation/exercise_routes.dart';
 import '../domain/day_plan.dart';
+import '../domain/exercise_catalog_id.dart';
 import '../domain/exercise_dose.dart';
 import '../domain/morning_routine.dart';
 import '../domain/run_walk_plan.dart';
@@ -268,12 +272,15 @@ class _RunCard extends StatelessWidget {
           for (final dose in run.followUpExercises)
             Padding(
               padding: indent.copyWith(left: indent.left + Space.m),
-              child: Text(
-                l10n.planExerciseDose(
-                  l10n.exerciseTitle(dose),
-                  l10n.doseText(dose),
+              child: _ExerciseLink(
+                dose: dose,
+                child: Text(
+                  l10n.planExerciseDose(
+                    l10n.exerciseTitle(dose),
+                    l10n.doseText(dose),
+                  ),
+                  style: theme.textTheme.bodySmall,
                 ),
-                style: theme.textTheme.bodySmall,
               ),
             ),
           const SizedBox(height: Space.xs),
@@ -325,11 +332,43 @@ class _RoutineSection extends StatelessWidget {
                   subtitle: l10n.doseText(dose),
                   checked: checked.contains(dose.exercise),
                   onChanged: (value) => onChanged(dose.exercise, value),
+                  trailing: EisnIconButton(
+                    icon: EisnGlyphs.info,
+                    label: l10n.strengthOpenExercise(l10n.exerciseTitle(dose)),
+                    onPressed: () =>
+                        context.push(exerciseDetailPath(catalogIdOf(dose))),
+                  ),
                 ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Makes a follow-up line open the exercise it names. The line itself is
+/// the target, at least [Sizes.tapTarget] high.
+class _ExerciseLink extends StatelessWidget {
+  const _ExerciseLink({required this.dose, required this.child});
+
+  final ExerciseDose dose;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      hint: l10n.strengthOpenExercise(l10n.exerciseTitle(dose)),
+      child: InkWell(
+        onTap: () => context.push(exerciseDetailPath(catalogIdOf(dose))),
+        borderRadius: BorderRadius.circular(Radii.s),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+          child: Align(alignment: Alignment.centerLeft, child: child),
+        ),
+      ),
     );
   }
 }
