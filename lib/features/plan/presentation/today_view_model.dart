@@ -161,11 +161,21 @@ class TodayViewModel extends _$TodayViewModel {
 
     if (existing != null) {
       _setCompletion(existing.id, done ? at : null);
+      // A log that says the opposite is brought in step, so the stored
+      // outcome never disagrees with the session.
+      final stale = current.logs[existing.id];
+      final synced = stale != null && stale.isDone != done
+          ? stale.withOutcome(done ? LogOutcome.done : LogOutcome.skipped)
+          : null;
+      if (synced != null) _setLog(existing.id, synced);
       return _enqueue(current.date, (repository) async {
         final id = _runLogId(current.date) ?? existing.id;
         done
             ? await repository.markCompleted(id, at)
             : await repository.markOpen(id);
+        if (synced != null) {
+          await ref.read(trainingLogRepositoryProvider).save(id, synced);
+        }
       });
     }
     if (!done) return;
@@ -196,11 +206,12 @@ class TodayViewModel extends _$TodayViewModel {
   /// Saves what the user wrote down after today's planned run.
   ///
   /// A done log marks the run done, a skipped log marks it open. A run
-  /// that has no row yet gets one.
-  Future<void> saveRunLog(TrainingLog log) async {
+  /// that has no row yet gets one. Returns false when a write failed; the
+  /// day is then read from the database again and the log is gone.
+  Future<bool> saveRunLog(TrainingLog log) async {
     final current = state.value;
     final run = current?.plan.runWalk;
-    if (current == null || run == null) return;
+    if (current == null || run == null) return true;
     final at = ref.read(nowProvider);
     final done = log.isDone;
     final existing = current.runLog;
@@ -208,12 +219,12 @@ class TodayViewModel extends _$TodayViewModel {
     if (existing != null) {
       _setCompletion(existing.id, done ? at : null);
       _setLog(existing.id, log);
-      return _enqueue(current.date, (repository) async {
+      return _enqueueLog(current.date, (repository, saveLog) async {
         final id = _runLogId(current.date) ?? existing.id;
         done
             ? await repository.markCompleted(id, at)
             : await repository.markOpen(id);
-        await ref.read(trainingLogRepositoryProvider).save(id, log);
+        await saveLog(id, log);
       });
     }
     final placeholder = TrainingSession(
@@ -230,7 +241,7 @@ class TodayViewModel extends _$TodayViewModel {
         logs: {...current.logs, _placeholderId: log},
       ),
     );
-    return _enqueue(current.date, (repository) async {
+    return _enqueueLog(current.date, (repository, saveLog) async {
       final id = await repository.add(
         scheduledAt: current.date,
         kind: SessionKind.run,
@@ -239,7 +250,25 @@ class TodayViewModel extends _$TodayViewModel {
         completedAt: placeholder.completedAt,
       );
       _replaceId(_placeholderId, id);
-      await ref.read(trainingLogRepositoryProvider).save(id, log);
+      await saveLog(id, log);
+    });
+  }
+
+  /// Saves what the user wrote down after a stored session other than the
+  /// planned run. Like [saveRunLog], a done log marks the session done and a
+  /// skipped log marks it open. Returns false when a write failed.
+  Future<bool> saveSessionLog(int id, TrainingLog log) async {
+    final current = state.value;
+    if (current == null) return true;
+    final at = ref.read(nowProvider);
+    final done = log.isDone;
+    _setCompletion(id, done ? at : null);
+    _setLog(id, log);
+    return _enqueueLog(current.date, (repository, saveLog) async {
+      done
+          ? await repository.markCompleted(id, at)
+          : await repository.markOpen(id);
+      await saveLog(id, log);
     });
   }
 
@@ -365,6 +394,31 @@ class TodayViewModel extends _$TodayViewModel {
         _reloadFromDatabase();
       }
     });
+  }
+
+  /// Like [_enqueue] for writes that also store a log. Resolves to false
+  /// when any write failed, so the view can tell the user.
+  Future<bool> _enqueueLog(
+    DateTime date,
+    Future<void> Function(
+      TrainingSessionRepository repository,
+      Future<void> Function(int sessionId, TrainingLog log) saveLog,
+    )
+    write,
+  ) async {
+    var failed = false;
+    await _enqueue(date, (repository) async {
+      try {
+        await write(
+          repository,
+          (id, log) => ref.read(trainingLogRepositoryProvider).save(id, log),
+        );
+      } on Object {
+        failed = true;
+        rethrow;
+      }
+    });
+    return !failed;
   }
 
   /// A write failed: drop the optimistic change by reading the database.

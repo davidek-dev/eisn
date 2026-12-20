@@ -676,6 +676,14 @@
   "@planLogFeelUnset": {
     "description": "Log sheet: shown instead of a feel score until the slider is moved."
   },
+  "planLogFeelClear": "clear",
+  "@planLogFeelClear": {
+    "description": "Log sheet: button that removes the chosen feel score again."
+  },
+  "planLogSaveFailed": "the log could not be saved",
+  "@planLogSaveFailed": {
+    "description": "Message when saving a training log failed and the entry was dropped."
+  },
   "planLogSleepLabel": "sleep (hours)",
   "@planLogSleepLabel": {
     "description": "Log sheet: field for the hours slept, for example 7.5."

@@ -165,8 +165,19 @@ class _TrainingLogFormState extends State<TrainingLogForm> {
                   : l10n.planLogFeelValue(_feel!),
               style: text.bodyMedium,
             ),
+            if (_feel != null) ...[
+              const SizedBox(width: Space.s),
+              EisnButton(
+                label: l10n.planLogFeelClear,
+                variant: EisnButtonVariant.text,
+                size: EisnButtonSize.small,
+                onPressed: () => setState(() => _feel = null),
+              ),
+            ],
           ],
         ),
+        // Unset reads as a slider at rest: the thumb sits at the start and
+        // the text above says "not set" until the user picks a value.
         EisnSlider(
           value: (_feel ?? TrainingLog.feelMin).toDouble(),
           min: TrainingLog.feelMin.toDouble(),
@@ -235,8 +246,9 @@ class _TrainingLogFormState extends State<TrainingLogForm> {
   }
 }
 
-/// The three pain levels as a radio group. Each option names the level and
-/// what it means, so colour is never the only signal.
+/// The three pain levels as a radio group. Each option has the traffic light
+/// dot and names the level and what it means, so colour is never the only
+/// signal.
 class _PainChoice extends StatelessWidget {
   const _PainChoice({required this.level, required this.onChanged});
 
@@ -246,6 +258,7 @@ class _PainChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    Widget dot(EisnSignalLevel signal) => EisnPainDot(level: signal);
     return Column(
       children: [
         EisnRadio<PainLevel>(
@@ -253,6 +266,7 @@ class _PainChoice extends StatelessWidget {
           groupValue: level,
           onChanged: onChanged,
           label: l10n.commonPainGreen,
+          leading: dot(EisnSignalLevel.green),
         ),
         EisnRadio<PainLevel>(
           value: PainLevel.amber,
@@ -262,6 +276,7 @@ class _PainChoice extends StatelessWidget {
             l10n.commonPainAmber,
             l10n.planLogPainAmberDetail,
           ),
+          leading: dot(EisnSignalLevel.amber),
         ),
         EisnRadio<PainLevel>(
           value: PainLevel.red,
@@ -271,6 +286,7 @@ class _PainChoice extends StatelessWidget {
             l10n.commonPainRed,
             l10n.planLogPainRedDetail,
           ),
+          leading: dot(EisnSignalLevel.red),
         ),
       ],
     );

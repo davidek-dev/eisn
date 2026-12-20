@@ -6,13 +6,15 @@ import '../tokens.dart';
 
 /// One option of a radio group: a ring with a dot, and a [label]. Pass the
 /// same [groupValue] and [onChanged] to every option of the group. The
-/// whole row is at least 48 dp.
+/// whole row is at least 48 dp. [leading] sits between the ring and the
+/// label, for example a signal dot.
 class EisnRadio<T> extends StatelessWidget {
   const EisnRadio({
     required this.value,
     required this.groupValue,
     required this.onChanged,
     required this.label,
+    this.leading,
     super.key,
   });
 
@@ -22,6 +24,7 @@ class EisnRadio<T> extends StatelessWidget {
   /// Called with this option's value. Null disables the option.
   final ValueChanged<T>? onChanged;
   final String label;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +82,10 @@ class EisnRadio<T> extends StatelessWidget {
                       : null,
                 ),
                 const SizedBox(width: Space.m),
+                if (leading case final leading?) ...[
+                  leading,
+                  const SizedBox(width: Space.s),
+                ],
                 Expanded(
                   child: Text(
                     label,
