@@ -1,0 +1,259 @@
+import 'position_fix.dart';
+import 'run_interval_plan.dart';
+
+enum RunSessionState { idle, running, paused, finished }
+
+/// Something the UI or the cue engine should react to.
+sealed class RunEvent {
+  const RunEvent();
+}
+
+/// The plan moved to a new segment (a run/walk switch).
+class PhaseChanged extends RunEvent {
+  const PhaseChanged({required this.segmentIndex, required this.phase});
+  final int segmentIndex;
+  final RunPhase phase;
+}
+
+/// The last segment of the plan has ended.
+class PlanCompleted extends RunEvent {
+  const PlanCompleted();
+}
+
+/// Tunable thresholds for turning raw fixes into distance.
+class FixFilter {
+  const FixFilter({
+    this.maxAccuracyMeters = 25,
+    this.minStepMeters = 3,
+    this.maxSpeedMetersPerSecond = 12,
+  });
+
+  /// Fixes less accurate than this are dropped.
+  final double maxAccuracyMeters;
+
+  /// Moves shorter than this are treated as GPS jitter; the anchor stays
+  /// put so slow real movement still adds up.
+  final double minStepMeters;
+
+  /// Moves implying a higher speed are GPS jumps (43 km/h is well beyond
+  /// any runner).
+  final double maxSpeedMetersPerSecond;
+}
+
+/// Immutable state of one run. Every method returns a new session; time
+/// is always passed in so the logic is deterministic.
+class RunSession {
+  const RunSession._({
+    required this.state,
+    required this.plan,
+    required this.filter,
+    this.startedAt,
+    this.finishedAt,
+    this.resumedAt,
+    this.activeBeforeResume = Duration.zero,
+    this.route = const [],
+    this.distanceMeters = 0,
+    this.lastSegmentIndex,
+    this.events = const [],
+  });
+
+  factory RunSession.idle({
+    IntervalPlan? plan,
+    FixFilter filter = const FixFilter(),
+  }) => RunSession._(
+    state: RunSessionState.idle,
+    plan: plan ?? IntervalPlan.none,
+    filter: filter,
+  );
+
+  final RunSessionState state;
+  final IntervalPlan plan;
+  final FixFilter filter;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
+  final DateTime? resumedAt;
+  final Duration activeBeforeResume;
+
+  /// Accepted fixes while running, in order. Kept so the route can be
+  /// stored later. Contains location data: never log it.
+  final List<PositionFix> route;
+  final double distanceMeters;
+  final int? lastSegmentIndex;
+
+  /// Events produced by the last transition only.
+  final List<RunEvent> events;
+
+  /// Moving time: running time without pauses.
+  Duration movingTimeAt(DateTime now) {
+    if (state == RunSessionState.running && resumedAt != null) {
+      final extra = now.difference(resumedAt!);
+      return activeBeforeResume + (extra.isNegative ? Duration.zero : extra);
+    }
+    return activeBeforeResume;
+  }
+
+  /// Average pace in seconds per kilometre, null before 10 m of distance.
+  double? averagePaceSecPerKm(DateTime now) {
+    if (distanceMeters < 10) return null;
+    return movingTimeAt(now).inMicroseconds / 1e6 / (distanceMeters / 1000);
+  }
+
+  /// Pace over the last [window] of accepted fixes (sec/km), null when
+  /// there is not enough data.
+  double? currentPaceSecPerKm({Duration window = const Duration(seconds: 30)}) {
+    if (route.length < 2) return null;
+    final last = route.last;
+    var meters = 0.0;
+    var i = route.length - 1;
+    while (i > 0 && last.time.difference(route[i - 1].time) <= window) {
+      meters += route[i].distanceTo(route[i - 1]);
+      i--;
+    }
+    // Include the step that crosses the window start for stability.
+    if (i > 0 && meters < 10) {
+      meters += route[i].distanceTo(route[i - 1]);
+      i--;
+    }
+    final seconds = last.time.difference(route[i].time).inMicroseconds / 1e6;
+    if (meters < 10 || seconds <= 0) return null;
+    return seconds / (meters / 1000);
+  }
+
+  IntervalPosition? intervalAt(DateTime now) =>
+      plan.positionAt(movingTimeAt(now));
+
+  RunSession start(DateTime now) {
+    if (state != RunSessionState.idle) return this;
+    final first = plan.positionAt(Duration.zero);
+    return _copy(
+      state: RunSessionState.running,
+      startedAt: now,
+      resumedAt: now,
+      lastSegmentIndex: first?.segmentIndex,
+      events: [
+        if (first != null)
+          PhaseChanged(segmentIndex: first.segmentIndex, phase: first.phase),
+      ],
+    );
+  }
+
+  RunSession pause(DateTime now) {
+    if (state != RunSessionState.running) return this;
+    return _copy(
+      state: RunSessionState.paused,
+      activeBeforeResume: movingTimeAt(now),
+      clearResumedAt: true,
+      events: const [],
+    );
+  }
+
+  RunSession resume(DateTime now) {
+    if (state != RunSessionState.paused) return this;
+    return _copy(
+      state: RunSessionState.running,
+      resumedAt: now,
+      events: const [],
+    );
+  }
+
+  RunSession finish(DateTime now) {
+    if (state != RunSessionState.running && state != RunSessionState.paused) {
+      return this;
+    }
+    return _copy(
+      state: RunSessionState.finished,
+      activeBeforeResume: movingTimeAt(now),
+      finishedAt: now,
+      clearResumedAt: true,
+      events: const [],
+    );
+  }
+
+  /// Advances the clock: emits segment switches. Call once per second.
+  RunSession tick(DateTime now) {
+    if (state != RunSessionState.running) return this;
+    return _withEvents(now, _copy(events: const []));
+  }
+
+  /// Feeds one position fix. Ignored unless running. Bad fixes (poor
+  /// accuracy, out-of-order, implausible jumps, jitter) never change the
+  /// distance.
+  RunSession addFix(PositionFix fix, DateTime now) {
+    if (state != RunSessionState.running) return this;
+    var next = _copy(events: const []);
+    final accepted = _accepts(fix);
+    if (accepted == _Verdict.take) {
+      final prev = route.isEmpty ? null : route.last;
+      next = next._copy(
+        route: [...route, fix],
+        distanceMeters:
+            distanceMeters + (prev == null ? 0 : prev.distanceTo(fix)),
+      );
+    }
+    return _withEvents(now, next);
+  }
+
+  _Verdict _accepts(PositionFix fix) {
+    final acc = fix.accuracyMeters;
+    if (acc != null && acc > filter.maxAccuracyMeters) return _Verdict.drop;
+    if (startedAt != null && fix.time.isBefore(startedAt!)) {
+      return _Verdict.drop;
+    }
+    if (route.isEmpty) return _Verdict.take;
+    final prev = route.last;
+    final dt = fix.time.difference(prev.time).inMicroseconds / 1e6;
+    if (dt <= 0) return _Verdict.drop;
+    final d = prev.distanceTo(fix);
+    if (d / dt > filter.maxSpeedMetersPerSecond) return _Verdict.drop;
+    if (d < filter.minStepMeters) return _Verdict.drop;
+    return _Verdict.take;
+  }
+
+  RunSession _withEvents(DateTime now, RunSession s) {
+    final moving = s.movingTimeAt(now);
+    final pos = s.plan.positionAt(moving);
+    final out = <RunEvent>[];
+    var last = s.lastSegmentIndex;
+    if (pos != null && pos.segmentIndex != last) {
+      out.add(PhaseChanged(segmentIndex: pos.segmentIndex, phase: pos.phase));
+      last = pos.segmentIndex;
+    }
+    if (pos == null &&
+        s.plan.isCompleteAt(moving) &&
+        s.lastSegmentIndex != _completed) {
+      out.add(const PlanCompleted());
+      last = _completed;
+    }
+    if (out.isEmpty) return s;
+    return s._copy(lastSegmentIndex: last, events: out);
+  }
+
+  static const _completed = -1;
+
+  RunSession _copy({
+    RunSessionState? state,
+    DateTime? startedAt,
+    DateTime? finishedAt,
+    DateTime? resumedAt,
+    bool clearResumedAt = false,
+    Duration? activeBeforeResume,
+    List<PositionFix>? route,
+    double? distanceMeters,
+    int? lastSegmentIndex,
+    List<RunEvent>? events,
+  }) => RunSession._(
+    state: state ?? this.state,
+    plan: plan,
+    filter: filter,
+    startedAt: startedAt ?? this.startedAt,
+    finishedAt: finishedAt ?? this.finishedAt,
+    resumedAt: clearResumedAt ? null : (resumedAt ?? this.resumedAt),
+    activeBeforeResume: activeBeforeResume ?? this.activeBeforeResume,
+    route: route ?? this.route,
+    distanceMeters: distanceMeters ?? this.distanceMeters,
+    lastSegmentIndex: lastSegmentIndex ?? this.lastSegmentIndex,
+    events: events ?? this.events,
+  );
+}
+
+enum _Verdict { take, drop }
