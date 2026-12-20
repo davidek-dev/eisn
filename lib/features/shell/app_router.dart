@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../exercises/presentation/exercise_detail_screen.dart';
 import '../exercises/presentation/exercise_list_screen.dart';
 import '../gallery/presentation/gallery_screen.dart';
+import '../plan/presentation/plan_setup_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
 import '../settings/presentation/settings_screen.dart';
@@ -78,7 +79,15 @@ GoRouter buildAppRouter({
         ],
       ),
       // Every build: the settings, outside the shell.
-      GoRoute(path: settingsPath, builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: settingsPath,
+        builder: (context, _) =>
+            SettingsScreen(onOpenPlan: () => context.push(planSetupPath)),
+      ),
+      GoRoute(
+        path: planSetupPath,
+        builder: (context, _) => PlanSetupScreen(onDone: context.pop),
+      ),
       // Debug builds only: the component gallery, outside the shell.
       if (showGallery)
         GoRoute(path: galleryPath, builder: (_, _) => const GalleryScreen()),

@@ -1230,6 +1230,68 @@
   "@settingsThemeNameApricot": {
     "description": "Name of the apricot colour theme."
   },
+  "planSetupOpen": "plan",
+  "@planSetupOpen": {
+    "description": "Title of the row on the settings screen that opens the plan setup."
+  },
+  "planSetupOpenHint": "choose the days you run",
+  "@planSetupOpenHint": {
+    "description": "Second line of the row on the settings screen that opens the plan setup."
+  },
+  "planSetupTitle": "plan",
+  "@planSetupTitle": {
+    "description": "Title of the plan setup screen."
+  },
+  "planSetupRunDaysTitle": "run days",
+  "@planSetupRunDaysTitle": {
+    "description": "Heading of the weekday choice on the plan setup screen."
+  },
+  "planSetupRunDaysHint": "Pick the weekdays you run. Main and easy runs alternate over them, every other day is a rest day.",
+  "@planSetupRunDaysHint": {
+    "description": "Explains the weekday choice on the plan setup screen."
+  },
+  "planSetupRunDaysLabel": "run days",
+  "@planSetupRunDaysLabel": {
+    "description": "Spoken label of the group of weekday chips on the plan setup screen."
+  },
+  "planSetupDaysSummary": "{count, plural, =0{no run days} =1{1 run day a week} other{{count} run days a week}}",
+  "@planSetupDaysSummary": {
+    "description": "How many weekdays are picked as run days on the plan setup screen.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "planSetupStartNote": "The run/walk plan starts today with the first main run.",
+  "@planSetupStartNote": {
+    "description": "Tells what the start button on the plan setup screen does."
+  },
+  "planSetupStart": "start plan",
+  "@planSetupStart": {
+    "description": "Button on the plan setup screen that creates the plan from the picked run days."
+  },
+  "planSetupConfirmTitle": "start the plan again?",
+  "@planSetupConfirmTitle": {
+    "description": "Title of the confirmation before the plan setup replaces the running plan."
+  },
+  "planSetupConfirmBody": "The run/walk plan starts again today with the first main run. Runs you logged stay in your history.",
+  "@planSetupConfirmBody": {
+    "description": "Body of the confirmation before the plan setup replaces the running plan."
+  },
+  "planSetupConfirmAction": "start plan",
+  "@planSetupConfirmAction": {
+    "description": "Confirm button of the dialog before the plan setup replaces the running plan."
+  },
+  "planSetupCancel": "cancel",
+  "@planSetupCancel": {
+    "description": "Cancel button of the dialog before the plan setup replaces the running plan."
+  },
+  "planSetupSaveError": "The plan could not be saved. Try again.",
+  "@planSetupSaveError": {
+    "description": "Shown on the plan setup screen when storing the plan failed."
+  },
   "planWeekOpen": "this week",
   "@planWeekOpen": {
     "description": "Button on the today view that opens the week view."

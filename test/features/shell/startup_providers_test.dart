@@ -3,7 +3,12 @@ import 'package:eisn/core/database/app_database.dart';
 import 'package:eisn/core/database/database_provider.dart';
 import 'package:eisn/core/design/palette.dart';
 import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/plan_setup_repository.dart';
+import 'package:eisn/features/plan/data/plan_setup_store.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/domain/plan_date.dart';
+import 'package:eisn/features/plan/domain/plan_setup.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/today_view_model.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
@@ -64,6 +69,37 @@ void main() {
       expect(report.isClean, isTrue, reason: report.describe());
       // Already there, no loading state left for the app to show.
       expect(c.read(themeViewModelProvider).value, Palettes.apricot);
+    },
+  );
+
+  test(
+    'the stored plan is loaded by the preload, before the today view',
+    () async {
+      final stored = PlanSetup(
+        runDays: {DateTime.monday, DateTime.friday},
+        runWalkStart: PlanDate(2026, 12, 21),
+      );
+      final c = ProviderContainer.test(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          trainingSessionRepositoryProvider.overrideWithValue(repository),
+          nowProvider.overrideWithValue(DateTime(2026, 12, 21, 8)),
+          planSetupRepositoryProvider.overrideWithValue(
+            PlanSetupRepository(db),
+          ),
+        ],
+      );
+      await PlanSetupRepository(db).save(stored);
+
+      final report = await c.read(appReadyProvider.future);
+
+      expect(report.isClean, isTrue, reason: report.describe());
+      // Loaded already, so the first today view uses the stored plan.
+      expect(c.read(planSetupStoreProvider).value, stored);
+      expect(c.read(planSettingsProvider).runDays, stored.runDays);
+      // Monday 21.12. is a rest day on the interim plan, a run day here.
+      final today = await c.read(todayViewModelProvider.future);
+      expect(today.plan.runWalk, isNotNull);
     },
   );
 
