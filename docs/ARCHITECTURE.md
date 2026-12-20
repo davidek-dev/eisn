@@ -97,7 +97,7 @@ docs/                      architecture, ADRs, assets
 | State | MVVM layers with Riverpod 3 (code generation) | decided, ADR 0002 |
 | Persistence | Drift (SQLite), `drift_flutter` | adopted, EIS-3 |
 | Navigation | go_router | adopted, EIS-7: `StatefulShellRoute.indexedStack`, one branch per section |
-| Health data | `health` (Health Connect) | v0.2, EIS-17 |
+| Health data | `health` (Health Connect), read only | adopted, EIS-17 |
 | Localization | `flutter_localizations` + `gen-l10n` | in place |
 | On-device LLM | flutter_gemma / LiteRT or ML Kit GenAI | spike, EIS-23 |
 | Pose detection | ML Kit Pose Detection | v0.4, EIS-27 |
@@ -115,6 +115,26 @@ docs/                      architecture, ADRs, assets
 Strava's API agreement forbids passing API data to AI models. eisn. does
 not use the Strava API. Runs arrive through Health Connect, where the user
 has shared them.
+
+### Health Connect permissions
+
+eisn. only reads, and asks for six permissions, each declared in
+`AndroidManifest.xml` and requested from `healthReadTypes` in
+`lib/features/health/data/health_connect_source.dart`:
+
+| Permission | Used for |
+| --- | --- |
+| `READ_EXERCISE` | runs and strength sessions |
+| `READ_DISTANCE` | distance of a workout |
+| `READ_HEART_RATE` | average heart rate of a workout |
+| `READ_WEIGHT`, `READ_BODY_FAT` | body weight and body fat |
+| `READ_SLEEP` | sleep sessions |
+
+No write permissions, no location, no activity recognition, no
+background or history permission: Health Connect shares 30 days. Nothing
+read is stored yet. The privacy rationale that Health Connect links to is
+the text above the connect button in the settings. Before a Play Store
+release a public privacy policy is needed as well.
 
 ## AI guardrails
 
