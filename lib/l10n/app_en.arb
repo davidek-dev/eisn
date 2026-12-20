@@ -658,6 +658,18 @@
   "@planLogOutcomeSkipped": {
     "description": "Log sheet and today view: the session was skipped."
   },
+  "planRunSkip": "skip this run",
+  "@planRunSkip": {
+    "description": "Button under today's run that logs it as skipped without opening the log sheet."
+  },
+  "planSkipRepeat": "the next run repeats this session, so the plan never jumps ahead.",
+  "@planSkipRepeat": {
+    "description": "Today view, under a skipped run: the plan moves every later run back by one run."
+  },
+  "planSkipCarryOn": "the plan carries on with the next session.",
+  "@planSkipCarryOn": {
+    "description": "Today view, under a skipped run: the next session is not much longer than the recent runs, so nothing changes."
+  },
   "planLogFeelLabel": "feel",
   "@planLogFeelLabel": {
     "description": "Log sheet: name of the 1 to 10 feel slider, also spoken by screen readers."

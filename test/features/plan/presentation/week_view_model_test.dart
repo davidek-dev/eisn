@@ -1,7 +1,9 @@
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
+import 'package:eisn/features/plan/domain/run_walk_plan.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/domain/week_plan.dart';
 import 'package:eisn/features/plan/presentation/week_view_model.dart';
@@ -15,11 +17,17 @@ void main() {
   // Thursday 17.12.2026 is in week 3, Monday 14.12. to Sunday 20.12.
   final thursday = DateTime(2026, 12, 17, 9);
 
-  ProviderContainer containerWith(FakeTrainingSessionRepository repository) {
+  ProviderContainer containerWith(
+    FakeTrainingSessionRepository repository, {
+    TrainingLogRepository? logs,
+  }) {
     return ProviderContainer.test(
       overrides: [
         planSettingsProvider.overrideWithValue(testPlanSettings),
         trainingSessionRepositoryProvider.overrideWithValue(repository),
+        trainingLogRepositoryProvider.overrideWithValue(
+          logs ?? FakeTrainingLogRepository(),
+        ),
         nowProvider.overrideWithValue(thursday),
       ],
     );
@@ -142,5 +150,19 @@ void main() {
       container.read(weekViewModelProvider(0).future),
       throwsStateError,
     );
+  });
+
+  test('the plan of the week adapts after skipped runs', () async {
+    // Wednesday 16.12. (easy run, 5 min of running) is skipped. The next main
+    // run is 8 min, more than 10 % over the 6 min done: Thursday repeats it.
+    final container = containerWith(
+      FakeTrainingSessionRepository(),
+      logs: FakeTrainingLogRepository(null, {PlanDate(2026, 12, 16)}),
+    );
+    final week = (await container.read(weekViewModelProvider(0).future)).week;
+    final wednesday = week.days[2];
+
+    expect(wednesday.skip, SkipAdaptation.repeat);
+    expect(week.days[3].runWalk, wednesday.runWalk);
   });
 }

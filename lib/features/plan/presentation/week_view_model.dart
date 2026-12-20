@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/time/clock.dart';
 import '../data/plan_settings_provider.dart';
+import '../data/training_log_repository.dart';
 import '../data/training_session_repository.dart';
 import '../domain/plan_date.dart';
 import '../domain/training_session.dart';
@@ -89,7 +90,12 @@ class WeekViewModel extends _$WeekViewModel {
     ref.onDispose(midnight.cancel);
 
     final today = PlanDate.fromLocal(date);
-    final week = weekPlanFor(today.addDays(7 * weekOffset), settings);
+    final skipped = await ref.watch(skippedRunDatesProvider.future);
+    final week = weekPlanFor(
+      today.addDays(7 * weekOffset),
+      settings,
+      skipped: skipped,
+    );
     final sessions = await ref
         .watch(trainingSessionRepositoryProvider)
         .sessionsBetween(

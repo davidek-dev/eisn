@@ -204,8 +204,12 @@ class _TodayContent extends ConsumerWidget {
             run: run,
             done: state.isRunDone,
             skipped: state.isRunSkipped,
+            adaptation: state.isRunSkipped ? plan.skip : null,
             log: state.runLogEntry,
             onChanged: (done) => model.setRunDone(done: done),
+            onSkip: () => model.saveRunLog(
+              const TrainingLog(outcome: LogOutcome.skipped),
+            ),
             onLog: () async {
               final log = await showTrainingLogSheet(
                 context: context,
@@ -252,16 +256,24 @@ class _RunCard extends StatelessWidget {
     required this.run,
     required this.done,
     required this.skipped,
+    required this.adaptation,
     required this.log,
     required this.onChanged,
     required this.onLog,
+    required this.onSkip,
   });
 
   final RunWalkSession run;
   final bool done;
   final bool skipped;
+
+  /// How the plan adapted after the skipped run, null when not skipped.
+  final SkipAdaptation? adaptation;
   final TrainingLog? log;
   final ValueChanged<bool> onChanged;
+
+  /// Logs the run as skipped.
+  final VoidCallback onSkip;
 
   /// Opens the log sheet for this run.
   final VoidCallback onLog;
@@ -335,8 +347,11 @@ class _RunCard extends StatelessWidget {
           _LogSummary(
             log: log,
             skipped: skipped,
+            adaptation: adaptation,
+            canSkip: !done && !skipped && log == null,
             padding: indent,
             onLog: onLog,
+            onSkip: onSkip,
           ),
         ],
       ),
@@ -350,14 +365,22 @@ class _LogSummary extends StatelessWidget {
   const _LogSummary({
     required this.log,
     required this.skipped,
+    required this.adaptation,
+    required this.canSkip,
     required this.padding,
     required this.onLog,
+    required this.onSkip,
   });
 
   final TrainingLog? log;
   final bool skipped;
+  final SkipAdaptation? adaptation;
+
+  /// Whether the run can still be skipped: it is open and has no log.
+  final bool canSkip;
   final EdgeInsets padding;
   final VoidCallback onLog;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -370,6 +393,11 @@ class _LogSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (skipped) Text(l10n.planLogOutcomeSkipped, style: text.bodyMedium),
+          if (adaptation case final adaptation?)
+            Text(switch (adaptation) {
+              SkipAdaptation.repeat => l10n.planSkipRepeat,
+              SkipAdaptation.carryOn => l10n.planSkipCarryOn,
+            }, style: text.bodySmall),
           if (entry?.feel case final feel?)
             Text(l10n.planLogSummaryFeel(feel), style: text.bodyMedium),
           if (entry?.pain case final pain?)
@@ -386,6 +414,13 @@ class _LogSummary extends StatelessWidget {
             size: EisnButtonSize.small,
             onPressed: onLog,
           ),
+          if (canSkip)
+            EisnButton(
+              label: l10n.planRunSkip,
+              variant: EisnButtonVariant.text,
+              size: EisnButtonSize.small,
+              onPressed: onSkip,
+            ),
         ],
       ),
     );
