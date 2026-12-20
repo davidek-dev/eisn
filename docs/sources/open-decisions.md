@@ -303,17 +303,17 @@ Each can be vetoed: change the constants named in the entry.
 - **Where in code:** `maxWeeklyGrowth` (`run_walk_extension.dart`),
   `skipCarryOnPercent` (`run_walk_plan.dart`).
 - **What it costs:** a plan is longer than the published ones. For the owner's
-  28:00 5 km with 5 run days from 15.12.2026:
+  28:00 5 km with 5 run days (Tue, Wed, Thu, Sat, Sun) from 15.12.2026, deload weeks included. The minimum depends on the run days: for 5 km it is 18 to 38 weeks over all 127 sets of run days:
 
 | Plan | Weeks from zero | Long run |
 | --- | --- | --- |
 | NHS Couch to 5K | 9 | 30 min |
 | Higdon Novice 1 half marathon | 12 (assumes 30 min of running already) | 10 mi |
 | Higdon Novice 1 marathon | 18 (assumes a base) | 20 mi |
-| eisn. 5 km | 19 | 37 min |
-| eisn. 10 km | 26 | 74 min |
-| eisn. half marathon | 31 | 118 min |
-| eisn. marathon | 38 | 236 min |
+| eisn. 5 km | 25 | 37 min |
+| eisn. 10 km | 36 | 74 min |
+| eisn. half marathon | 42 | 118 min |
+| eisn. marathon | 53 | 236 min |
 
   The NHS plan itself breaks +10 % a week by a wide margin (week 4 to 5: the
   longest run goes from 8 to 20 min). It is a public-health program, not a
@@ -325,13 +325,18 @@ Each can be vetoed: change the constants named in the entry.
   keeps a week from jumping after skipped runs and at the handover. The
   handover costs weeks: the first extension week starts low enough to stay
   within the limits next to the reference weeks (about 3 weeks more for the
-  owner's 5 km plan). Details and what is tested: `plan-length.md`.
+  owner's 5 km plan). The cap is checked on the rounded run times, so no
+  calendar week after the handover passes +10 % over the last loading week
+  (tested without an allowance). Details and what is tested: `plan-length.md`.
 
 ### OD-16: plan length, minimum, maximum and target date
 
 - **Decision:** the minimum length for a distance is **derived** from the
-  limits above: weeks before the 13th run, plus the weeks the long run needs
-  to grow from 14 min to the peak at +10 % a week, plus 2 taper weeks. The
+  limits above: weeks before the 13th run, plus the loading weeks the long
+  run needs to grow to the peak at +10 % a week, rounded to what the runs
+  really have (15 s steps), including the deload weeks (every 4th plan week,
+  OD-3), plus 2 taper weeks. It is found on the progression the plan really
+  generates, not by a formula. The
   minimum **always wins**: a plan is never shortened for a date. A target
   date that is too close is refused with the earliest possible date and the
   advice to choose a later date or a shorter distance. A start far ahead of

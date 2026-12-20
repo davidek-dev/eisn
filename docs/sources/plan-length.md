@@ -45,18 +45,28 @@ Code: `run_walk_extension.dart` (the numbers), `plan_length.dart` (limits),
   the peak week, so 41 % and 60 % less.
 - Sessions under 30 min run time are blocks of at most 10 min with 3 min walk
   between; from 30 min the run has no walk break.
-- Minimum length = weeks before the 13th run + weeks to reach the peak at
-  +10 % a week + 2 taper weeks. Maximum suggested length = 2 x minimum. A
+- Every week is held to +10 % on the run time the sessions really have: the
+  long run and the easy run are each checked after rounding down to 15 s, so
+  the sum of a week is at most 10 % over the last loading week. This is
+  tested without an allowance for all 127 sets of run days and all four
+  distances.
+- Minimum length = weeks before the 13th run + loading weeks to reach 97 %
+  of the peak at +10 % a week (on the rounded run times, deload weeks every
+  4th plan week not growing) + 2 taper weeks. It is found on the generated
+  progression. Maximum suggested length = 2 x minimum. A
   plan is never shortened to fit a date.
 
-Results for the owner's 28:00 5 km, starting Tuesday 15.12.2026:
+Results for the owner's 28:00 5 km, starting Tuesday 15.12.2026. The
+minimum depends on the run days. The columns are the run-day sets Tue, Wed,
+Thu, Sat, Sun (2, 3, 4, 6, 7) and Tue, Thu, Sun (2, 4, 7); the last column is
+the range over all 127 sets:
 
-| Distance | Peak long run | Min weeks, 5 run days | Min weeks, 3 run days |
-| --- | --- | --- | --- |
-| 5 km | 37 min | 24 | 26 |
-| 10 km | 74 min | 33 | 36 |
-| half marathon | 118 min | 40 | 42 |
-| marathon | 236 min | 49 | 52 |
+| Distance | Peak long run | Min weeks {2,3,4,6,7} | Min weeks {2,4,7} | Range, all sets |
+| --- | --- | --- | --- | --- |
+| 5 km | 37 min | 25 | 29 | 18 to 38 |
+| 10 km | 74 min | 36 | 40 | 29 to 49 |
+| half marathon | 118 min | 42 | 46 | 36 to 56 |
+| marathon | 236 min | 53 | 56 | 45 to 65 |
 
 ## Plans compared
 

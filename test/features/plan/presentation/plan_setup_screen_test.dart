@@ -159,7 +159,7 @@ void main() {
       PlanSetup(
         runDays: {1, 2, 3, 4, 6, 7},
         runWalkStart: PlanDate(2026, 12, 21),
-        endDate: PlanDate(2027, 6, 13),
+        endDate: PlanDate(2027, 7, 4),
       ),
     );
     expect(done, ['done']);
@@ -200,10 +200,10 @@ void main() {
     for (final name in ['5 km', '10 km', 'half marathon', 'marathon']) {
       expect(find.text(name), findsOneWidget, reason: name);
     }
-    await tester.scrollUntilVisible(find.text('24 weeks'), 200);
-    expect(find.text('24 weeks'), findsOneWidget);
-    expect(find.textContaining('Suggested 24 to 48 weeks'), findsOneWidget);
-    expect(find.text('The plan ends on Sun, Jun 6, 2027.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('25 weeks'), 200);
+    expect(find.text('25 weeks'), findsOneWidget);
+    expect(find.textContaining('Suggested 25 to 50 weeks'), findsOneWidget);
+    expect(find.text('The plan ends on Sun, Jun 13, 2027.'), findsOneWidget);
   });
 
   testWidgets('a longer distance needs more weeks', (tester) async {
@@ -213,7 +213,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.textContaining('Suggested'), 200);
-    expect(find.textContaining('Suggested 24 to 48 weeks'), findsNothing);
+    expect(find.textContaining('Suggested 25 to 50 weeks'), findsNothing);
     expect(find.textContaining('Suggested'), findsOneWidget);
   });
 

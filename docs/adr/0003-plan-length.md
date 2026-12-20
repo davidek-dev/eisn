@@ -37,7 +37,7 @@ single-run limits (OD-1, OD-2, OD-11).
 
 ## Consequences
 
-- Plans are longer than the published beginner plans (5 km in 24 weeks
+- Plans are longer than the published beginner plans (5 km in 25 weeks
   against 9 for the NHS program). The owner can veto by changing
   `maxWeeklyGrowth`.
 - The numbers that are heuristics are listed in

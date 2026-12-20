@@ -13,6 +13,7 @@ library;
 import 'dart:math' as math;
 
 import 'plan_date.dart';
+import 'run_walk_plan.dart' show realizedRunSeconds;
 
 /// Run time in seconds of the longest main run in the reference tables
 /// (7 x 120 s). The extension grows from here.
@@ -121,10 +122,23 @@ final class RunWalkExtension {
         result.add((chain * deloadShare).floor());
       } else {
         step++;
-        final target = (firstWeek * math.pow(growth, step)).floor();
-        // The cap is checked on whole seconds, so rounding never lets a week
-        // pass +10 % over the last loading week.
-        chain = math.min(target, (chain * maxWeeklyGrowth).floor());
+        var candidate = math.min(
+          (firstWeek * math.pow(growth, step)).floor(),
+          (chain * maxWeeklyGrowth).floor(),
+        );
+        // The cap is checked on the run time the sessions really have: each
+        // block is rounded down to 15 s, which can make a week grow faster
+        // than its target. The long run and the easy run are both held to
+        // +10 % over the last loading week, so the sum is too.
+        final longLimit = (realizedRunSeconds(chain) * maxWeeklyGrowth).floor();
+        final easyLimit =
+            (realizedRunSeconds(easySeconds(chain)) * maxWeeklyGrowth).floor();
+        while (candidate > chain &&
+            (realizedRunSeconds(candidate) > longLimit ||
+                realizedRunSeconds(easySeconds(candidate)) > easyLimit)) {
+          candidate--;
+        }
+        chain = math.max(candidate, chain);
         result.add(chain);
       }
     }

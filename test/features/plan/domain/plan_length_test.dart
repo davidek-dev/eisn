@@ -88,7 +88,7 @@ void main() {
         }
       }
       expect(deloads, 2);
-      expect(chain, inInclusiveRange(1560, 1600));
+      expect(chain, inInclusiveRange(1450, 1600));
     });
 
     test('the first and the last loading week are never deload weeks', () {
@@ -153,7 +153,7 @@ void main() {
   });
 
   group('length limits', () {
-    test('the minimum for 5 km from the owner start is 24 weeks', () {
+    test('the minimum for 5 km from the owner start is 25 weeks', () {
       // 2 weeks of reference runs (13th run on Thursday 31.12.), a first
       // extension week held low by the handover, loading weeks to the peak
       // of 2212 s, 2 taper weeks. The numbers are the engine's, see
@@ -161,10 +161,10 @@ void main() {
       final s = settingsFor(const {2, 3, 4, 6, 7}, RaceDistance.fiveKm);
       final limits = s.lengthLimits(RaceDistance.fiveKm);
 
-      expect(limits.minWeeks, 24);
-      expect(limits.maxWeeks, 48);
-      expect(limits.earliestEnd(start), PlanDate(2027, 5, 24));
-      expect(limits.endOfWeeks(start, 24), PlanDate(2027, 5, 30));
+      expect(limits.minWeeks, 25);
+      expect(limits.maxWeeks, 50);
+      expect(limits.earliestEnd(start), PlanDate(2027, 5, 31));
+      expect(limits.endOfWeeks(start, 25), PlanDate(2027, 6, 6));
     });
 
     test('longer distances need longer plans', () {
@@ -186,10 +186,10 @@ void main() {
         7,
       }, RaceDistance.fiveKm).lengthLimits(RaceDistance.fiveKm);
 
-      expect(limits.allows(start, PlanDate(2027, 5, 23)), isFalse);
-      expect(limits.allows(start, PlanDate(2027, 5, 24)), isTrue);
-      expect(limits.allows(start, limits.endOfWeeks(start, 48)), isTrue);
-      expect(limits.allows(start, limits.endOfWeeks(start, 49)), isFalse);
+      expect(limits.allows(start, PlanDate(2027, 5, 30)), isFalse);
+      expect(limits.allows(start, PlanDate(2027, 5, 31)), isTrue);
+      expect(limits.allows(start, limits.endOfWeeks(start, 50)), isTrue);
+      expect(limits.allows(start, limits.endOfWeeks(start, 51)), isFalse);
     });
 
     test('the minimum plan reaches the peak long run', () {
@@ -199,7 +199,11 @@ void main() {
         final peak = s.extension!.peakSeconds;
 
         expect(longest, lessThanOrEqualTo(peak), reason: distance.name);
-        expect(longest, greaterThan(peak * 0.98), reason: distance.name);
+        expect(
+          longest,
+          greaterThanOrEqualTo(peak * 0.97),
+          reason: distance.name,
+        );
       }
     });
   });
@@ -322,6 +326,38 @@ void main() {
       }
     });
 
+    test('no calendar week passes 10 % over the last loading week', () {
+      // OD-11 without an allowance: all 127 sets of run days, all distances,
+      // the minimum plan and a plan 6 weeks longer. The reference weeks and
+      // the handover week are exempt (OD-1, OD-2).
+      for (final distance in RaceDistance.values) {
+        for (final extra in [0, 6]) {
+          for (var mask = 1; mask < 128; mask++) {
+            final runDays = {
+              for (var d = 1; d <= 7; d++)
+                if (mask & (1 << (d - 1)) != 0) d,
+            };
+            final s = settingsFor(runDays, distance, extraWeeks: extra);
+            final days = plan(s);
+            final first = mondayOf(
+              days.where((d) => d.session != null).skip(12).first.date,
+            );
+            var loading = window(days, first);
+            for (
+              var monday = first.addDays(7);
+              !monday.addDays(6).isAfter(s.endDate!);
+              monday = monday.addDays(7)
+            ) {
+              final total = window(days, monday);
+              final reason = '${distance.name} $runDays +$extra $monday';
+              expect(total, lessThanOrEqualTo(loading * 1.1), reason: reason);
+              if (total >= loading) loading = total;
+            }
+          }
+        }
+      }
+    });
+
     test('a long plan for every distance, 3 and 6 run days', () {
       for (final distance in RaceDistance.values) {
         for (final runDays in [
@@ -378,7 +414,7 @@ void main() {
             } else {
               expect(
                 totals[i],
-                lessThanOrEqualTo(loading * 1.1 + 120),
+                lessThanOrEqualTo(loading * 1.1),
                 reason: '$runDays week ${numbers[i]}',
               );
               if (!isTaper) loading = math.max(loading, totals[i]);
@@ -498,7 +534,7 @@ void main() {
         fiveKmTime: fiveKm,
       ).withSetup(PlanSetup(runDays: {2, 3, 4, 6, 7}, runWalkStart: start));
 
-      expect(s.endDate, PlanDate(2027, 5, 30));
+      expect(s.endDate, PlanDate(2027, 6, 6));
       expect(s.endDate!.weekday, DateTime.sunday);
     });
 

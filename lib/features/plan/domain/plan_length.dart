@@ -7,8 +7,6 @@
 /// (OD-16 in `docs/sources/open-decisions.md`).
 library;
 
-import 'dart:math' as math;
-
 import 'pace_model.dart';
 import 'plan_date.dart';
 import 'run_walk_extension.dart';
@@ -62,9 +60,13 @@ final class PlanLengthLimits {
   }
 }
 
-/// Rounding of the runs to 15 s and to whole seconds costs a few seconds a
-/// week, so the minimum plan aims 3 % above the peak. A heuristic.
-const double _peakMargin = 1.03;
+/// The minimum plan has to reach this share of the peak long run in its last
+/// loading week. Rounding the runs to 15 s costs a few seconds, so 100 % is
+/// not asked for. A heuristic.
+const double _peakReach = 0.97;
+
+/// A guard for the search of the minimum plan.
+const int _maxLoadingWeeks = 300;
 
 /// The length limits for a plan starting on [start] with [runDays], towards
 /// a long run of [peakSeconds].
@@ -93,20 +95,23 @@ PlanLengthLimits planLengthLimits({
         ),
   ];
   final firstWeek = extensionFirstWeekSeconds(done, extensionStart, runDays);
-  // Week 0 is the first week; the weeks after it grow by at most 10 %,
-  // except the deload weeks. The shortest plan has enough growing weeks.
-  final needed = peakSeconds <= firstWeek
-      ? 0
-      : math.max(
-          1,
-          // The small offset keeps 1.1^n from losing a week to rounding.
-          (math.log(peakSeconds * _peakMargin / firstWeek) /
-                      math.log(maxWeeklyGrowth) -
-                  1e-9)
-              .ceil(),
-        );
+  // The shortest plan is the first one whose last loading week reaches the
+  // peak, found on the progression the plan really has (deload weeks and
+  // the rounding of the runs included).
+  final extensionMonday = mondayOf(extensionStart);
+  final firstNumber = referenceWeeks + 1;
   var loading = 1;
-  while (growthSteps(loading, referenceWeeks + 1) < needed) {
+  while (loading < _maxLoadingWeeks) {
+    final long =
+        RunWalkExtension(
+          endDate: extensionMonday.addDays(7 * (loading + taperWeeks) - 1),
+          peakSeconds: peakSeconds,
+        ).longRunSeconds(
+          extensionMonday,
+          firstWeek: firstWeek,
+          firstWeekNumber: firstNumber,
+        );
+    if (long[loading - 1] >= peakSeconds * _peakReach) break;
     loading++;
   }
   final int minWeeks = referenceWeeks + loading + taperWeeks;
