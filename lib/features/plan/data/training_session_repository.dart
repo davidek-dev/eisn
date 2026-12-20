@@ -14,9 +14,17 @@ class TrainingSessionRepository {
   final AppDatabase _db;
 
   /// Sessions scheduled on the calendar day of [day], earliest first.
-  Future<List<TrainingSession>> sessionsOn(DateTime day) async {
-    final start = DateTime(day.year, day.month, day.day);
-    final end = DateTime(day.year, day.month, day.day + 1);
+  Future<List<TrainingSession>> sessionsOn(DateTime day) => sessionsBetween(
+    DateTime(day.year, day.month, day.day),
+    DateTime(day.year, day.month, day.day + 1),
+  );
+
+  /// Sessions scheduled from [start] (inclusive) to [end] (exclusive),
+  /// earliest first.
+  Future<List<TrainingSession>> sessionsBetween(
+    DateTime start,
+    DateTime end,
+  ) async {
     final t = _db.trainingSessions;
     final rows =
         await (_db.select(t)

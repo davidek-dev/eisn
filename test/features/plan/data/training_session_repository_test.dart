@@ -49,6 +49,31 @@ void main() {
     },
   );
 
+  test('sessionsBetween includes the start and excludes the end', () async {
+    for (final at in [
+      DateTime(2026, 12, 13, 23, 59),
+      DateTime(2026, 12, 14),
+      DateTime(2026, 12, 20, 22),
+      DateTime(2026, 12, 21),
+    ]) {
+      await repository.add(
+        scheduledAt: at,
+        kind: SessionKind.run,
+        title: at.toIso8601String(),
+      );
+    }
+
+    final sessions = await repository.sessionsBetween(
+      DateTime(2026, 12, 14),
+      DateTime(2026, 12, 21),
+    );
+
+    expect(sessions.map((s) => s.scheduledAt), [
+      DateTime(2026, 12, 14),
+      DateTime(2026, 12, 20, 22),
+    ]);
+  });
+
   test('returns an empty list for a day without sessions', () async {
     expect(await repository.sessionsOn(DateTime(2026, 12, 18)), isEmpty);
   });

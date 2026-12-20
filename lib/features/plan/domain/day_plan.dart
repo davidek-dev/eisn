@@ -88,6 +88,60 @@ DayPlan dayPlanFor(PlanDate date, PlanSettings settings) {
   );
 }
 
+/// The plans for the seven days from [monday] to the following Sunday.
+///
+/// Equal to calling [dayPlanFor] for each day, but runs the reference
+/// rules once for the whole week instead of once per day. Throws
+/// [ArgumentError] when [monday] is not a Monday.
+List<DayPlan> dayPlansForWeek(PlanDate monday, PlanSettings settings) {
+  if (monday.weekday != DateTime.monday) {
+    throw ArgumentError.value(monday, 'monday', 'not a Monday');
+  }
+  final sunday = monday.addDays(6);
+  final Map<PlanDate, RunWalkDay> runs;
+  if (sunday.isBefore(settings.runWalkStart)) {
+    runs = const {};
+  } else {
+    try {
+      runs = {
+        for (final day in generateRunWalkPlan(
+          start: settings.runWalkStart,
+          end: sunday,
+          runDays: settings.runDays,
+        ))
+          day.date: day,
+      };
+    } on StateError {
+      // The tables ran out inside this week: day by day tells which days
+      // still have a run.
+      return [
+        for (var i = 0; i < 7; i++) dayPlanFor(monday.addDays(i), settings),
+      ];
+    }
+  }
+  return List.unmodifiable([
+    for (var i = 0; i < 7; i++)
+      _dayPlan(monday.addDays(i), runs[monday.addDays(i)], settings),
+  ]);
+}
+
+DayPlan _dayPlan(PlanDate date, RunWalkDay? run, PlanSettings settings) {
+  final routine = _routineFor(date, settings);
+  if (run == null) {
+    return DayPlan(
+      date: date,
+      phase: PlanPhase.beforeStart,
+      morningRoutine: routine,
+    );
+  }
+  return DayPlan(
+    date: date,
+    phase: PlanPhase.active,
+    runWalk: run.session,
+    morningRoutine: routine,
+  );
+}
+
 MorningRoutine? _routineFor(PlanDate date, PlanSettings settings) {
   if (!morningRoutineDays(settings.runDays).contains(date.weekday)) return null;
   final week = planWeekIndex(date, week1Monday: settings.week1Monday);

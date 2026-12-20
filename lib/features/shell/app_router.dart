@@ -8,11 +8,15 @@ import '../../core/design/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../gallery/presentation/gallery_screen.dart';
 import '../plan/presentation/today_screen.dart';
+import '../plan/presentation/week_screen.dart';
 import 'placeholder_screen.dart';
 import 'section.dart';
 import 'shell_scaffold.dart';
 
 part 'app_router.g.dart';
+
+/// Path of the week view below the plan section.
+const weekPath = 'week';
 
 /// The app router. One branch per [Section], so every tab keeps its own
 /// navigation stack and state while another tab is shown.
@@ -45,6 +49,14 @@ GoRouter buildAppRouter({
                   path: section.path,
                   builder: (context, state) =>
                       _sectionScreen(context, section, showGallery),
+                  routes: [
+                    if (section == Section.plan)
+                      GoRoute(
+                        path: weekPath,
+                        builder: (context, state) =>
+                            WeekScreen(onBack: context.pop),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -60,6 +72,7 @@ GoRouter buildAppRouter({
 Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
   if (section == Section.plan) {
     return TodayScreen(
+      onOpenWeek: () => context.push('${Section.plan.path}/$weekPath'),
       // Debug builds only: the way into the component gallery.
       footer: showGallery
           ? Padding(
