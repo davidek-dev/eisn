@@ -151,7 +151,7 @@ class RunSession {
       plan.positionAt(movingTimeAt(now));
 
   RunSession start(DateTime now) {
-    if (state != RunSessionState.idle) return this;
+    if (state != RunSessionState.idle) return _copy(events: const []);
     final first = plan.positionAt(Duration.zero);
     return _copy(
       state: RunSessionState.running,
@@ -166,7 +166,7 @@ class RunSession {
   }
 
   RunSession pause(DateTime now) {
-    if (state != RunSessionState.running) return this;
+    if (state != RunSessionState.running) return _copy(events: const []);
     return _copy(
       state: RunSessionState.paused,
       activeBeforeResume: movingTimeAt(now),
@@ -176,7 +176,7 @@ class RunSession {
   }
 
   RunSession resume(DateTime now) {
-    if (state != RunSessionState.paused) return this;
+    if (state != RunSessionState.paused) return _copy(events: const []);
     return _copy(
       state: RunSessionState.running,
       resumedAt: now,
@@ -187,7 +187,7 @@ class RunSession {
 
   RunSession finish(DateTime now) {
     if (state != RunSessionState.running && state != RunSessionState.paused) {
-      return this;
+      return _copy(events: const []);
     }
     return _copy(
       state: RunSessionState.finished,
@@ -200,7 +200,7 @@ class RunSession {
 
   /// Advances the clock: emits segment switches. Call once per second.
   RunSession tick(DateTime now) {
-    if (state != RunSessionState.running) return this;
+    if (state != RunSessionState.running) return _copy(events: const []);
     return _withEvents(now, _copy(events: const []));
   }
 
@@ -208,7 +208,7 @@ class RunSession {
   /// accuracy, out-of-order, implausible jumps, jitter) never change the
   /// distance.
   RunSession addFix(PositionFix fix, DateTime now) {
-    if (state != RunSessionState.running) return this;
+    if (state != RunSessionState.running) return _copy(events: const []);
     var next = _copy(events: const []);
     switch (_accepts(fix)) {
       case _Verdict.take:
@@ -226,7 +226,10 @@ class RunSession {
         // new stretch from the next accepted fix.
         final prevJump = lastJump;
         final consistent =
-            speedRejects > 0 && prevJump != null && _plausible(prevJump, fix);
+            speedRejects > 0 &&
+            prevJump != null &&
+            fix.time.difference(prevJump.time) <= maxJumpGap &&
+            _plausible(prevJump, fix);
         final rejects = consistent ? speedRejects + 1 : 1;
         next = next._copy(
           speedRejects: rejects >= maxSpeedRejects ? 0 : rejects,
@@ -235,12 +238,18 @@ class RunSession {
         );
       case _Verdict.drop:
         break;
+      case _Verdict.noise:
+        // Consistent with the anchor: any earlier spike was a one-off.
+        next = next._copy(speedRejects: 0);
     }
     return _withEvents(now, next);
   }
 
   /// Jumps in a row before the anchor fix is given up.
   static const maxSpeedRejects = 3;
+
+  /// Jumps further apart than this do not form a streak.
+  static const maxJumpGap = Duration(seconds: 5);
 
   bool _plausible(PositionFix a, PositionFix b) {
     final dt = b.time.difference(a.time).inMicroseconds / 1e6;
@@ -261,15 +270,19 @@ class RunSession {
     if (newStretch) return _Verdict.take;
     final d = prev.distanceTo(fix);
     if (d / dt > filter.maxSpeedMetersPerSecond) return _Verdict.jump;
-    // Fixes that keep agreeing with earlier rejected jumps mean the anchor
-    // is the outlier, even if this one happens to pass the speed check.
+    // A fix that clearly belongs to the earlier rejected jumps, not to the
+    // anchor, means the anchor is the outlier even if the speed looks fine.
     final prevJump = lastJump;
-    if (speedRejects > 0 && prevJump != null && _plausible(prevJump, fix)) {
+    if (speedRejects > 0 &&
+        prevJump != null &&
+        fix.time.difference(prevJump.time) <= maxJumpGap &&
+        _plausible(prevJump, fix) &&
+        prevJump.distanceTo(fix) < d / 2) {
       return _Verdict.jump;
     }
     // Standing still, GPS wanders by about its own accuracy.
     final noise = ((prev.accuracyMeters ?? 0) + (acc ?? 0)) / 2;
-    if (d < math.max(filter.minStepMeters, noise)) return _Verdict.drop;
+    if (d < math.max(filter.minStepMeters, noise)) return _Verdict.noise;
     return _Verdict.take;
   }
 
@@ -328,4 +341,4 @@ class RunSession {
   );
 }
 
-enum _Verdict { take, drop, jump }
+enum _Verdict { take, drop, jump, noise }

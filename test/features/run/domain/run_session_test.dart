@@ -293,6 +293,35 @@ void main() {
       expect(s.distanceMeters, closeTo(30, 1));
     });
 
+    test('one spike followed by noise and real fixes loses nothing', () {
+      var s = running().addFix(at(0, 0, accuracy: 10), sec(0));
+      s = s.addFix(at(30, 1, accuracy: 10), sec(1)); // spike
+      s = s.addFix(at(3, 2, accuracy: 10), sec(2)); // noise floor
+      s = s.addFix(at(6, 3, accuracy: 10), sec(3)); // noise floor
+      s = s.addFix(at(9, 4, accuracy: 10), sec(4)); // noise floor
+      expect(s.route.length, 1);
+      s = s.addFix(at(12, 5, accuracy: 10), sec(5));
+      s = s.addFix(at(24, 9, accuracy: 10), sec(9));
+      s = s.addFix(at(36, 13, accuracy: 10), sec(13));
+      expect(s.distanceMeters, closeTo(36, 1));
+      expect(s.currentPaceSecPerKm(sec(13)), isNotNull);
+    });
+
+    test('ignored calls clear the events of the previous call', () {
+      final plan = IntervalPlan.repeated(
+        run: const Duration(seconds: 10),
+        walk: const Duration(seconds: 10),
+        repeats: 1,
+      );
+      var s = RunSession.idle(plan: plan).start(sec(0));
+      expect(s.events, isNotEmpty);
+      expect(s.start(sec(1)).events, isEmpty);
+      expect(s.resume(sec(1)).events, isEmpty);
+      expect(RunSession.idle(plan: plan).tick(sec(1)).events, isEmpty);
+      s = s.finish(sec(5));
+      expect(s.addFix(at(0, 6), sec(6)).events, isEmpty);
+    });
+
     test('GPS wander within the reported accuracy is not distance', () {
       var s = running().addFix(at(0, 0, accuracy: 15), sec(0));
       for (var i = 1; i <= 20; i++) {
