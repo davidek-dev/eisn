@@ -58,11 +58,41 @@ class AppSettings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// What the user wrote down after a session (EIS-13), at most one row per
+/// session. Health data: it stays on the device (ADR 0001).
+///
+/// `outcome` and `pain` hold names from the plan domain (`done`,
+/// `skipped`; `green`, `amber`, `red`). The mapping lives in the
+/// repository, as for [TrainingSessions.kind].
+@DataClassName('TrainingLogRow')
+class TrainingLogs extends Table {
+  IntColumn get sessionId => integer().references(TrainingSessions, #id)();
+
+  TextColumn get outcome => text()();
+
+  IntColumn get feel => integer().nullable()();
+
+  RealColumn get sleepHours => real().nullable()();
+
+  TextColumn get pain => text().nullable()();
+
+  TextColumn get note => text().nullable()();
+
+  IntColumn get distanceMeters => integer().nullable()();
+
+  IntColumn get durationMinutes => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {sessionId};
+}
+
 /// The single on-device database of eisn. (ADR 0001).
 ///
 /// Bump [schemaVersion] for every schema change, then run
 /// `dart run drift_dev make-migrations` and write the step in [migration].
-@DriftDatabase(tables: [TrainingSessions, MorningRoutineChecks, AppSettings])
+@DriftDatabase(
+  tables: [TrainingSessions, MorningRoutineChecks, AppSettings, TrainingLogs],
+)
 class AppDatabase extends _$AppDatabase {
   /// Opens the database on [executor]. Tests pass an in-memory executor.
   AppDatabase(super.executor);
@@ -71,7 +101,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'eisn'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,6 +112,9 @@ class AppDatabase extends _$AppDatabase {
       },
       from2To3: (m, schema) async {
         await m.createTable(schema.appSettings);
+      },
+      from3To4: (m, schema) async {
+        await m.createTable(schema.trainingLogs);
       },
     ),
   );
