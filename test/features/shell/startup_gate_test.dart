@@ -10,6 +10,9 @@ import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import '../calendar/fake_calendar_gateway.dart';
+
+final _refProvider = Provider<Ref>((ref) => ref);
 
 var _homeTaps = 0;
 final _home = GestureDetector(
@@ -22,7 +25,10 @@ Widget _gate({
   bool disableAnimations = false,
   Brightness brightness = Brightness.light,
 }) => ProviderScope(
-  overrides: [preloadTasksProvider.overrideWithValue(tasks)],
+  overrides: [
+    preloadTasksProvider.overrideWithValue(tasks),
+    ...calendarTestOverrides(),
+  ],
   child: MaterialApp(
     theme: brightness == Brightness.light
         ? EisnTheme.light()
@@ -87,21 +93,52 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
-  testWidgets('the hold starts only once the preload is done', (tester) async {
+  testWidgets('a hold never starts before the preload is done', (tester) async {
     final slow = Completer<void>();
     await tester.pumpWidget(
       _gate(tasks: [PreloadTask('slow', () => slow.future)]),
     );
-    // Long past intro + hold: still covered, no extra hold was counted.
+    // Long past intro + hold: still covered, no hold was counted.
     await tester.pump(Motion.startup);
     await tester.pump(Motion.startupHold * 2);
     expect(_opacity(tester), 1);
     expect(find.text('home'), findsNothing);
+    slow.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('no hold after a slow preload: the loader was shown', (
+    tester,
+  ) async {
+    final slow = Completer<void>();
+    await tester.pumpWidget(
+      _gate(tasks: [PreloadTask('slow', () => slow.future)]),
+    );
+    await tester.pump(Motion.startup);
+    await tester.pump(Motion.startupLoaderPeriod);
 
     slow.complete();
     await tester.pump();
     await tester.pump();
-    await tester.pump(Motion.startupHold - const Duration(milliseconds: 20));
+    // The fade starts at once and is visible well before the hold would end.
+    await tester.pump(Motion.startupFade ~/ 2);
+    expect(_opacity(tester), inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('keeps the hold when the preload ends during the intro', (
+    tester,
+  ) async {
+    final slow = Completer<void>();
+    await tester.pumpWidget(
+      _gate(tasks: [PreloadTask('slow', () => slow.future)]),
+    );
+    await tester.pump(Motion.startup ~/ 2);
+    slow.complete();
+    await tester.pump();
+    await tester.pump(Motion.startup);
+    await tester.pump(Motion.startupHold - const Duration(milliseconds: 100));
     expect(_opacity(tester), 1);
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
@@ -179,6 +216,9 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byType(StartupMark));
+    // The skip alone ends the intro: the overlay is still there and opaque.
+    expect(find.byKey(StartupGate.overlayKey), findsOneWidget);
+    expect(_opacity(tester), 1);
     slow.complete();
     await tester.pump();
     await tester.pump();
@@ -232,6 +272,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('home'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('PreloadHold ignores keep once released', (tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final provider = Provider.autoDispose<int>((ref) => 1);
+    final hold = PreloadHold();
+    final ref = container.read(_refProvider);
+    hold.release();
+    hold.keep(ref, provider);
+    expect(container.read(provider.exists), isFalse);
   });
 
   testWidgets('draws on the theme background in both modes', (tester) async {

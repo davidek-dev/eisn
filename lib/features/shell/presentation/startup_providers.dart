@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/design/tokens.dart';
 import '../../../core/design/typography.dart';
 import '../../../core/startup/preload.dart';
 import '../../exercises/data/exercise_catalog_provider.dart';
@@ -22,14 +23,19 @@ part 'startup_providers.g.dart';
 /// [release] once the home screen is mounted and listening itself.
 class PreloadHold {
   final List<ProviderSubscription<Object?>> _held = [];
+  bool _released = false;
 
-  /// Listens to [provider] until [release], so it is not disposed.
+  /// Listens to [provider] until [release], so it is not disposed. Does
+  /// nothing once the hold is released: nothing would close the listener.
   void keep(Ref ref, ProviderListenable<Object?> provider) {
+    if (_released) return;
     _held.add(ref.container.listen(provider, (_, _) {}));
   }
 
-  /// Drops every listener. Safe to call twice.
+  /// Drops every listener and ignores later [keep] calls. Safe to call
+  /// twice.
   void release() {
+    _released = true;
     for (final sub in _held) {
       sub.close();
     }
@@ -84,13 +90,21 @@ List<PreloadTask> preloadTasks(Ref ref) {
       // Laying out a line loads the font into the engine, so the first
       // screen does not draw in the fallback font and then swap.
       for (final style in [
-        DotMatrix.style(fontSize: 16, weight: DotMatrix.largeWeight),
-        const TextStyle(fontSize: 16, fontWeight: FontWeight.w200),
+        DotMatrix.style(
+          fontSize: TypeScale.step(2),
+          weight: DotMatrix.largeWeight,
+        ),
+        TextStyle(
+          fontSize: TypeScale.displayNumber,
+          fontWeight: FontWeight.w200,
+        ),
       ]) {
         TextPainter(
-          text: TextSpan(text: '0123456789 eisn.', style: style),
-          textDirection: TextDirection.ltr,
-        ).layout();
+            text: TextSpan(text: '0123456789 eisn.', style: style),
+            textDirection: TextDirection.ltr,
+          )
+          ..layout()
+          ..dispose();
       }
     }),
   ];

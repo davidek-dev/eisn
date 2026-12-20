@@ -1539,5 +1539,91 @@
   "planWeekDaySeparator": " / ",
   "@planWeekDaySeparator": {
     "description": "Separator between the parts of a day's subtitle in the week view, for example the run and a strength session."
+  },
+  "calendarEventRun": "eisn. {kind}",
+  "@calendarEventRun": {
+    "description": "Title of a calendar event for a planned run, for example 'eisn. main run'.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "main run"
+      }
+    }
+  },
+  "calendarConflictHint": "overlaps {title}, {start} to {end}",
+  "@calendarConflictHint": {
+    "description": "Note under a day of the week view: the planned session overlaps another event in the calendar. Times are 24 hour clock.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "dentist"
+      },
+      "start": {
+        "type": "String",
+        "example": "07:30"
+      },
+      "end": {
+        "type": "String",
+        "example": "08:30"
+      }
+    }
+  },
+  "calendarTitle": "calendar",
+  "@calendarTitle": {
+    "description": "Heading of the calendar sync section on the settings screen."
+  },
+  "calendarSwitchLabel": "add planned sessions to my calendar",
+  "@calendarSwitchLabel": {
+    "description": "Label of the switch that turns the calendar sync on or off."
+  },
+  "calendarExplanation": "eisn. adds your planned runs and strength sessions of the next 7 days to the calendar you choose, and keeps them up to date when the plan changes. It only changes events it created itself and never moves your other events. Rest days and finished sessions get no event. Turning this off removes the events eisn. added.",
+  "@calendarExplanation": {
+    "description": "Explains which calendar events the sync creates, that it only touches its own events, and what switching off does."
+  },
+  "calendarPickerTitle": "calendar for the events",
+  "@calendarPickerTitle": {
+    "description": "Title of the list of calendars the user can choose for the events."
+  },
+  "calendarPickerLabel": "choose calendar",
+  "@calendarPickerLabel": {
+    "description": "Screen reader label of the list of calendars."
+  },
+  "calendarNoCalendars": "No calendar that can be written to was found. You can create a calendar only for eisn.",
+  "@calendarNoCalendars": {
+    "description": "Shown when the phone has no writable calendar."
+  },
+  "calendarCreateLocal": "create calendar \"eisn.\"",
+  "@calendarCreateLocal": {
+    "description": "Button that creates a calendar named eisn. that exists only on this phone."
+  },
+  "calendarStartTime": "start time",
+  "@calendarStartTime": {
+    "description": "Title of the row that sets the time of day at which planned sessions start in the calendar."
+  },
+  "calendarDenied": "Calendar access was not granted. You can allow it in the settings of the app.",
+  "@calendarDenied": {
+    "description": "Shown after the calendar permission was denied."
+  },
+  "calendarOpenSettings": "open settings",
+  "@calendarOpenSettings": {
+    "description": "Button that opens the system settings of the app to allow the calendar permission."
+  },
+  "calendarLoadError": "The calendars could not be read.",
+  "@calendarLoadError": {
+    "description": "Shown when reading the calendars of the phone fails."
+  },
+  "calendarSyncFailed": "{count, plural, =1{1 event could not be written} other{{count} events could not be written}}",
+  "@calendarSyncFailed": {
+    "description": "Shown when some calendar events could not be written and will be tried again.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "calendarCalendarGone": "The chosen calendar is not available any more. Choose another one.",
+  "@calendarCalendarGone": {
+    "description": "Shown when the calendar the events go into was deleted or is read only now."
   }
 }
