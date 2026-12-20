@@ -71,9 +71,10 @@ final class TodayState {
     List<TrainingSession>? sessions,
     Set<Exercise>? checkedExercises,
     Map<int, TrainingLog>? logs,
+    DayPlan? plan,
   }) => TodayState(
     date: date,
-    plan: plan,
+    plan: plan ?? this.plan,
     sessions: sessions ?? this.sessions,
     checkedExercises: checkedExercises ?? this.checkedExercises,
     logs: logs ?? this.logs,
@@ -120,9 +121,12 @@ class TodayViewModel extends _$TodayViewModel {
     final logs = await ref
         .watch(trainingLogRepositoryProvider)
         .logsFor(sessions.map((s) => s.id));
+    // Read, not watched: saving a log refreshes the plan in place, see
+    // _skippedChanged, without reloading the view.
+    final skipped = await ref.read(skippedRunDatesProvider.future);
     return TodayState(
       date: date,
-      plan: dayPlanFor(PlanDate.fromLocal(date), settings),
+      plan: dayPlanFor(PlanDate.fromLocal(date), settings, skipped: skipped),
       sessions: sessions,
       checkedExercises: checked,
       logs: logs,
@@ -176,6 +180,7 @@ class TodayViewModel extends _$TodayViewModel {
         if (synced != null) {
           await ref.read(trainingLogRepositoryProvider).save(id, synced);
         }
+        await _skippedChanged();
       });
     }
     if (!done) return;
@@ -225,6 +230,7 @@ class TodayViewModel extends _$TodayViewModel {
             ? await repository.markCompleted(id, at)
             : await repository.markOpen(id);
         await saveLog(id, log);
+        await _skippedChanged();
       });
     }
     final placeholder = TrainingSession(
@@ -251,6 +257,7 @@ class TodayViewModel extends _$TodayViewModel {
       );
       _replaceId(_placeholderId, id);
       await saveLog(id, log);
+      await _skippedChanged();
     });
   }
 
@@ -404,6 +411,24 @@ class TodayViewModel extends _$TodayViewModel {
         _reloadFromDatabase();
       }
     });
+  }
+
+  /// The log of a run was saved: the plan adapts after skipped runs, so the
+  /// skipped days are read again (EIS-66).
+  Future<void> _skippedChanged() async {
+    ref.invalidate(skippedRunDatesProvider);
+    final skipped = await ref.read(skippedRunDatesProvider.future);
+    final current = state.value;
+    if (!ref.mounted || current == null) return;
+    state = AsyncData(
+      current._copyWith(
+        plan: dayPlanFor(
+          PlanDate.fromLocal(current.date),
+          ref.read(planSettingsProvider),
+          skipped: skipped,
+        ),
+      ),
+    );
   }
 
   /// Like [_enqueue] for writes that also store a log. Resolves to false

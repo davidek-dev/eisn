@@ -104,6 +104,55 @@ the longest previous session; 8 is +33 %, 14 is +17 %.
   and the single-session 10 % threshold (+33 %, +50 %). It stays under the
   30 % weekly signal only for total time in the block (+12 %).
 
+## After a skipped run (EIS-66)
+
+The owner can skip a run. The plan then chooses between three options.
+Only two are used.
+
+- **Raise the volume to make up the run: never.** No source supports
+  making up a missed session. It would add a larger session on top of the
+  plan, which is the spike Frandsen 2025 links to overuse injuries, and it
+  would break the +10 % weekly limit (OD-11) on top of that.
+- **Repeat the skipped session on the next run day** (every later run
+  moves back by one run). This is the default. A skipped run was not
+  done, so counting it as done would let the plan jump ahead of what the
+  body has actually carried. Repeating is a conservative choice of this
+  app. No published source or trial supports it, and neither `mk.py` nor
+  `tool/reference/plan_generator/` says anything about missed sessions.
+  The superseded plan (`build.py:106`, from `gen.py`) reads the other way:
+  "Verpasste Einheiten werden nicht nachgeholt. Der Plan läuft einfach
+  weiter." (missed sessions are not made up, the plan just continues).
+  That rule is a contrary reading of "never make up a run"; it does not
+  say whether to repeat or to move on.
+- **Carry on unchanged**, only when the next session of the same kind as
+  the skipped run (the next main run after a skipped main run, the next
+  easy run after a skipped easy run) is at most 10 % longer (run time)
+  than the longest planned run not logged as skipped in the last 30 days.
+  Main and easy runs alternate, so comparing with the other kind would let
+  a short easy run wave through a main run that is a big jump over the
+  longest run. This is the single-session threshold of Frandsen 2025
+  (OD-2), applied to the decision instead of enforced on the whole plan.
+  With no such run in the last 30 days there is nothing to compare with,
+  so the session is repeated.
+
+The 10 % and 30 days are the numbers of Frandsen 2025 (distance in
+experienced runners, here applied to run time in a run/walk restart, an
+extrapolation as in OD-2). Neither OD-1 nor OD-2 is enforced on the plan
+itself: only the decision after a skip uses the threshold. Because the
+reference tables themselves step up by more than 10 % (+33 %, +50 %),
+the two kinds behave differently with the default tables. A skipped easy
+run nearly always carries on (5 of 6), because the longest recent run is a
+main run and the next easy run is shorter than it. This adds no spike: the
+next main run is the same whether the easy run repeats or not. A skipped
+main run carries on only where the next main run is as long as the last
+one (720 s then 720 s); otherwise it repeats.
+
+Caveat: "not logged as skipped" is not "done". A planned run the owner
+never logged still counts as run, so an unlogged missed run can make
+carrying on easier than the log supports (OD-15).
+
+Code: `generateRunWalkPlan(skipped: ...)` in `run_walk_plan.dart`.
+
 ## Agreement with code
 
 | Item | Code | Agrees? |

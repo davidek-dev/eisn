@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:eisn/core/database/app_database.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,5 +88,47 @@ void main() {
     final logs = await repository.logsFor([other]);
 
     expect(logs.keys, [other]);
+  });
+
+  group('skippedRunDates', () {
+    test('lists runs logged as skipped and not done', () async {
+      final sessions = TrainingSessionRepository(db);
+      Future<int> run(DateTime at, {DateTime? completed}) => sessions.add(
+        scheduledAt: at,
+        kind: SessionKind.run,
+        title: 'easy run',
+        completedAt: completed,
+      );
+      final skipped = await run(DateTime(2026, 12, 21));
+      final doneAfterSkip = await run(
+        DateTime(2026, 12, 22),
+        completed: DateTime(2026, 12, 22, 8),
+      );
+      final done = await run(DateTime(2026, 12, 23));
+      final strength = await sessions.add(
+        scheduledAt: DateTime(2026, 12, 24),
+        kind: SessionKind.strength,
+        title: 'legs',
+      );
+      await repository.save(
+        skipped,
+        const TrainingLog(outcome: LogOutcome.skipped),
+      );
+      await repository.save(
+        doneAfterSkip,
+        const TrainingLog(outcome: LogOutcome.skipped),
+      );
+      await repository.save(done, const TrainingLog(outcome: LogOutcome.done));
+      await repository.save(
+        strength,
+        const TrainingLog(outcome: LogOutcome.skipped),
+      );
+
+      expect(await repository.skippedRunDates(), {PlanDate(2026, 12, 21)});
+    });
+
+    test('is empty without logs', () async {
+      expect(await repository.skippedRunDates(), isEmpty);
+    });
   });
 }

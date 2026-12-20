@@ -183,4 +183,46 @@ void main() {
       expect(planFor(2027, 6, 21).morningRoutine, isNull); // week 30
     });
   });
+
+  group('skipped runs (EIS-66)', () {
+    test('the skipped day keeps its session and reports the adaptation', () {
+      final skipped = {PlanDate(2026, 12, 15)};
+      final day = dayPlanFor(
+        PlanDate(2026, 12, 15),
+        settings,
+        skipped: skipped,
+      );
+
+      expect(day.skip, SkipAdaptation.repeat);
+      expect(day.runWalk, planFor(2026, 12, 15).runWalk);
+    });
+
+    test('the next run day repeats the skipped session', () {
+      final skipped = {PlanDate(2026, 12, 15)};
+      final next = dayPlanFor(
+        PlanDate(2026, 12, 16),
+        settings,
+        skipped: skipped,
+      );
+
+      expect(next.skip, isNull);
+      expect(next.runWalk, planFor(2026, 12, 15).runWalk);
+    });
+
+    test('dayPlansForWeek equals dayPlanFor day by day with skips', () {
+      final skipped = {PlanDate(2026, 12, 16), PlanDate(2026, 12, 19)};
+      final monday = PlanDate(2026, 12, 14);
+      final week = dayPlansForWeek(monday, settings, skipped: skipped);
+
+      for (var i = 0; i < 7; i++) {
+        final single = dayPlanFor(
+          monday.addDays(i),
+          settings,
+          skipped: skipped,
+        );
+        expect(week[i].runWalk, single.runWalk, reason: 'day $i');
+        expect(week[i].skip, single.skip, reason: 'day $i');
+      }
+    });
+  });
 }

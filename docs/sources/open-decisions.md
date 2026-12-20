@@ -21,6 +21,7 @@ linked topic files.
 | OD-12 | Morning routine days with 5 run days |
 | OD-13 | Size of the next-goal step |
 | OD-14 | Goal-based training paces |
+| OD-15 | Adapting the plan after a skipped run |
 
 ## OD-1: week-over-week run volume
 
@@ -244,3 +245,29 @@ linked topic files.
   option; the default stays `latestTest`.
 - **Impact:** only the pace source choice; no numbers change if it stays
   opt-in.
+
+## OD-15: adapting the plan after a skipped run
+
+- **Current rule (EIS-66):** a skipped run repeats on the next run day,
+  or the plan carries on when the next session of the same kind (main
+  after main, easy after easy) is at most 10 % longer than the longest
+  planned run not logged as skipped in the last 30 days. The plan never
+  raises volume to make up a run.
+- **Evidence:** only the single-session spike (Frandsen 2025). That study
+  measured distance in experienced runners; the code applies the 10 % to
+  run time in a run/walk restart, an extrapolation as in OD-2. No source
+  on how to resume after missed sessions. Repeating is a conservative
+  choice of this app without a published source. The superseded plan
+  (`build.py:106`) says the opposite: missed sessions are not made up and
+  the plan continues. `mk.py` and `tool/reference/plan_generator/` are
+  silent.
+  [`weekly-volume.md`](weekly-volume.md)
+- **Open:** how long a break must be before the plan steps back more than
+  one session (for example after a week without runs); whether skipped
+  sessions on a deload week should be handled differently; the strength
+  and morning routine are not adapted. A longer break needs a source.
+  The longest recent run counts every planned run not logged as skipped,
+  not only runs logged as done, so an unlogged missed run makes carrying
+  on easier. Fix: pass the dates of runs logged as done into
+  `generateRunWalkPlan` and count only those.
+- **Impact:** `generateRunWalkPlan` and callers only.

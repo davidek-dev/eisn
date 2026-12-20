@@ -3,7 +3,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../domain/plan_date.dart';
 import '../domain/training_log.dart';
+import '../domain/training_session.dart';
 
 part 'training_log_repository.g.dart';
 
@@ -25,6 +27,24 @@ class TrainingLogRepository {
     )..where((l) => l.sessionId.isIn(ids))).get();
     return Map.unmodifiable({
       for (final row in rows) row.sessionId: _toDomain(row),
+    });
+  }
+
+  /// The days of runs logged as skipped, for the plan to adapt after
+  /// them (EIS-66). A run that was ticked done afterwards is not skipped:
+  /// the done tick wins over an older skip, as in the today view.
+  Future<Set<PlanDate>> skippedRunDates() async {
+    final s = _db.trainingSessions;
+    final l = _db.trainingLogs;
+    final query =
+        _db.select(s).join([innerJoin(l, l.sessionId.equalsExp(s.id))])..where(
+          s.kind.equals(SessionKind.run.name) &
+              s.completedAt.isNull() &
+              l.outcome.equals(LogOutcome.skipped.name),
+        );
+    final rows = await query.get();
+    return Set.unmodifiable({
+      for (final row in rows) PlanDate.fromLocal(row.readTable(s).scheduledAt),
     });
   }
 
@@ -61,3 +81,9 @@ class TrainingLogRepository {
 @riverpod
 TrainingLogRepository trainingLogRepository(Ref ref) =>
     TrainingLogRepository(ref.watch(appDatabaseProvider));
+
+/// The skipped run days the plan adapts after. Invalidate it after a log
+/// is saved.
+@riverpod
+Future<Set<PlanDate>> skippedRunDates(Ref ref) =>
+    ref.watch(trainingLogRepositoryProvider).skippedRunDates();

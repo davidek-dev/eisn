@@ -4,6 +4,7 @@ import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_settings.dart';
@@ -25,6 +26,7 @@ Widget _app(
   VoidCallback? onBack,
   double textScale = 1,
   PlanSettings? settings,
+  TrainingLogRepository? logs,
   DateTime? now,
   List<Override> overrides = const [],
 }) {
@@ -33,6 +35,9 @@ Widget _app(
     overrides: [
       planSettingsProvider.overrideWithValue(settings ?? testPlanSettings),
       trainingSessionRepositoryProvider.overrideWithValue(repository),
+      trainingLogRepositoryProvider.overrideWithValue(
+        logs ?? FakeTrainingLogRepository(),
+      ),
       nowProvider.overrideWithValue(now ?? DateTime(2026, 12, 17, 9)),
       ...overrides,
     ],

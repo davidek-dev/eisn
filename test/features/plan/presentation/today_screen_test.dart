@@ -7,6 +7,7 @@ import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/exercise_dose.dart';
+import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/today_screen.dart';
@@ -234,6 +235,75 @@ void main() {
       expect(find.text('edit log'), findsOneWidget);
     });
 
+    testWidgets('skip this run logs it as skipped and shows what the plan '
+        'does next', (tester) async {
+      final sessions = FakeTrainingSessionRepository();
+      final logs = FakeTrainingLogRepository();
+      await tester.pumpWidget(_app(sessions, thursday, logs: logs));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('skip this run'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('skip this run'));
+      await tester.pumpAndSettle();
+
+      expect(
+        logs.logs.values.single,
+        const TrainingLog(outcome: LogOutcome.skipped),
+      );
+      expect(sessions.sessions.single.isCompleted, isFalse);
+      expect(find.text('skipped'), findsOneWidget);
+      // Once logged, the skip button is gone: the log can be edited.
+      expect(find.text('skip this run'), findsNothing);
+    });
+
+    Future<void> pumpSkipped(
+      WidgetTester tester,
+      DateTime now,
+      String title,
+    ) async {
+      final sessions = FakeTrainingSessionRepository(
+        sessions: [
+          TrainingSession(
+            id: 7,
+            scheduledAt: DateTime(now.year, now.month, now.day),
+            kind: SessionKind.run,
+            title: title,
+          ),
+        ],
+      );
+      final logs = FakeTrainingLogRepository(
+        {7: const TrainingLog(outcome: LogOutcome.skipped)},
+        {PlanDate(now.year, now.month, now.day)},
+      );
+      await tester.pumpWidget(_app(sessions, now, logs: logs));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a skipped run says the next run repeats the session', (
+      tester,
+    ) async {
+      // Thursday 17.12.: main run, the next main run is far longer.
+      await pumpSkipped(tester, thursday, 'main run');
+
+      final message = find.text(
+        'the next run repeats this session, so the plan never jumps ahead.',
+      );
+      await tester.ensureVisible(message);
+      expect(message, findsOneWidget);
+    });
+
+    testWidgets('a skipped run says the plan carries on when it can', (
+      tester,
+    ) async {
+      // Wednesday 16.12.: easy run, the next easy run is as long.
+      await pumpSkipped(tester, DateTime(2026, 12, 16, 9), 'easy run');
+
+      final message = find.text('the plan carries on with the next session.');
+      await tester.ensureVisible(message);
+      expect(message, findsOneWidget);
+    });
+
     testWidgets('a done run is stored with its numbers and marked done', (
       tester,
     ) async {
@@ -458,9 +528,7 @@ void main() {
       expect(find.text('clear'), findsNothing);
     });
 
-    testWidgets('each pain option shows its traffic light dot', (
-      tester,
-    ) async {
+    testWidgets('each pain option shows its traffic light dot', (tester) async {
       await tester.pumpWidget(_app(FakeTrainingSessionRepository(), thursday));
       await tester.pumpAndSettle();
       await tapText(tester, 'log how it went');

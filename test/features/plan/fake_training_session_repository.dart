@@ -4,6 +4,7 @@ import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/exercise_dose.dart';
+import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 
@@ -139,9 +140,17 @@ class FakeMorningRoutineRepository implements MorningRoutineRepository {
 
 /// In-memory training logs for widget tests.
 class FakeTrainingLogRepository implements TrainingLogRepository {
-  FakeTrainingLogRepository([Map<int, TrainingLog>? logs]) : logs = {...?logs};
+  FakeTrainingLogRepository([
+    Map<int, TrainingLog>? logs,
+    Set<PlanDate>? skipped,
+  ]) : logs = {...?logs},
+       skipped = {...?skipped};
 
   final Map<int, TrainingLog> logs;
+
+  /// What [skippedRunDates] returns. Tests set it, the fake does not know
+  /// the dates of sessions.
+  final Set<PlanDate> skipped;
 
   /// When set, writes throw it.
   Object? writeError;
@@ -150,6 +159,9 @@ class FakeTrainingLogRepository implements TrainingLogRepository {
   Future<Map<int, TrainingLog>> logsFor(Iterable<int> sessionIds) async => {
     for (final id in sessionIds) id: ?logs[id],
   };
+
+  @override
+  Future<Set<PlanDate>> skippedRunDates() async => {...skipped};
 
   @override
   Future<void> save(int sessionId, TrainingLog log) async {

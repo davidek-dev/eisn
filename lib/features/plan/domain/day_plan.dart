@@ -33,6 +33,7 @@ final class DayPlan {
     required this.phase,
     this.runWalk,
     this.morningRoutine,
+    this.skip,
   });
 
   final PlanDate date;
@@ -43,6 +44,10 @@ final class DayPlan {
 
   /// The morning routine of the day, or null when none is scheduled.
   final MorningRoutine? morningRoutine;
+
+  /// How the plan adapted after the run of this day was skipped, or null
+  /// when it was not skipped (EIS-66).
+  final SkipAdaptation? skip;
 
   /// A day inside the plan without a run.
   bool get isRestDay => phase == PlanPhase.active && runWalk == null;
@@ -58,7 +63,14 @@ const int _lastRoutineWeek = 29;
 /// Runs the reference rules from [PlanSettings.runWalkStart] up to [date],
 /// so the result matches [generateRunWalkPlan] day by day. Pure: the same
 /// input always gives the same plan.
-DayPlan dayPlanFor(PlanDate date, PlanSettings settings) {
+///
+/// [skipped] holds the run days the owner skipped; the plan adapts after
+/// them, see [generateRunWalkPlan].
+DayPlan dayPlanFor(
+  PlanDate date,
+  PlanSettings settings, {
+  Set<PlanDate> skipped = const {},
+}) {
   final routine = _routineFor(date, settings);
 
   if (date.isBefore(settings.runWalkStart)) {
@@ -75,6 +87,7 @@ DayPlan dayPlanFor(PlanDate date, PlanSettings settings) {
       start: settings.runWalkStart,
       end: date,
       runDays: settings.runDays,
+      skipped: skipped,
     ).last;
   } on StateError {
     // The progression tables hold 12 runs and are not extended.
@@ -85,6 +98,7 @@ DayPlan dayPlanFor(PlanDate date, PlanSettings settings) {
     phase: PlanPhase.active,
     runWalk: day.session,
     morningRoutine: routine,
+    skip: day.skip,
   );
 }
 
@@ -93,7 +107,11 @@ DayPlan dayPlanFor(PlanDate date, PlanSettings settings) {
 /// Equal to calling [dayPlanFor] for each day, but runs the reference
 /// rules once for the whole week instead of once per day. Throws
 /// [ArgumentError] when [monday] is not a Monday.
-List<DayPlan> dayPlansForWeek(PlanDate monday, PlanSettings settings) {
+List<DayPlan> dayPlansForWeek(
+  PlanDate monday,
+  PlanSettings settings, {
+  Set<PlanDate> skipped = const {},
+}) {
   if (monday.weekday != DateTime.monday) {
     throw ArgumentError.value(monday, 'monday', 'not a Monday');
   }
@@ -108,6 +126,7 @@ List<DayPlan> dayPlansForWeek(PlanDate monday, PlanSettings settings) {
           start: settings.runWalkStart,
           end: sunday,
           runDays: settings.runDays,
+          skipped: skipped,
         ))
           day.date: day,
       };
@@ -115,7 +134,8 @@ List<DayPlan> dayPlansForWeek(PlanDate monday, PlanSettings settings) {
       // The tables ran out inside this week: day by day tells which days
       // still have a run.
       return [
-        for (var i = 0; i < 7; i++) dayPlanFor(monday.addDays(i), settings),
+        for (var i = 0; i < 7; i++)
+          dayPlanFor(monday.addDays(i), settings, skipped: skipped),
       ];
     }
   }
@@ -139,6 +159,7 @@ DayPlan _dayPlan(PlanDate date, RunWalkDay? run, PlanSettings settings) {
     phase: PlanPhase.active,
     runWalk: run.session,
     morningRoutine: routine,
+    skip: run.skip,
   );
 }
 

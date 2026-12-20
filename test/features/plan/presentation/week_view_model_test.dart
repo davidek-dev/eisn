@@ -1,7 +1,9 @@
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
+import 'package:eisn/features/plan/domain/run_walk_plan.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/domain/week_plan.dart';
 import 'package:eisn/features/plan/presentation/week_view_model.dart';
@@ -15,11 +17,17 @@ void main() {
   // Thursday 17.12.2026 is in week 3, Monday 14.12. to Sunday 20.12.
   final thursday = DateTime(2026, 12, 17, 9);
 
-  ProviderContainer containerWith(FakeTrainingSessionRepository repository) {
+  ProviderContainer containerWith(
+    FakeTrainingSessionRepository repository, {
+    TrainingLogRepository? logs,
+  }) {
     return ProviderContainer.test(
       overrides: [
         planSettingsProvider.overrideWithValue(testPlanSettings),
         trainingSessionRepositoryProvider.overrideWithValue(repository),
+        trainingLogRepositoryProvider.overrideWithValue(
+          logs ?? FakeTrainingLogRepository(),
+        ),
         nowProvider.overrideWithValue(thursday),
       ],
     );
@@ -215,5 +223,19 @@ void main() {
       container.read(weekViewModelProvider(0).future),
       throwsStateError,
     );
+  });
+
+  test('the plan of the week adapts after skipped runs', () async {
+    // Thursday 17.12. (main run, 8 min of running) is skipped. The next main
+    // run is 12 min, more than 10 % over the 6 min done: Saturday repeats it.
+    final container = containerWith(
+      FakeTrainingSessionRepository(),
+      logs: FakeTrainingLogRepository(null, {PlanDate(2026, 12, 17)}),
+    );
+    final week = (await container.read(weekViewModelProvider(0).future)).week;
+    final thursday = week.days[3];
+
+    expect(thursday.skip, SkipAdaptation.repeat);
+    expect(week.days[5].runWalk, thursday.runWalk);
   });
 }
