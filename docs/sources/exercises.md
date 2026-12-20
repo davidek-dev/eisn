@@ -26,14 +26,15 @@ was found for any individual cue wording.
 
 ## Which source wins
 
-When the main plan (`gen.py`, `sessions.py`) and `mk.py` disagree on an
+When the superseded triathlon plan (`gen.py`, `sessions.py`) and `mk.py` disagree on an
 exercise, a dose or a cue, `mk.py` wins: it is the current running plan
-and the newest plan wins (see `docs/sources/README.md`). The library
+and the newest plan wins (see "Which plan wins" in `docs/sources/README.md`). The library
 records the winning value and the dose check below names where the
 other source differs.
 
 The default dose of `pogo_jumps` (3 x 20) is the power-phase dose of
-week 13, an advanced-phase dose. The exercise detail screen says so in a
+week 13 in the superseded plan, an advanced-phase dose. The library marks
+it with `"advancedDose": true` and the exercise detail screen says so in a
 short note; there is no level gate.
 
 ## Dose check

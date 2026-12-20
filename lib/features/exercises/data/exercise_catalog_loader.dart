@@ -27,7 +27,8 @@ class ExerciseCatalogLoader {
 /// Parses the exercise library JSON document.
 ///
 /// Expected shape: `{"exercises": [{id, name, category, target, cues,
-/// dosage: {sets, reps | holdSeconds, perSide?}, contraindications}]}`.
+/// dosage: {sets, reps | holdSeconds, perSide?}, contraindications,
+/// advancedDose?}]}`.
 /// Throws [FormatException] naming the offending entry if anything is
 /// missing, mistyped, unknown (a key at any level that is not part of the
 /// shape, usually a typo) or violates a domain rule, and if the library
@@ -70,6 +71,7 @@ const _exerciseKeys = {
   'cues',
   'dosage',
   'contraindications',
+  'advancedDose',
 };
 const _dosageKeys = {'sets', 'reps', 'holdSeconds', 'perSide'};
 
@@ -116,6 +118,11 @@ Exercise _decodeEntry(Object? entry, int index) {
         cues: _strings(cues, 'cues'),
         dosage: _decodeDosage(dosage),
         contraindications: _strings(contraindications, 'contraindications'),
+        advancedDose: switch (entry['advancedDose']) {
+          null => false,
+          final bool value => value,
+          _ => throw const FormatException('advancedDose must be a bool'),
+        },
       );
     } on ArgumentError catch (e) {
       throw FormatException(
