@@ -271,6 +271,28 @@ void main() {
       expect(s.distanceMeters, closeTo(30, 1));
     });
 
+    test('a cached fix from inside the pause is ignored after resume', () {
+      var s = running().addFix(at(0, 0), sec(0));
+      s = s.addFix(at(30, 10), sec(10)).pause(sec(10));
+      s = s.resume(sec(240));
+      s = s.addFix(at(105, 70), sec(70)); // stamped during the pause
+      expect(s.route.length, 2);
+      s = s.addFix(at(330, 245), sec(245));
+      s = s.addFix(at(360, 255), sec(255));
+      expect(s.distanceMeters, closeTo(60, 1));
+    });
+
+    test('a bad anchor is dropped even with sparse fixes', () {
+      var s = running().addFix(at(150, 0, accuracy: 20), sec(0));
+      s = s.addFix(at(10, 5), sec(5));
+      s = s.addFix(at(20, 10), sec(10));
+      s = s.addFix(at(30, 15), sec(15));
+      expect(s.distanceMeters, 0);
+      s = s.addFix(at(40, 20), sec(20));
+      s = s.addFix(at(70, 30), sec(30));
+      expect(s.distanceMeters, closeTo(30, 1));
+    });
+
     test('GPS wander within the reported accuracy is not distance', () {
       var s = running().addFix(at(0, 0, accuracy: 15), sec(0));
       for (var i = 1; i <= 20; i++) {

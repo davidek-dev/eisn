@@ -60,6 +60,7 @@ class RunSession {
     this.newStretch = true,
     this.stretchStart = 0,
     this.speedRejects = 0,
+    this.lastJump,
   });
 
   factory RunSession.idle({
@@ -95,6 +96,10 @@ class RunSession {
 
   /// Consecutive fixes rejected as implausible jumps.
   final int speedRejects;
+
+  /// Last fix rejected as a jump; later jumps only count as a streak when
+  /// they agree with it.
+  final PositionFix? lastJump;
 
   /// Events produced by the last transition only. Each call replaces them,
   /// so read them after every call or they are lost.
@@ -219,10 +224,14 @@ class RunSession {
       case _Verdict.jump:
         // After a few jumps in a row the old anchor is the outlier: start a
         // new stretch from the next accepted fix.
-        final rejects = speedRejects + 1;
+        final prevJump = lastJump;
+        final consistent =
+            speedRejects > 0 && prevJump != null && _plausible(prevJump, fix);
+        final rejects = consistent ? speedRejects + 1 : 1;
         next = next._copy(
           speedRejects: rejects >= maxSpeedRejects ? 0 : rejects,
           newStretch: rejects >= maxSpeedRejects ? true : newStretch,
+          lastJump: fix,
         );
       case _Verdict.drop:
         break;
@@ -233,10 +242,16 @@ class RunSession {
   /// Jumps in a row before the anchor fix is given up.
   static const maxSpeedRejects = 3;
 
+  bool _plausible(PositionFix a, PositionFix b) {
+    final dt = b.time.difference(a.time).inMicroseconds / 1e6;
+    return dt > 0 && a.distanceTo(b) / dt <= filter.maxSpeedMetersPerSecond;
+  }
+
   _Verdict _accepts(PositionFix fix) {
     final acc = fix.accuracyMeters;
     if (acc != null && acc > filter.maxAccuracyMeters) return _Verdict.drop;
-    if (startedAt != null && fix.time.isBefore(startedAt!)) {
+    // Stale fixes (cached before start or delivered late after a pause).
+    if (resumedAt != null && fix.time.isBefore(resumedAt!)) {
       return _Verdict.drop;
     }
     if (route.isEmpty) return _Verdict.take;
@@ -246,6 +261,12 @@ class RunSession {
     if (newStretch) return _Verdict.take;
     final d = prev.distanceTo(fix);
     if (d / dt > filter.maxSpeedMetersPerSecond) return _Verdict.jump;
+    // Fixes that keep agreeing with earlier rejected jumps mean the anchor
+    // is the outlier, even if this one happens to pass the speed check.
+    final prevJump = lastJump;
+    if (speedRejects > 0 && prevJump != null && _plausible(prevJump, fix)) {
+      return _Verdict.jump;
+    }
     // Standing still, GPS wanders by about its own accuracy.
     final noise = ((prev.accuracyMeters ?? 0) + (acc ?? 0)) / 2;
     if (d < math.max(filter.minStepMeters, noise)) return _Verdict.drop;
@@ -287,6 +308,7 @@ class RunSession {
     bool? newStretch,
     int? stretchStart,
     int? speedRejects,
+    PositionFix? lastJump,
   }) => RunSession._(
     state: state ?? this.state,
     plan: plan,
@@ -302,6 +324,7 @@ class RunSession {
     newStretch: newStretch ?? this.newStretch,
     stretchStart: stretchStart ?? this.stretchStart,
     speedRejects: speedRejects ?? this.speedRejects,
+    lastJump: lastJump ?? this.lastJump,
   );
 }
 
