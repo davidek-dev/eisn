@@ -100,5 +100,22 @@ void main() {
       expect(a.hashCode, b.hashCode);
       expect(a == const TrainingLog(outcome: LogOutcome.done), isFalse);
     });
+
+    test('withOutcome changes only the outcome', () {
+      const log = TrainingLog(
+        outcome: LogOutcome.done,
+        feel: 6,
+        sleepHours: 7.5,
+        pain: PainLevel.amber,
+        note: 'tight',
+        distanceMeters: 4200,
+        durationMinutes: 39,
+      );
+
+      final skipped = log.withOutcome(LogOutcome.skipped);
+
+      expect(skipped.outcome, LogOutcome.skipped);
+      expect(skipped.withOutcome(LogOutcome.done), log);
+    });
   });
 }
