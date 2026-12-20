@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'app_database/generated/schema.dart';
 import 'app_database/generated/schema_v2.dart' as v2;
 import 'app_database/generated/schema_v3.dart' as v3;
+import 'app_database/generated/schema_v4.dart' as v4;
 
 /// Checks the database against the schema snapshots in `drift_schemas/`.
 ///
@@ -79,6 +80,23 @@ void main() {
 
     expect(await db.select(db.trainingSessions).get(), hasLength(1));
     expect(await db.select(db.trainingLogs).get(), isEmpty);
+  });
+
+  test('v4 to v5 adds the calendar events table and keeps sessions', () async {
+    final schema = await verifier.schemaAt(4);
+    final oldDb = v4.DatabaseAtV4(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO training_sessions (scheduled_at, kind, title) '
+      "VALUES ('2026-12-20', 'run', 'main run')",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 5);
+
+    expect(await db.select(db.trainingSessions).get(), hasLength(1));
+    expect(await db.select(db.calendarEvents).get(), isEmpty);
   });
 
   test('a fresh install creates the latest schema', () async {

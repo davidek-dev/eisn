@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/design/components/components.dart';
 import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/presentation/calendar_conflict_hint.dart';
 import '../domain/day_plan.dart';
 import '../domain/plan_date.dart';
 import '../domain/run_walk_plan.dart';
@@ -186,7 +187,10 @@ class _WeekContent extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: Space.s),
           child: Column(
             children: [
-              for (final day in week.days) _DayRow(state: state, day: day),
+              for (final day in week.days) ...[
+                _DayRow(state: state, day: day),
+                CalendarConflictHint(monday: week.monday, day: day.date),
+              ],
             ],
           ),
         ),
