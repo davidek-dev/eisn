@@ -15,6 +15,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../fake_plan_setup_repository.dart';
 
+/// The start button is below the choices, so the list has to scroll to it.
+Future<void> _scrollToStart(WidgetTester tester) async {
+  await tester.scrollUntilVisible(find.text('start plan'), 200);
+  await tester.pumpAndSettle();
+}
+
 Future<({FakePlanSetupRepository repository, List<String> done})> _pump(
   WidgetTester tester, {
   FakePlanSetupRepository? repository,
@@ -106,6 +112,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('no run days'), findsOneWidget);
+    await _scrollToStart(tester);
     expect(
       tester
           .widget<EisnPrimaryButton>(find.byType(EisnPrimaryButton))
@@ -117,6 +124,7 @@ void main() {
   testWidgets('start asks first, and cancel stores nothing', (tester) async {
     final (:repository, :done) = await _pump(tester);
 
+    await _scrollToStart(tester);
     await tester.tap(find.text('start plan'));
     await tester.pumpAndSettle();
     expect(find.text('start the plan again?'), findsOneWidget);
@@ -135,6 +143,7 @@ void main() {
     await tester.tap(_day(DateTime.monday));
     await tester.pumpAndSettle();
 
+    await _scrollToStart(tester);
     await tester.tap(find.text('start plan'));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -150,6 +159,7 @@ void main() {
       PlanSetup(
         runDays: {1, 2, 3, 4, 6, 7},
         runWalkStart: PlanDate(2026, 12, 21),
+        endDate: PlanDate(2027, 4, 4),
       ),
     );
     expect(done, ['done']);
@@ -163,6 +173,7 @@ void main() {
       repository: FakePlanSetupRepository()..failSaving = true,
     );
 
+    await _scrollToStart(tester);
     await tester.tap(find.text('start plan'));
     await tester.pumpAndSettle();
     await tester.tap(
@@ -179,6 +190,50 @@ void main() {
     );
     expect(done, isEmpty);
     expect(repository.stored, isNull);
+  });
+
+  testWidgets('shows the distances and the shortest plan for 5 km', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    for (final name in ['5 km', '10 km', 'half marathon', 'marathon']) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    await tester.scrollUntilVisible(find.text('15 weeks'), 200);
+    expect(find.text('15 weeks'), findsOneWidget);
+    expect(find.textContaining('Suggested 15 to 30 weeks'), findsOneWidget);
+    expect(find.text('The plan ends on Sun, Apr 4, 2027.'), findsOneWidget);
+  });
+
+  testWidgets('a longer distance needs more weeks', (tester) async {
+    await _pump(tester);
+
+    await tester.tap(find.byKey(const ValueKey('distance-tenKm')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.textContaining('Suggested'), 200);
+    expect(find.textContaining('Suggested 15 to 30 weeks'), findsNothing);
+    expect(find.textContaining('Suggested'), findsOneWidget);
+  });
+
+  testWidgets('a target date has to be picked before the start', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(find.text('target date'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('choose date'), 200);
+    expect(find.text('choose date'), findsOneWidget);
+    await _scrollToStart(tester);
+
+    expect(
+      tester
+          .widget<EisnPrimaryButton>(find.byType(EisnPrimaryButton))
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets('weekday chips are labelled, selectable and 48 dp high', (

@@ -22,6 +22,8 @@ linked topic files.
 | OD-13 | Size of the next-goal step |
 | OD-14 | Goal-based training paces |
 | OD-15 | Adapting the plan after a skipped run |
+| OD-16 | Plan length: minimum, maximum and target date |
+| OD-17 | Taper before the last day of the plan |
 
 ## OD-1: week-over-week run volume
 
@@ -271,3 +273,87 @@ linked topic files.
   on easier. Fix: pass the dates of runs logged as done into
   `generateRunWalkPlan` and count only those.
 - **Impact:** `generateRunWalkPlan` and callers only.
+
+## Decisions of 2026-12-20 (EIS-64)
+
+The owner asked for the conservative choice on the safety limits before the
+plan is extended, so that longer plans do not copy the +44 % and +50 %
+jumps. These are decisions made by the implementing agent on that brief.
+Each can be vetoed: change the constants named in the entry.
+
+### OD-1, OD-2, OD-11: decided (for everything after run 12)
+
+- **Decision:** after run 12 the plan keeps all three limits:
+  - OD-1/OD-11: the long run, and so the week, grows by at most **+10 %** a
+    week (the project's stated limit, not the +30 % that Nielsen 2014 would
+    allow).
+  - OD-2: no run is more than **10 %** longer than the longest run done in
+    the last 30 days (Frandsen 2025). Skipped runs do not count as done.
+- **Why conservative:** the evidence for +10 % a week is weak (Buist 2008,
+  Damsted 2018), but the evidence against a higher number is just as weak,
+  and the owner starts from zero after a break, where injury rates are the
+  highest (Videbaek 2015: 17.8 per 1000 h for novices). The owner prefers
+  the safe side.
+- **Exception, flagged:** runs 1 to 12 stay the `mk.py` tables, which break
+  both limits (+44 % over the first weeks, +33 % and +50 % single runs).
+  Changing them would change the golden test against `mk.py` and the run
+  the owner is in the middle of. The limits are not applied to them. If the
+  owner wants them applied, the tables need more, smaller steps; that is a
+  separate change.
+- **Where in code:** `maxWeeklyGrowth` (`run_walk_extension.dart`),
+  `skipCarryOnPercent` (`run_walk_plan.dart`).
+- **What it costs:** a plan is longer than the published ones. For the owner's
+  28:00 5 km with 5 run days from 15.12.2026:
+
+| Plan | Weeks from zero | Long run |
+| --- | --- | --- |
+| NHS Couch to 5K | 9 | 30 min |
+| Higdon Novice 1 half marathon | 12 (assumes 30 min of running already) | 10 mi |
+| Higdon Novice 1 marathon | 18 (assumes a base) | 20 mi |
+| eisn. 5 km | 15 | 37 min |
+| eisn. 10 km | 22 | 74 min |
+| eisn. half marathon | 27 | 118 min |
+| eisn. marathon | 34 | 236 min |
+
+  The NHS plan itself breaks +10 % a week by a wide margin (week 4 to 5: the
+  longest run goes from 8 to 20 min). It is a public-health program, not a
+  trial.
+- **Weekly volume** in the extension is the long run plus the easy runs, all
+  in the same proportion, so a week grows by the same percent as the long
+  run, whatever the run days. A test checks this for all 127 sets of run days.
+  Partial weeks (the first week of the extension) are lower, never higher.
+
+### OD-16: plan length, minimum, maximum and target date
+
+- **Decision:** the minimum length for a distance is **derived** from the
+  limits above: weeks before the 13th run, plus the weeks the long run needs
+  to grow from 14 min to the peak at +10 % a week, plus 2 taper weeks. The
+  minimum **always wins**: a plan is never shortened for a date. A target
+  date that is too close is refused with the earliest possible date and the
+  advice to choose a later date or a shorter distance. A start far ahead of
+  the date is not a hold phase but a gentler build: the growth per week is
+  spread over all weeks, so it is always at or below 10 %.
+- **Maximum:** 2 x minimum, a **heuristic**. A longer plan is only gentler,
+  not less safe, so the maximum is a usability limit. A target date later
+  than the maximum is still accepted.
+- **Peak long run:** distance share (100 %, 100 %, 76 %, 76 %) times the
+  middle of the easy pace range. Secondary sources (Higdon), see
+  `plan-length.md`.
+- **Not done:** an actual race day session. The plan has its last runs in
+  the taper and ends after the target date.
+- **Where in code:** `plan_length.dart`, `PlanLengthLimits.maxWeeks`.
+
+### OD-17: taper
+
+- **Decision:** the last 2 weeks of a plan are tapered to 59 % and 40 % of
+  the peak week (41 % and 60 % less), for every distance.
+- **Evidence:** Bosquet 2007 (2 weeks, 41 to 60 %). Trained athletes only.
+  The split is a heuristic of this app, and Higdon's marathon plan tapers
+  for 3 weeks.
+- **Where in code:** `taperShares`, `taperWeeks`.
+
+### OD-3 follow-up
+
+The extension has **no deload weeks**. The 3:1 rhythm stays unsourced; the
+weekly cap already limits growth, and the taper is the only planned
+reduction.

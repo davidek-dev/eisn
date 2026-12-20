@@ -3,6 +3,7 @@ import 'package:eisn/core/database/app_database.dart';
 import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_setup.dart';
+import 'package:eisn/features/plan/domain/running_goal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -61,7 +62,7 @@ void main() {
     await repository.save(later);
 
     expect(await repository.load(), later);
-    expect(await db.select(db.appSettings).get(), hasLength(2));
+    expect(await db.select(db.appSettings).get(), hasLength(3));
   });
 
   test('survives opening the database again', () async {
@@ -93,4 +94,52 @@ void main() {
       expect(await repository.load(), isNull);
     });
   }
+
+  test('a plan stored before the length was a choice still loads', () async {
+    // Only the two keys of EIS-51: the owner's plan must not reset.
+    await put(PlanSetupRepository.runDaysKey, '2,3,4,6,7');
+    await put(PlanSetupRepository.runWalkStartKey, '2026-12-15');
+
+    final loaded = await repository.load();
+
+    expect(loaded, isNotNull);
+    expect(loaded!.runDays, {2, 3, 4, 6, 7});
+    expect(loaded.runWalkStart, PlanDate(2026, 12, 15));
+    expect(loaded.distance, RaceDistance.fiveKm);
+    expect(loaded.endDate, isNull);
+  });
+
+  test('stores the distance and the last day and reads them back', () async {
+    final plan = PlanSetup(
+      runDays: {2, 4, 7},
+      runWalkStart: PlanDate(2026, 12, 21),
+      distance: RaceDistance.halfMarathon,
+      endDate: PlanDate(2027, 10, 3),
+    );
+    await repository.save(plan);
+
+    expect(await repository.load(), plan);
+  });
+
+  test('a later plan without a last day removes the stored one', () async {
+    await repository.save(
+      PlanSetup(
+        runDays: {2},
+        runWalkStart: PlanDate(2026, 12, 21),
+        endDate: PlanDate(2027, 4, 4),
+      ),
+    );
+    await repository.save(setup);
+
+    expect((await repository.load())!.endDate, isNull);
+  });
+
+  test('an unknown distance or unreadable last day is read safely', () async {
+    await repository.save(setup);
+    await put(PlanSetupRepository.distanceKey, 'ultra');
+    expect((await repository.load())!.distance, RaceDistance.fiveKm);
+
+    await put(PlanSetupRepository.endDateKey, 'soon');
+    expect(await repository.load(), isNull);
+  });
 }

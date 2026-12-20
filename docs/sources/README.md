@@ -21,6 +21,7 @@ Rules for this folder:
 | Fitness-fatigue model | Banister, Calvert, Savage, Bach, "A systems model of training for athletic performance", *Aust J Sports Med* 7, 57-61, 1975 | research track, EIS-26 |
 | Weekly volume and session spikes | [weekly-volume.md](weekly-volume.md): Buist 2008, Nielsen 2014, Damsted 2018, Frandsen 2025 | safety limits, `mk.py` progression |
 | Deload and taper | [deload.md](deload.md): Bell 2023, Coleman 2024, Bosquet 2007 | `plan_week.dart` |
+| Plan length, progression after run 12, taper | [plan-length.md](plan-length.md): NHS Couch to 5K, Higdon novice plans (secondary), Bosquet 2007, Frandsen 2025 | `run_walk_extension.dart`, `plan_length.dart` |
 | Run/walk progression | [run-walk-progression.md](run-walk-progression.md): Galloway, NHS Couch to 5K, Hottenrott 2016, Bok 2022 | `run_walk_plan.dart` |
 | Daniels VDOT check | [daniels-vdot.md](daniels-vdot.md): equations and fractions checked | `pace_model.dart` |
 | Morning routine | [morning-routine.md](morning-routine.md): ACSM 2009, Garber 2011, Lauersen 2014, McGuine 2006, Harøy 2019 | `morning_routine.dart` |

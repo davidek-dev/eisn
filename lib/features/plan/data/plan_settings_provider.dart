@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/plan_date.dart';
 import '../domain/plan_settings.dart';
+import '../domain/running_goal.dart';
 import 'plan_setup_store.dart';
 
 part 'plan_settings_provider.g.dart';
@@ -11,9 +12,19 @@ part 'plan_settings_provider.g.dart';
 /// 15.12.2026, runs on Tuesday, Wednesday, Thursday, Saturday and Sunday
 /// (owner decision 2026-12-19), and a 28:00 5 km time as a placeholder.
 ///
-/// INTERIM. The week 1 anchor and the 5 km time stay interim until the plan
-/// restart (EIS-64) and the goal paces (EIS-36) set them.
-final interimPlanSettings = PlanSettings(
+/// The plan trains for 5 km and ends in the shortest length that is long
+/// enough (EIS-64).
+///
+/// INTERIM. The week 1 anchor and the 5 km time stay interim until the goal
+/// paces (EIS-36) set them.
+final interimPlanSettings = _interimBase.withGoal(
+  RaceDistance.fiveKm,
+  _interimBase
+      .lengthLimits(RaceDistance.fiveKm)
+      .earliestEnd(_interimBase.runWalkStart),
+);
+
+final _interimBase = PlanSettings(
   week1Monday: PlanDate(2026, 11, 30),
   runWalkStart: PlanDate(2026, 12, 15),
   runDays: const {

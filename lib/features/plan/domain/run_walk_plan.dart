@@ -9,8 +9,11 @@
 /// and `docs/sources/open-decisions.md` (OD-1, OD-2, OD-4, OD-7).
 library;
 
+import 'dart:math' as math;
+
 import 'exercise_dose.dart';
 import 'plan_date.dart';
+import 'run_walk_extension.dart';
 
 /// One run/walk block: [repeats] times run [runSeconds], then walk
 /// [walkSeconds].
@@ -223,8 +226,17 @@ const Set<int> referenceRunDays = {
 /// [start] and [end] are calendar dates. Build them from the clock with
 /// [PlanDate.fromLocal], which reads the local day even from a UTC time.
 ///
+/// With an [extension] the plan goes on after the tables, week by week:
+/// the last run day of a week is the long run, every other run day an easy
+/// run, and the long run grows by at most 10 % a week up to the peak (see
+/// `run_walk_extension.dart`). A skipped run is not made up there. Every
+/// session is held to at most 10 % more run time than the longest run done
+/// in the last 30 days. The plan has no day after [RunWalkExtension.endDate].
+///
 /// Throws [StateError] when the range needs more runs than a progression
-/// holds. The reference fails the same way and never extends its tables.
+/// holds and there is no [extension], or when it reaches past the end date
+/// of the [extension]. The reference fails the same way and never extends
+/// its tables.
 List<RunWalkDay> generateRunWalkPlan({
   required PlanDate start,
   required PlanDate end,
@@ -232,6 +244,7 @@ List<RunWalkDay> generateRunWalkPlan({
   List<RunWalkInterval> easyProgression = easyRunProgression,
   Set<int> runDays = referenceRunDays,
   Set<PlanDate> skipped = const {},
+  RunWalkExtension? extension,
 }) {
   final days = <RunWalkDay>[];
   var mainIndex = 0;
@@ -239,9 +252,52 @@ List<RunWalkDay> generateRunWalkPlan({
   var nextIsMain = true;
   // Run time in seconds of every run done, by date.
   final done = <(PlanDate, int)>[];
+  PlanDate? extensionMonday;
+  List<int> longRuns = const [];
+  final lastRunDay = runDays.reduce(math.max);
   for (var date = start; !date.isAfter(end); date = date.addDays(1)) {
+    if (extension != null && date.isAfter(extension.endDate)) {
+      throw StateError(
+        'The plan ended on ${extension.endDate}, $date is after.',
+      );
+    }
     if (!runDays.contains(date.weekday)) {
       days.add(RunWalkDay(date));
+      continue;
+    }
+    if (extension != null &&
+        (extensionMonday != null ||
+            (nextIsMain
+                ? mainIndex >= mainProgression.length
+                : easyIndex >= easyProgression.length))) {
+      if (extensionMonday == null) {
+        extensionMonday = mondayOf(date);
+        longRuns = extension.longRunSeconds(extensionMonday);
+      }
+      final week = extensionMonday.daysUntil(date) ~/ 7;
+      final isLong = date.weekday == lastRunDay;
+      var seconds = isLong
+          ? longRuns[week]
+          : RunWalkExtension.easySeconds(longRuns[week]);
+      final longest = _longestRecent(done, date);
+      if (longest > 0) {
+        seconds = math.min(
+          seconds,
+          longest * (100 + skipCarryOnPercent) ~/ 100,
+        );
+      }
+      final interval = _intervalFor(seconds);
+      final session = RunWalkSession(
+        kind: isLong ? RunWalkKind.main : RunWalkKind.easy,
+        interval: interval,
+      );
+      SkipAdaptation? skip;
+      if (skipped.contains(date)) {
+        skip = SkipAdaptation.carryOn;
+      } else {
+        done.add((date, interval.repeats * interval.runSeconds));
+      }
+      days.add(RunWalkDay(date, session, skip));
       continue;
     }
     final session = nextIsMain
@@ -282,6 +338,33 @@ List<RunWalkDay> generateRunWalkPlan({
     days.add(RunWalkDay(date, session, skip));
   }
   return List.unmodifiable(days);
+}
+
+/// Longest block without a break in a run/walk session of the extension,
+/// 10 min; longer runs are split into blocks of at most this length.
+const int _maxBlockSeconds = 600;
+
+/// Walk between two blocks of the extension, 3 min (NHS Couch to 5K weeks 5
+/// and 6 walk 3 min between runs of 5 to 10 min).
+const int _blockWalkSeconds = 180;
+
+/// A run from 30 min on has no walk break, as the last weeks of the NHS
+/// Couch to 5K.
+const int _continuousSeconds = 1800;
+
+/// The session shape for [seconds] of running: blocks of at most 10 min with
+/// a 3 min walk, or one run without a break from 30 min. Never more run time
+/// than [seconds].
+RunWalkInterval _intervalFor(int seconds) {
+  if (seconds >= _continuousSeconds) {
+    return RunWalkInterval(repeats: 1, runSeconds: seconds, walkSeconds: 0);
+  }
+  final blocks = (seconds / _maxBlockSeconds).ceil();
+  return RunWalkInterval(
+    repeats: blocks,
+    runSeconds: seconds ~/ blocks,
+    walkSeconds: _blockWalkSeconds,
+  );
 }
 
 RunWalkInterval _take(

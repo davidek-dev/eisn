@@ -123,6 +123,7 @@ void main() {
       expect(_location, planSetupPath);
       expect(find.byType(PlanSetupScreen), findsOneWidget);
 
+      await tester.scrollUntilVisible(find.text('start plan'), 200);
       await tester.tap(find.text('start plan'));
       await tester.pumpAndSettle();
       await tester.tap(
