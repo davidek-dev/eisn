@@ -307,6 +307,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('enter a valid number'), findsOneWidget);
+
+      // A distance beyond a sane run is refused too, not rounded to an int.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'sleep (hours)'),
+        '7',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'distance (km)'),
+        '1e30',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('enter a valid number'), findsOneWidget);
       await tester.ensureVisible(find.text('save'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('save'), warnIfMissed: false);

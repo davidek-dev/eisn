@@ -67,6 +67,10 @@ void main() {
         () => TrainingLog(outcome: LogOutcome.done, sleepHours: double.nan),
         () => TrainingLog(outcome: LogOutcome.done, distanceMeters: -1),
         () => TrainingLog(outcome: LogOutcome.done, durationMinutes: -1),
+        () => TrainingLog(
+          outcome: LogOutcome.done,
+          distanceMeters: TrainingLog.distanceMetersMax + 1,
+        ),
         () =>
             TrainingLog(outcome: LogOutcome.done, durationMinutes: 24 * 60 + 1),
         () => TrainingLog(

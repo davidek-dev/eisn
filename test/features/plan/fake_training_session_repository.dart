@@ -146,8 +146,7 @@ class FakeTrainingLogRepository implements TrainingLogRepository {
 
   @override
   Future<Map<int, TrainingLog>> logsFor(Iterable<int> sessionIds) async => {
-    for (final id in sessionIds)
-      id: ?logs[id],
+    for (final id in sessionIds) id: ?logs[id],
   };
 
   @override

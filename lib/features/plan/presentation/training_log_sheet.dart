@@ -88,7 +88,10 @@ class _TrainingLogFormState extends State<TrainingLogForm> {
   ParsedNumber get _distanceParsed {
     final parsed = parseOptionalDecimal(_distance.text);
     final v = parsed.value;
-    return (value: v, isValid: parsed.isValid && (v == null || v >= 0));
+    final inRange =
+        v == null ||
+        (v >= 0 && v * _metersPerKm <= TrainingLog.distanceMetersMax);
+    return (value: v, isValid: parsed.isValid && inRange);
   }
 
   ({int? value, bool isValid}) get _durationParsed {

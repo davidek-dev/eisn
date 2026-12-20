@@ -52,7 +52,10 @@ final class TrainingLog {
        assert(
          sleepHours == null || (sleepHours >= 0 && sleepHours <= sleepHoursMax),
        ),
-       assert(distanceMeters == null || distanceMeters >= 0),
+       assert(
+         distanceMeters == null ||
+             (distanceMeters >= 0 && distanceMeters <= distanceMetersMax),
+       ),
        assert(
          durationMinutes == null ||
              (durationMinutes >= 0 && durationMinutes <= durationMinutesMax),
@@ -68,6 +71,9 @@ final class TrainingLog {
 
   /// Longest session that can be entered: one day.
   static const durationMinutesMax = 24 * 60;
+
+  /// Longest distance that can be entered: 1000 km.
+  static const distanceMetersMax = 1000 * 1000;
 
   /// Longest note, in characters.
   static const noteMaxLength = 500;
