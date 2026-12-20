@@ -16,6 +16,18 @@
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
 
+    <!-- Run tracking (EIS-85): fine location while the app is in use, and a
+         foreground service of type location with a visible notification
+         while a run is going. A run starts with the app on screen, so there
+         is no ACCESS_BACKGROUND_LOCATION and there never must be. Android 12
+         and later require the coarse permission next to the fine one in the
+         permission dialog. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
     <application
         android:label="eisn."
         android:name="${applicationName}"

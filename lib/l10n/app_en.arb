@@ -1515,5 +1515,53 @@
   "calendarCalendarGone": "The chosen calendar is not available any more. Choose another one.",
   "@calendarCalendarGone": {
     "description": "Shown when the calendar the events go into was deleted or is read only now."
+  },
+  "runLocationTitle": "allow location for runs",
+  "@runLocationTitle": {
+    "description": "Title of the explanation shown before the location permission dialog for a run."
+  },
+  "runLocationRationale": "eisn. uses your location only while a run is going, to measure distance and pace. The route is saved on this phone only and you can delete it at any time. eisn. never asks for location in the background: start a run with the app open. While you run, a notification shows that tracking is on.",
+  "@runLocationRationale": {
+    "description": "Explains before the permission dialog why a run needs location, where the route is kept and that there is no background location."
+  },
+  "runLocationContinue": "continue",
+  "@runLocationContinue": {
+    "description": "Button that closes the explanation and opens the system location permission dialog."
+  },
+  "runLocationNotNow": "not now",
+  "@runLocationNotNow": {
+    "description": "Button that closes the location explanation without asking."
+  },
+  "runLocationDeniedTitle": "location is off for eisn.",
+  "@runLocationDeniedTitle": {
+    "description": "Title shown when the location permission was denied for good."
+  },
+  "runLocationDeniedBody": "Without location eisn. cannot measure a run. Allow location for eisn. in the settings of the phone, then start the run again.",
+  "@runLocationDeniedBody": {
+    "description": "Explains how to allow location after it was denied for good."
+  },
+  "runLocationOpenSettings": "open settings",
+  "@runLocationOpenSettings": {
+    "description": "Button that opens the settings of the phone."
+  },
+  "runLocationServiceOffTitle": "turn on location",
+  "@runLocationServiceOffTitle": {
+    "description": "Title shown when location is switched off on the phone."
+  },
+  "runLocationServiceOffBody": "Location is switched off on this phone. Turn it on, then start the run again.",
+  "@runLocationServiceOffBody": {
+    "description": "Asks the user to switch location on."
+  },
+  "runNotificationTitle": "eisn.",
+  "@runNotificationTitle": {
+    "description": "Title of the notification that shows while a run is tracked."
+  },
+  "runNotificationBody": "run in progress, tracking your location",
+  "@runNotificationBody": {
+    "description": "Text of the notification that shows while a run is tracked."
+  },
+  "runNotificationChannel": "run tracking",
+  "@runNotificationChannel": {
+    "description": "Name of the notification channel for the run tracking notification, shown in the system settings."
   }
 }
