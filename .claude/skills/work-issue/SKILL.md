@@ -30,8 +30,7 @@ Argument: the issue key, for example `EIS-11`.
 
 Never merge on your own. The owner merges.
 
-At most two issues run in parallel, each in its own worktree. Start a
-third only after one of them reaches its pull request.
+Issues can run in parallel without a limit, each in its own worktree.
 
 Between issues, suggest that the owner runs `/clear`, so the next issue
 starts with a fresh context.
