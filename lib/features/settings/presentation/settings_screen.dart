@@ -6,6 +6,7 @@ import '../../../core/design/components/components.dart';
 import '../../../core/design/palette.dart';
 import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../health/presentation/health_connect_section.dart';
 import 'palette_labels.dart';
 import 'palette_swatches.dart';
 import 'theme_preview.dart';
@@ -54,6 +55,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               _ => const _ListSkeleton(),
             },
+            const HealthConnectSection(),
           ],
         ),
       ),

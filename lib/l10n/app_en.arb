@@ -974,6 +974,112 @@
   "@settingsLoadError": {
     "description": "Shown on the settings screen when the stored colour theme cannot be read."
   },
+  "healthTitle": "health connect",
+  "@healthTitle": {
+    "description": "Heading of the Health Connect section on the settings screen."
+  },
+  "healthRationale": "eisn. reads your workouts with distance and heart rate, your weight and body fat, and your sleep from Health Connect. It matches your runs to the plan. It only reads, never writes, and the data stays on this phone.",
+  "@healthRationale": {
+    "description": "Explains before the permission dialog what is read from Health Connect and why. Also the privacy rationale Health Connect links to."
+  },
+  "healthConnect": "connect",
+  "@healthConnect": {
+    "description": "Button that opens the Health Connect permission dialog."
+  },
+  "healthInstall": "get health connect",
+  "@healthInstall": {
+    "description": "Button that opens the store page of the Health Connect app."
+  },
+  "healthUpdateRequired": "Health Connect is missing or out of date on this phone.",
+  "@healthUpdateRequired": {
+    "description": "Shown when the Health Connect app has to be installed or updated first."
+  },
+  "healthDenied": "Access was not granted. You can allow it in the Health Connect app.",
+  "@healthDenied": {
+    "description": "Shown after the permission dialog closed without allowing workouts."
+  },
+  "healthLoadError": "Health Connect could not be read.",
+  "@healthLoadError": {
+    "description": "Shown when reading from Health Connect fails."
+  },
+  "healthRefresh": "refresh",
+  "@healthRefresh": {
+    "description": "Button that reads Health Connect again."
+  },
+  "healthRunsTitle": "runs, last 7 days",
+  "@healthRunsTitle": {
+    "description": "Title of the row that compares planned runs with runs found in Health Connect."
+  },
+  "healthRunsFound": "{found} of {planned} planned runs found",
+  "@healthRunsFound": {
+    "description": "Runs found in Health Connect out of the runs the plan prescribed in the last 7 days.",
+    "placeholders": {
+      "found": {
+        "type": "int",
+        "example": "3"
+      },
+      "planned": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "healthRunsExtra": "{count, plural, =1{1 other workout} other{{count} other workouts}}",
+  "@healthRunsExtra": {
+    "description": "Number of recorded workouts in the last 7 days that match no planned session.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "healthWeightTitle": "weight",
+  "@healthWeightTitle": {
+    "description": "Title of the row with the latest weight from Health Connect."
+  },
+  "healthWeightValue": "{kilograms} kg",
+  "@healthWeightValue": {
+    "description": "A body weight in kilograms with one decimal.",
+    "placeholders": {
+      "kilograms": {
+        "type": "String",
+        "example": "71.4"
+      }
+    }
+  },
+  "healthBodyFatValue": "{percent} % body fat",
+  "@healthBodyFatValue": {
+    "description": "A body fat measurement in percent with one decimal, shown next to the weight.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "18.5"
+      }
+    }
+  },
+  "healthSleepTitle": "last sleep",
+  "@healthSleepTitle": {
+    "description": "Title of the row with the latest sleep session from Health Connect."
+  },
+  "healthSleepValue": "{hours} h {minutes} min",
+  "@healthSleepValue": {
+    "description": "Length of a sleep session.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "7"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "healthNoData": "no data yet",
+  "@healthNoData": {
+    "description": "Shown instead of a value when Health Connect has none in the period."
+  },
   "settingsPreviewTitle": "preview",
   "@settingsPreviewTitle": {
     "description": "Heading of the live preview card on the settings screen."
