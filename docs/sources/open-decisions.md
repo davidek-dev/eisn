@@ -19,6 +19,8 @@ linked topic files.
 | OD-10 | Missing contraindications in the exercise library |
 | OD-11 | The +10 % weekly safety limit itself |
 | OD-12 | Morning routine days with 5 run days |
+| OD-13 | Size of the next-goal step |
+| OD-14 | Goal-based training paces |
 
 ## OD-1: week-over-week run volume
 
@@ -204,3 +206,41 @@ linked topic files.
   allow 3)? Should the day before a main run stay free? Should the
   `gen.py` short Saturday activation (`mr_short`) come back?
 - **Impact:** `morningRoutineDays` only.
+
+## OD-13: size of the next-goal step
+
+- **Current rule:** `suggestNextGoal` (`running_goal.dart`) proposes the
+  achieved VDOT plus `nextGoalVdotStep = 1.0`, at the same distance, rounded
+  up (10 s for 5 and 10 km, 1 min for half and marathon). About 1 % (fast
+  runners) to 4 % (slow runners) off the race time, 2 to 3 % at a 4:30
+  marathon. The owner confirms before any plan is built.
+- **Evidence:** no source found for a realistic improvement step between
+  two goals. Daniels' tables only convert between distances at one VDOT;
+  they do not say how fast a runner improves. The number is a deliberately
+  small heuristic.
+- **Proposed change:** keep 1.0 until a source is found, or let the owner
+  set the ambition (for example 0.5, 1.0, 1.5). The suggestion never
+  overrides the +10 % weekly limit, deload weeks or the pain light (an amber
+  or red light withholds it, owner decision 2026-12-20).
+- **Impact:** one constant in `running_goal.dart`; suggestions only.
+
+## OD-14: goal-based training paces
+
+- **Current rule:** `PaceSource.goal` (`running_goal.dart`) can derive the
+  training paces from the VDOT of the goal time. The default is
+  `PaceSource.latestTest`. The old triathlon plan
+  (`tool/reference/plan_generator/build.py`, line 152) says "race day: pace
+  by your test values, not the wish target". That is race-day pacing, not a
+  training-pace rule, so it is only an analogy.
+  [`daniels-vdot.md`](daniels-vdot.md) does not cover goal-based training
+  paces.
+- **Evidence:** none for training at goal paces. Daniels sets training paces
+  from current fitness (a recent race or test), not from a target.
+- **Failure scenario:** the goal is faster than current fitness. Threshold
+  and interval paces are then too fast for the runner today, which risks
+  overreaching and injury, and the plan trusts a fitness the runner has not
+  shown yet.
+- **Decision (owner, 2026-12-20):** keep `PaceSource.goal` as an opt-in
+  option; the default stays `latestTest`.
+- **Impact:** only the pace source choice; no numbers change if it stays
+  opt-in.

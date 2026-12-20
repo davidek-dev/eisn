@@ -105,7 +105,7 @@ void _checkPositive(double value, String name) {
   }
 }
 
-/// Training paces derived from a 5 km test. All paces are seconds per km.
+/// Training paces derived from a VDOT, for example from a 5 km test. All paces are seconds per km.
 /// Immutable.
 final class RunPaces {
   const RunPaces({
@@ -125,7 +125,14 @@ final class RunPaces {
   /// Throws [ArgumentError] if [fiveKmTime] is not positive.
   factory RunPaces.fromFiveKm(Duration fiveKmTime) {
     final seconds = fiveKmTime.inMicroseconds / Duration.microsecondsPerSecond;
-    final vdot = vdotFrom(_fiveKmMeters, seconds / 60);
+    return RunPaces.fromVdot(vdotFrom(_fiveKmMeters, seconds / 60));
+  }
+
+  /// Paces for any [vdot], for example from a race, a test or a goal.
+  ///
+  /// Throws [ArgumentError] if [vdot] is not positive.
+  factory RunPaces.fromVdot(double vdot) {
+    _checkPositive(vdot, 'vdot');
     final halfMarathon = raceTimeMinutes(vdot, _halfMarathonMeters) * 60;
     final racePace = halfMarathon / _halfMarathonKm * racePaceSlowdown;
     return RunPaces(
