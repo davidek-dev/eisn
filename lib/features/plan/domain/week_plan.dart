@@ -46,6 +46,7 @@ final class WeekPlan {
     this.previousPlannedMinutes = 0,
     this.referenceWeekRules = true,
     this.isTaperWeek = false,
+    this.isExtensionDeloadWeek = false,
   }) : days = List.unmodifiable(days) {
     if (days.length != 7) {
       throw ArgumentError.value(days.length, 'days', 'a week has 7 days');
@@ -65,13 +66,19 @@ final class WeekPlan {
 
   /// Whether the deload and taper weeks of `gen.py` ([isDeloadWeek],
   /// [isReducedWeek]) apply. They do not in a plan that has a goal: its
-  /// progression has no deload weeks and tapers by its end date.
+  /// progression has its own deload weeks ([isExtensionDeloadWeek]) and
+  /// tapers by its end date.
   final bool referenceWeekRules;
 
   /// Whether the week is one of the last [taperWeeks] weeks of a plan with
   /// a goal. Taper weeks are lighter by design, so unlike a deload week
   /// they are labelled even when the plan ends inside them.
   final bool isTaperWeek;
+
+  /// Whether the week is a deload week of the progression after run 12
+  /// ([deloadEvery]th plan week). Marked only when the planned run time is
+  /// really lighter than the week before.
+  final bool isExtensionDeloadWeek;
 
   /// Minutes of all planned runs, warm-up, cool-down and follow-up
   /// included.
@@ -93,7 +100,10 @@ final class WeekPlan {
   /// lighter than the week before. The current plan (`mk.py`) has no
   /// deload week, so a scheduled week that is not lighter is not marked.
   bool get isDeload =>
-      referenceWeekRules && isDeloadWeek(weekIndex) && isLighterThanPrevious;
+      !isTaperWeek &&
+      ((referenceWeekRules && isDeloadWeek(weekIndex)) ||
+          isExtensionDeloadWeek) &&
+      isLighterThanPrevious;
 
   /// Whether the week is reduced by [isReducedWeek] and really lighter
   /// than the week before: a deload week, taper or race week.
@@ -121,11 +131,15 @@ WeekPlan weekPlanFor(
 }) {
   final monday = day.addDays(1 - day.weekday);
   final end = settings.endDate;
+  // Plan week numbers count from the week of the plan start.
+  final weekNumber = weeksBetween(settings.runWalkStart, monday);
   final taperFrom = end == null
       ? null
       : mondayOf(end).addDays(-7 * (taperWeeks - 1));
   return WeekPlan(
     referenceWeekRules: settings.extension == null,
+    isExtensionDeloadWeek:
+        settings.extension != null && weekNumber % deloadEvery == 0,
     isTaperWeek:
         taperFrom != null &&
         !monday.isBefore(taperFrom) &&

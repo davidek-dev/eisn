@@ -52,10 +52,10 @@ Results for the owner's 28:00 5 km, starting Tuesday 15.12.2026:
 
 | Distance | Peak long run | Min weeks, 5 run days | Min weeks, 3 run days |
 | --- | --- | --- | --- |
-| 5 km | 37 min | 19 | 22 |
-| 10 km | 74 min | 26 | 29 |
-| half marathon | 118 min | 31 | 34 |
-| marathon | 236 min | 38 | 41 |
+| 5 km | 37 min | 24 | 26 |
+| 10 km | 74 min | 33 | 36 |
+| half marathon | 118 min | 40 | 42 |
+| marathon | 236 min | 49 | 52 |
 
 ## Plans compared
 
@@ -119,7 +119,7 @@ kept.
 | Maximum suggested length = 2 x minimum | `PlanLengthLimits.maxWeeks` | Higdon marathon 18 weeks against Galloway 30 is a spread of about 1.7. A longer plan is only gentler, never less safe. |
 | Middle of the easy pace range for the peak run | `peakLongRunSeconds` | Neither end is better supported (OD-5). |
 | 76 % of the distance for half and marathon | `longRunShare` | From Higdon programs, secondary source. |
-| No deload weeks in the extension | not in code | The fixed 3:1 rhythm is unsourced (OD-3) and it is a documented safety limit in `.claude/rules/domain.md`. Leaving it out is a deviation, see ADR 0003 and OD-3: open for the owner. Higdon steps back every third week. |
+| Deload every 4th plan week in the extension, 80 % of the last loading week | `deloadEvery`, `deloadShare` | Decided by the owner on 2026-12-20 (OD-3, EIS-92): keep the rule of `.claude/rules/domain.md`. The rhythm is unsourced; Higdon steps back every third week (secondary source). The 80 % is this app's choice. The week after a deload grows from the last loading week, not from the deload week, so the weekly +10 % limit holds. The first and the last loading week are never deload weeks. Each deload adds about one week to the minimum. |
 | Split of the taper 41 % / 60 % | `taperShares` | See above. |
 
 ## What I could not read

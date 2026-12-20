@@ -1,6 +1,6 @@
 # ADR 0003: Plan length, progression after run 12 and target date
 
-- Status: proposed (the owner has not decided on deload weeks yet, EIS-92)
+- Status: accepted (the owner decided on deload weeks on 2026-12-20, EIS-92)
 - Date: 2026-12-20
 - Issue: EIS-64
 
@@ -27,16 +27,17 @@ single-run limits (OD-1, OD-2, OD-11).
 4. A plan is a setup of run days, distance and last day. Restarting is
    starting a new setup from today, which avoids recounting past runs when
    the run days change.
-5. The extension has no deload weeks, unlike the "deload every 4th week"
-   line in `.claude/rules/domain.md`. The rhythm is unsourced (OD-3) and a
-   rebound after a deload would break the weekly limit. This is a deviation
-   the owner can reverse; see OD-3 in `docs/sources/open-decisions.md`.
+5. The extension keeps the deload rule of `.claude/rules/domain.md`: every
+   4th plan week is lighter (80 % of the last loading week) and the week
+   after grows from the last loading week, so the weekly limit holds. The
+   owner decided this on 2026-12-20; the plan is longer by about one week
+   per deload. See OD-3 in `docs/sources/open-decisions.md`.
 6. A plan stored before this change (run days and start only) still loads
    and gets the shortest 5 km plan.
 
 ## Consequences
 
-- Plans are longer than the published beginner plans (5 km in 19 weeks
+- Plans are longer than the published beginner plans (5 km in 24 weeks
   against 9 for the NHS program). The owner can veto by changing
   `maxWeeklyGrowth`.
 - The numbers that are heuristics are listed in

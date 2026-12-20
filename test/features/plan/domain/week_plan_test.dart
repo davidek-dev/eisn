@@ -1,6 +1,7 @@
 import 'package:eisn/features/plan/domain/day_plan.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_settings.dart';
+import 'package:eisn/features/plan/domain/run_walk_extension.dart';
 import 'package:eisn/features/plan/domain/running_goal.dart';
 import 'package:eisn/features/plan/domain/week_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -222,14 +223,30 @@ void main() {
       expect(weekPlanFor(midWeek.endDate!, midWeek).focus, WeekFocus.taper);
     });
 
-    test('no week is a deload week: the progression has none', () {
+    test('every 4th plan week of the extension is a deload week', () {
+      final deloads = <int>[];
       var monday = PlanDate(2027, 1, 4);
       while (!monday.isAfter(end)) {
         final week = weekPlanFor(monday, goalSettings);
-        expect(week.isDeload, isFalse, reason: '$monday');
-        expect(week.focus, isNot(WeekFocus.deload), reason: '$monday');
+        final number = weeksBetween(goalSettings.runWalkStart, monday);
+        if (week.focus == WeekFocus.deload) {
+          deloads.add(number);
+          expect(number % 4, 0, reason: '$monday');
+          expect(week.isLighterThanPrevious, isTrue, reason: '$monday');
+        } else if (number % 4 != 0) {
+          expect(week.isDeload, isFalse, reason: '$monday');
+        }
         monday = monday.addDays(7);
       }
+      expect(deloads, isNotEmpty);
+    });
+
+    test('the weeks of the gen.py index are not marked', () {
+      // Week 4 of gen.py (22.12.2026) is plan week 2 here: no deload.
+      expect(
+        weekPlanFor(PlanDate(2026, 12, 21), goalSettings).isDeload,
+        isFalse,
+      );
     });
 
     test('a plan without a goal keeps the gen.py week rules', () {

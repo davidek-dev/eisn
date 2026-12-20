@@ -93,18 +93,22 @@ PlanLengthLimits planLengthLimits({
         ),
   ];
   final firstWeek = extensionFirstWeekSeconds(done, extensionStart, runDays);
-  // Week 0 is the first week; the weeks after it grow by at most 10 %.
-  final int loading = peakSeconds <= firstWeek
-      ? 1
-      : 1 +
-            math.max(
-              1,
-              // The small offset keeps 1.1^n from losing a week to rounding.
-              (math.log(peakSeconds * _peakMargin / firstWeek) /
-                          math.log(maxWeeklyGrowth) -
-                      1e-9)
-                  .ceil(),
-            );
+  // Week 0 is the first week; the weeks after it grow by at most 10 %,
+  // except the deload weeks. The shortest plan has enough growing weeks.
+  final needed = peakSeconds <= firstWeek
+      ? 0
+      : math.max(
+          1,
+          // The small offset keeps 1.1^n from losing a week to rounding.
+          (math.log(peakSeconds * _peakMargin / firstWeek) /
+                      math.log(maxWeeklyGrowth) -
+                  1e-9)
+              .ceil(),
+        );
+  var loading = 1;
+  while (growthSteps(loading, referenceWeeks + 1) < needed) {
+    loading++;
+  }
   final int minWeeks = referenceWeeks + loading + taperWeeks;
   return PlanLengthLimits(minWeeks: minWeeks, maxWeeks: minWeeks * 2);
 }

@@ -275,6 +275,7 @@ List<RunWalkDay> generateRunWalkPlan({
         longRuns = extension.longRunSeconds(
           extensionMonday,
           firstWeek: extensionFirstWeekSeconds(done, date, runDays),
+          firstWeekNumber: weeksBetween(start, extensionMonday),
         );
       }
       final week = extensionMonday.daysUntil(date) ~/ 7;
@@ -397,19 +398,17 @@ int extensionFirstWeekSeconds(
   final limit = (referenceLongRunSeconds * maxWeeklyGrowth).floor();
   const floor = referenceFirstRunSeconds;
 
-  bool fits(int firstWeek) {
+  // [longs] is the long run of each of the first weeks.
+  bool check(List<int> longs) {
     final all = [...done];
     final extension = <PlanDate>[];
     for (
       var day = firstRun;
-      day.isBefore(monday.addDays(14));
+      day.isBefore(monday.addDays(7 * longs.length));
       day = day.addDays(1)
     ) {
       if (!runDays.contains(day.weekday)) continue;
-      final week = monday.daysUntil(day) ~/ 7;
-      final long = week == 0
-          ? firstWeek
-          : (firstWeek * maxWeeklyGrowth).floor();
+      final long = longs[monday.daysUntil(day) ~/ 7];
       final seconds = realizedRunSeconds(
         day.weekday == lastRunDay ? long : RunWalkExtension.easySeconds(long),
       );
@@ -440,8 +439,20 @@ int extensionFirstWeekSeconds(
       monday.addDays(7 * index),
       monday.addDays(7 * index + 6),
     );
-    return within(week(all, 0), week(all, -1), week(done, 0)) &&
-        within(week(all, 1), week(all, 0), 0);
+    if (!within(week(all, 0), week(all, -1), week(done, 0))) return false;
+    var most = week(all, 0);
+    for (var i = 1; i < longs.length; i++) {
+      if (!within(week(all, i), most, 0)) return false;
+      most = math.max(most, week(all, i));
+    }
+    return true;
+  }
+
+  // The second week grows, or is a deload week and the third grows.
+  bool fits(int firstWeek) {
+    final grown = (firstWeek * maxWeeklyGrowth).floor();
+    return check([firstWeek, grown]) &&
+        check([firstWeek, (firstWeek * deloadShare).floor(), grown]);
   }
 
   if (!fits(floor)) return floor;

@@ -356,12 +356,12 @@ Each can be vetoed: change the constants named in the entry.
   for 3 weeks.
 - **Where in code:** `taperShares`, `taperWeeks`.
 
-### OD-3 follow-up
+### OD-3 follow-up: decided by the owner
 
-The extension has **no deload weeks**. This deviates from the 3:1 rhythm
-that `.claude/rules/domain.md` lists as a safety limit, and OD-3 itself
-proposed to keep it. The reason: the rhythm is unsourced, and a deload week
-followed by growth again would break the weekly limit (a rebound from 80 %
-to 100 % is +25 %) unless the build is made even slower. **Open for the
-owner**: the options are to keep it as is (the taper is the only planned
-reduction), or to add a step back every 4th week and accept a longer plan.
+On 2026-12-20 the owner decided to **keep the deload rule** after run 12:
+every 4th plan week is lighter (80 % of the last loading week; the 80 % is
+this app's choice, unsourced). The week after a deload grows from the last
+loading week, so the weekly +10 % limit and the 30-day limits still hold.
+The first and last loading week are never deload weeks. The minimum plan is
+longer by about one week per deload. **Where in code:** `deloadEvery`,
+`deloadShare`, `isDeloadExtensionWeek`. EIS-92 is closed with this.

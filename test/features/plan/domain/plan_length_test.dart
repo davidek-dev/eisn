@@ -66,27 +66,42 @@ void main() {
       );
     });
 
-    test('grows by at most 10 % a week, never falls before the taper', () {
+    test('grows by at most 10 % a week, deload weeks step back', () {
       final extension = RunWalkExtension(
         endDate: PlanDate(2027, 3, 28),
-        peakSeconds: 2000,
+        peakSeconds: 1600,
       );
       final weeks = extension.longRunSeconds(PlanDate(2027, 1, 4));
 
       expect(weeks, hasLength(12));
-      final loading = weeks.sublist(0, weeks.length - taperWeeks);
-      for (var i = 0; i < loading.length; i++) {
-        final previous = i == 0 ? referenceLongRunSeconds : loading[i - 1];
-        expect(loading[i], greaterThanOrEqualTo(previous));
-        expect(loading[i], lessThanOrEqualTo(previous * 1.1));
+      final loading = weeks.length - taperWeeks;
+      var chain = weeks.first;
+      var deloads = 0;
+      for (var week = 1; week < loading; week++) {
+        if (isDeloadExtensionWeek(week, loading, 1)) {
+          deloads++;
+          expect(weeks[week], (chain * deloadShare).floor(), reason: '$week');
+        } else {
+          expect(weeks[week], greaterThanOrEqualTo(chain), reason: '$week');
+          expect(weeks[week], lessThanOrEqualTo(chain * 1.1), reason: '$week');
+          chain = weeks[week];
+        }
       }
-      expect(loading.last, inInclusiveRange(1960, 2000));
+      expect(deloads, 2);
+      expect(chain, inInclusiveRange(1560, 1600));
+    });
+
+    test('the first and the last loading week are never deload weeks', () {
+      for (var number = 1; number <= 8; number++) {
+        expect(isDeloadExtensionWeek(0, 10, number), isFalse);
+        expect(isDeloadExtensionWeek(9, 10, number), isFalse);
+      }
     });
 
     test('the taper is 41 and 60 % below the peak week', () {
       final extension = RunWalkExtension(
         endDate: PlanDate(2027, 3, 28),
-        peakSeconds: 2000,
+        peakSeconds: 1600,
       );
       final weeks = extension.longRunSeconds(PlanDate(2027, 1, 4));
       final peak = weeks[weeks.length - 3];
@@ -96,9 +111,9 @@ void main() {
     });
 
     test('a longer plan grows more gently, to the same peak', () {
-      const peak = 2000;
+      const peak = 1600;
       final short = RunWalkExtension(
-        endDate: PlanDate(2027, 3, 28),
+        endDate: PlanDate(2027, 4, 25),
         peakSeconds: peak,
       ).longRunSeconds(PlanDate(2027, 1, 4));
       final long = RunWalkExtension(
@@ -138,7 +153,7 @@ void main() {
   });
 
   group('length limits', () {
-    test('the minimum for 5 km from the owner start is 19 weeks', () {
+    test('the minimum for 5 km from the owner start is 24 weeks', () {
       // 2 weeks of reference runs (13th run on Thursday 31.12.), a first
       // extension week held low by the handover, loading weeks to the peak
       // of 2212 s, 2 taper weeks. The numbers are the engine's, see
@@ -146,10 +161,10 @@ void main() {
       final s = settingsFor(const {2, 3, 4, 6, 7}, RaceDistance.fiveKm);
       final limits = s.lengthLimits(RaceDistance.fiveKm);
 
-      expect(limits.minWeeks, 19);
-      expect(limits.maxWeeks, 38);
-      expect(limits.earliestEnd(start), PlanDate(2027, 4, 19));
-      expect(limits.endOfWeeks(start, 19), PlanDate(2027, 4, 25));
+      expect(limits.minWeeks, 24);
+      expect(limits.maxWeeks, 48);
+      expect(limits.earliestEnd(start), PlanDate(2027, 5, 24));
+      expect(limits.endOfWeeks(start, 24), PlanDate(2027, 5, 30));
     });
 
     test('longer distances need longer plans', () {
@@ -171,10 +186,10 @@ void main() {
         7,
       }, RaceDistance.fiveKm).lengthLimits(RaceDistance.fiveKm);
 
-      expect(limits.allows(start, PlanDate(2027, 4, 18)), isFalse);
-      expect(limits.allows(start, PlanDate(2027, 4, 19)), isTrue);
-      expect(limits.allows(start, limits.endOfWeeks(start, 38)), isTrue);
-      expect(limits.allows(start, limits.endOfWeeks(start, 39)), isFalse);
+      expect(limits.allows(start, PlanDate(2027, 5, 23)), isFalse);
+      expect(limits.allows(start, PlanDate(2027, 5, 24)), isTrue);
+      expect(limits.allows(start, limits.endOfWeeks(start, 48)), isTrue);
+      expect(limits.allows(start, limits.endOfWeeks(start, 49)), isFalse);
     });
 
     test('the minimum plan reaches the peak long run', () {
@@ -259,9 +274,8 @@ void main() {
       );
 
       // OD-1 and OD-11: the seven days up to a run are at most 10 % more
-      // than the most done in any seven days of the last 30 (handover and
-      // after skipped runs), and from the second extension week on at most
-      // 10 % more than the seven days a week earlier. The slack is the
+      // than the most done in any seven days of the last 30 (handover,
+      // after a deload week and after skipped runs). The slack is the
       // rounding of the runs to 15 s.
       for (
         var to = extensionStart;
@@ -279,16 +293,6 @@ void main() {
           expect(
             now,
             lessThanOrEqualTo(most * 1.1 + 120),
-            reason: '$reason $to',
-          );
-        }
-        final before = window(days, to.addDays(-13));
-        if (skipped.isEmpty &&
-            before > 0 &&
-            !to.isBefore(extensionStart.addDays(14))) {
-          expect(
-            now,
-            lessThanOrEqualTo(before * 1.1 + 120),
             reason: '$reason $to',
           );
         }
@@ -329,6 +333,61 @@ void main() {
         }
       }
     });
+
+    test(
+      'weeks grow by at most 10 % over the last loading week, with deloads',
+      () {
+        for (final runDays in [
+          const {2, 3, 4, 6, 7},
+          const {2, 4, 7},
+          const {1, 2, 3, 4, 5, 6, 7},
+          const {7},
+        ]) {
+          final s = settingsFor(
+            runDays,
+            RaceDistance.halfMarathon,
+            extraWeeks: 6,
+          );
+          final days = plan(s);
+          final first = mondayOf(
+            days.where((d) => d.session != null).skip(12).first.date,
+          );
+          final totals = <int>[];
+          final numbers = <int>[];
+          for (
+            var monday = first.addDays(7);
+            !monday.addDays(6).isAfter(s.endDate!);
+            monday = monday.addDays(7)
+          ) {
+            totals.add(window(days, monday));
+            numbers.add(weeksBetween(start, monday));
+          }
+          var loading = window(days, first);
+          var deloads = 0;
+          for (var i = 0; i < totals.length; i++) {
+            final isDeload =
+                numbers[i] % 4 == 0 && totals[i] < math.max(loading, 1);
+            final isTaper = i >= totals.length - 2;
+            if (isDeload) {
+              deloads++;
+              expect(
+                totals[i],
+                lessThan(loading),
+                reason: '$runDays week ${numbers[i]}',
+              );
+            } else {
+              expect(
+                totals[i],
+                lessThanOrEqualTo(loading * 1.1 + 120),
+                reason: '$runDays week ${numbers[i]}',
+              );
+              if (!isTaper) loading = math.max(loading, totals[i]);
+            }
+          }
+          expect(deloads, greaterThan(0), reason: '$runDays');
+        }
+      },
+    );
 
     test('the long run is the last run day of the week, the rest are easy', () {
       final s = settingsFor(const {2, 3, 4, 6, 7}, RaceDistance.fiveKm);
@@ -439,7 +498,7 @@ void main() {
         fiveKmTime: fiveKm,
       ).withSetup(PlanSetup(runDays: {2, 3, 4, 6, 7}, runWalkStart: start));
 
-      expect(s.endDate, PlanDate(2027, 4, 25));
+      expect(s.endDate, PlanDate(2027, 5, 30));
       expect(s.endDate!.weekday, DateTime.sunday);
     });
 

@@ -38,6 +38,32 @@ const int taperWeeks = 2;
 /// study was in trained athletes (OD-17).
 const List<double> taperShares = [0.59, 0.40];
 
+/// Every 4th plan week is a deload week (`docs/sources/deload.md`, OD-3):
+/// the owner decided on 2026-12-20 to keep the rule of the superseded plan.
+const int deloadEvery = 4;
+
+/// Run time of a deload week as a share of the last loading week. The
+/// rhythm is unsourced coaching practice; the 20 % is this app's choice,
+/// in the range of the step-back weeks of the Higdon novice plans
+/// (secondary source) and not tested against a study (OD-3).
+const double deloadShare = 0.8;
+
+/// Whether loading week [week] of an extension (0 is the first) with
+/// [loading] loading weeks is a deload week. [firstWeekNumber] is the plan
+/// week number of week 0. The first and the last loading week are never
+/// deload weeks, so the handover and the peak stay as planned.
+bool isDeloadExtensionWeek(int week, int loading, int firstWeekNumber) =>
+    week >= 1 &&
+    week < loading - 1 &&
+    (firstWeekNumber + week) % deloadEvery == 0;
+
+/// How many loading weeks of [loading] grow the long run: all but the first
+/// and the deload weeks.
+int growthSteps(int loading, int firstWeekNumber) => [
+  for (var week = 1; week < loading; week++)
+    if (!isDeloadExtensionWeek(week, loading, firstWeekNumber)) week,
+].length;
+
 /// Easy run time as a share of the long run: the last easy run of the
 /// reference tables is 540 s against 840 s. A heuristic of this app.
 const double easyShare = referenceEasyRunSeconds / referenceLongRunSeconds;
@@ -62,37 +88,47 @@ final class RunWalkExtension {
   /// `extensionFirstWeekSeconds`. The loading weeks after it grow evenly to
   /// [peakSeconds], so a plan with more weeks grows more gently. A plan too
   /// short for the peak grows by [maxWeeklyGrowth] and stays below the peak:
-  /// the plan never grows faster to make it. The last [taperWeeks] weeks
-  /// taper.
+  /// the plan never grows faster to make it. Every [deloadEvery]th plan week
+  /// ([firstWeekNumber] is the number of the week of [firstMonday], counted
+  /// from the plan's first week) is a deload week at [deloadShare] of the
+  /// last loading week and does not grow; the week after it grows from the
+  /// last loading week, not from the deload week. The last [taperWeeks]
+  /// weeks taper.
   List<int> longRunSeconds(
     PlanDate firstMonday, {
     int firstWeek = referenceLongRunSeconds,
+    int firstWeekNumber = 1,
   }) {
     final weeks = weeksBetween(firstMonday, endDate);
     if (weeks <= 0) return const [];
     final taper = math.min(taperWeeks, weeks);
     final loading = weeks - taper;
-    final growth = loading <= 1 || peakSeconds <= firstWeek
+    final steps = growthSteps(loading, firstWeekNumber);
+    final growth = steps <= 0 || peakSeconds <= firstWeek
         ? 1.0
         : math.min(
             maxWeeklyGrowth,
-            math.pow(peakSeconds / firstWeek, 1 / (loading - 1)),
+            math.pow(peakSeconds / firstWeek, 1 / steps),
           );
     final result = <int>[];
-    var previous = firstWeek;
+    var chain = firstWeek;
+    var step = 0;
     for (var week = 0; week < loading; week++) {
-      if (week > 0) {
-        final target = (firstWeek * math.pow(growth, week)).floor();
+      if (week == 0) {
+        result.add(chain);
+      } else if (isDeloadExtensionWeek(week, loading, firstWeekNumber)) {
+        result.add((chain * deloadShare).floor());
+      } else {
+        step++;
+        final target = (firstWeek * math.pow(growth, step)).floor();
         // The cap is checked on whole seconds, so rounding never lets a week
-        // pass +10 % over the one before.
-        previous = math.min(target, (previous * maxWeeklyGrowth).floor());
+        // pass +10 % over the last loading week.
+        chain = math.min(target, (chain * maxWeeklyGrowth).floor());
+        result.add(chain);
       }
-      result.add(previous);
     }
     for (var i = 0; i < taper; i++) {
-      result.add(
-        (previous * taperShares[taperShares.length - taper + i]).floor(),
-      );
+      result.add((chain * taperShares[taperShares.length - taper + i]).floor());
     }
     return List.unmodifiable(result);
   }
