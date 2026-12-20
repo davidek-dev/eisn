@@ -333,7 +333,7 @@ Each can be vetoed: change the constants named in the entry.
 
 - **Decision:** the minimum length for a distance is **derived** from the
   limits above: weeks before the 13th run, plus the loading weeks the long
-  run needs to grow to the peak at +10 % a week, rounded to what the runs
+  run needs to grow to at least 97 % of the peak at +10 % a week, rounded to what the runs
   really have (15 s steps), including the deload weeks (every 4th plan week,
   OD-3), plus 2 taper weeks. It is found on the progression the plan really
   generates, not by a formula. The
