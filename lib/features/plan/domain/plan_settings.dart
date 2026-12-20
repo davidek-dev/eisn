@@ -1,4 +1,5 @@
 import 'plan_date.dart';
+import 'plan_setup.dart';
 
 /// The choices that shape a plan: where it starts, which weekdays have a
 /// run and how fast the runner is today.
@@ -42,4 +43,13 @@ final class PlanSettings {
 
   /// Current 5 km time, the input of the pace model.
   final Duration fiveKmTime;
+
+  /// These settings with the run days and the start of the progression of
+  /// [setup], which is what the owner chooses when a plan is created.
+  PlanSettings withSetup(PlanSetup setup) => PlanSettings(
+    week1Monday: week1Monday,
+    runWalkStart: setup.runWalkStart,
+    runDays: setup.runDays,
+    fiveKmTime: fiveKmTime,
+  );
 }

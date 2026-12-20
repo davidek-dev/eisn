@@ -1,0 +1,96 @@
+import 'package:drift/native.dart';
+import 'package:eisn/core/database/app_database.dart';
+import 'package:eisn/features/plan/data/plan_setup_repository.dart';
+import 'package:eisn/features/plan/domain/plan_date.dart';
+import 'package:eisn/features/plan/domain/plan_setup.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase db;
+  late PlanSetupRepository repository;
+
+  final setup = PlanSetup(
+    runDays: {DateTime.tuesday, DateTime.thursday, DateTime.sunday},
+    runWalkStart: PlanDate(2026, 12, 21),
+  );
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    repository = PlanSetupRepository(db);
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> put(String key, String value) => db
+      .into(db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(key: key, value: value),
+      );
+
+  test('there is no plan before one is stored', () async {
+    expect(await repository.load(), isNull);
+  });
+
+  test('stores the plan and reads it back', () async {
+    await repository.save(setup);
+
+    expect(await repository.load(), setup);
+  });
+
+  test(
+    'writes the days ascending, whatever the order they were picked in',
+    () async {
+      await repository.save(
+        PlanSetup(runDays: {7, 2, 4}, runWalkStart: PlanDate(2026, 12, 21)),
+      );
+
+      final row =
+          await (db.select(db.appSettings)
+                ..where((s) => s.key.equals(PlanSetupRepository.runDaysKey)))
+              .getSingle();
+      expect(row.value, '2,4,7');
+    },
+  );
+
+  test('a later plan replaces the earlier one in the same rows', () async {
+    await repository.save(setup);
+    final later = PlanSetup(
+      runDays: {DateTime.monday},
+      runWalkStart: PlanDate(2027, 1, 4),
+    );
+    await repository.save(later);
+
+    expect(await repository.load(), later);
+    expect(await db.select(db.appSettings).get(), hasLength(2));
+  });
+
+  test('survives opening the database again', () async {
+    await repository.save(setup);
+
+    expect(await PlanSetupRepository(db).load(), setup);
+  });
+
+  test('is no plan when only one of the two values is stored', () async {
+    await put(PlanSetupRepository.runDaysKey, '2,3');
+    expect(await repository.load(), isNull);
+
+    await db.delete(db.appSettings).go();
+    await put(PlanSetupRepository.runWalkStartKey, '2026-12-21');
+    expect(await repository.load(), isNull);
+  });
+
+  for (final (name, days, start) in [
+    ('days that are not numbers', 'tue,thu', '2026-12-21'),
+    ('a weekday outside 1 to 7', '2,9', '2026-12-21'),
+    ('an empty day list', '', '2026-12-21'),
+    ('a date that does not exist', '2,3', '2026-02-30'),
+    ('a date in another format', '2,3', '21.12.2026'),
+  ]) {
+    test('is no plan for $name', () async {
+      await put(PlanSetupRepository.runDaysKey, days);
+      await put(PlanSetupRepository.runWalkStartKey, start);
+
+      expect(await repository.load(), isNull);
+    });
+  }
+}

@@ -15,10 +15,14 @@ import 'theme_view_model.dart';
 /// build, release included.
 const settingsPath = '/settings';
 
-/// Settings of the app. For now the colour theme: a list of themes with a
-/// live preview. Choosing applies at once and is stored on the device.
+/// Settings of the app: the way into the plan setup and the colour theme, a
+/// list of themes with a live preview. Choosing a theme applies at once and
+/// is stored on the device.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({this.onOpenPlan, super.key});
+
+  /// Opens the plan setup. The row is hidden without it.
+  final VoidCallback? onOpenPlan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,6 +43,15 @@ class SettingsScreen extends ConsumerWidget {
                 Space.l,
           ),
           children: [
+            if (onOpenPlan != null) ...[
+              EisnListTile(
+                title: l10n.planSetupOpen,
+                subtitle: l10n.planSetupOpenHint,
+                showChevron: true,
+                onTap: onOpenPlan,
+              ),
+              const SizedBox(height: Space.xl),
+            ],
             const ThemePreview(),
             const SizedBox(height: Space.xl),
             EisnSectionHeader(title: l10n.settingsThemeTitle),

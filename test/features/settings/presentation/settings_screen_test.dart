@@ -51,6 +51,34 @@ Color _primary(WidgetTester tester) =>
     Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary;
 
 void main() {
+  testWidgets('shows the way into the plan setup only when it is wired', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.text('choose the days you run'), findsNothing);
+
+    var opened = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            FakeSettingsRepository(),
+          ),
+        ],
+        child: MaterialApp(
+          theme: EisnTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SettingsScreen(onOpenPlan: () => opened++),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('choose the days you run'));
+
+    expect(opened, 1);
+  });
+
   testWidgets('lists all seven themes with the stored one chosen', (
     tester,
   ) async {

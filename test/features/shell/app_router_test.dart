@@ -8,7 +8,9 @@ import 'package:eisn/features/exercises/presentation/exercise_list_screen.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/presentation/plan_setup_screen.dart';
 import 'package:eisn/features/plan/presentation/week_screen.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:eisn/features/settings/presentation/settings_screen.dart';
@@ -22,6 +24,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exercises/test_catalog.dart';
+import '../plan/fake_plan_setup_repository.dart';
 import '../plan/fake_training_session_repository.dart';
 import '../plan/test_plan_settings.dart';
 import '../settings/fake_settings_repository.dart';
@@ -55,6 +58,9 @@ Future<void> _pump(
           FakeMorningRoutineRepository(),
         ),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
+        planSetupRepositoryProvider.overrideWithValue(
+          FakePlanSetupRepository(),
+        ),
       ],
       child: MaterialApp.router(
         theme: EisnTheme.light(),
@@ -102,6 +108,30 @@ void main() {
       // Outside the shell: no navigation bar.
       expect(find.byType(EisnNavigationBar), findsNothing);
       semantics.dispose();
+    });
+
+    testWidgets('lead to the plan setup and back', (tester) async {
+      await _pump(tester, location: settingsPath);
+
+      await tester.tap(find.text('choose the days you run'));
+      await tester.pumpAndSettle();
+
+      expect(_location, planSetupPath);
+      expect(find.byType(PlanSetupScreen), findsOneWidget);
+
+      await tester.tap(find.text('start plan'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EisnDialog),
+          matching: find.text('start plan'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Back on the settings screen, which opened the setup.
+      expect(_location, settingsPath);
+      expect(find.byType(SettingsScreen), findsOneWidget);
     });
 
     testWidgets('open from a deep link and go back to plan', (tester) async {

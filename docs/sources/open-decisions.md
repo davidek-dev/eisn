@@ -86,6 +86,14 @@ linked topic files.
 - **Impact:** `generateRunWalkPlan` takes a set of weekdays instead of
   the fixed Friday rest; a plan settings screen; tests. Keeping the `mk.py`
   golden test needs the default "every day but Friday".
+- **Status (EIS-51):** done. `generateRunWalkPlan` takes the weekdays, the
+  default stays "every day but Friday", and the plan setup screen
+  (settings, plan) lets the owner pick them. Starting the plan stores the
+  days and begins the progression today, because the engine replays the
+  progression from its start and a changed day set would recount past
+  runs. Still open: the hint for more than 3-4 run days, and the weekly
+  and single-session limits (OD-1, OD-2, OD-11), which no code enforces
+  yet.
 
 ## OD-5: slow end of the easy pace range
 
