@@ -124,6 +124,38 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('dotted remainder keeps semantics and fill width', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          const SizedBox(
+            width: 200,
+            child: EisnLinearProgress(
+              value: 0.25,
+              dottedRemainder: true,
+              semanticLabel: 'weeks',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(find.bySemanticsLabel('weeks')).value, '25%');
+      expect(
+        tester.getSize(find.byType(FractionallySizedBox)).width,
+        closeTo(50, 0.5),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(EisnLinearProgress),
+          matching: find.byType(CustomPaint),
+        ),
+        findsWidgets,
+      );
+      handle.dispose();
+    });
+
     testWidgets('ring paints and shows its child', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
