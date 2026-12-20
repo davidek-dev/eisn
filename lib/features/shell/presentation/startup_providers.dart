@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/design/typography.dart';
 import '../../../core/startup/preload.dart';
+import '../../exercises/data/exercise_catalog_provider.dart';
 import '../../plan/presentation/today_view_model.dart';
 import '../../settings/presentation/theme_view_model.dart';
 
@@ -73,6 +74,8 @@ List<PreloadTask> preloadTasks(Ref ref) {
       hold.keep(ref, todayViewModelProvider);
       return ref.read(todayViewModelProvider.future);
     }),
+    // keepAlive, so no hold is needed.
+    PreloadTask('exercises', () => ref.read(exerciseCatalogProvider.future)),
     PreloadTask('fonts', () async {
       // Laying out a line loads the font into the engine, so the first
       // screen does not draw in the fallback font and then swap.

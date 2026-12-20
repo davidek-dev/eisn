@@ -26,6 +26,9 @@ class _CountingRepository extends FakeTrainingSessionRepository {
 }
 
 void main() {
+  // The exercise preload reads the asset bundle.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late AppDatabase db;
   late _CountingRepository repository;
 

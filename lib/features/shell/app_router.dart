@@ -7,6 +7,8 @@ import '../../core/design/components/components.dart';
 import '../../core/design/icons.dart';
 import '../../core/design/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../exercises/presentation/exercise_detail_screen.dart';
+import '../exercises/presentation/exercise_list_screen.dart';
 import '../gallery/presentation/gallery_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
@@ -36,8 +38,9 @@ GoRouter buildAppRouter({
   bool showGallery = kDebugMode,
   GlobalKey<NavigatorState>? navigatorKey,
 }) {
+  final rootKey = navigatorKey ?? GlobalKey<NavigatorState>();
   return GoRouter(
-    navigatorKey: navigatorKey,
+    navigatorKey: rootKey,
     initialLocation: initialLocation,
     routes: [
       StatefulShellRoute.indexedStack(
@@ -52,6 +55,16 @@ GoRouter buildAppRouter({
                   builder: (context, state) =>
                       _sectionScreen(context, section, showGallery),
                   routes: [
+                    // The exercise detail opens above the shell, so back
+                    // returns to the list or to the today view.
+                    if (section == Section.strength)
+                      GoRoute(
+                        path: ':id',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => ExerciseDetailScreen(
+                          id: state.pathParameters['id']!,
+                        ),
+                      ),
                     if (section == Section.plan)
                       GoRoute(
                         path: weekPath,
@@ -94,6 +107,7 @@ Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
           : null,
     );
   }
+  if (section == Section.strength) return const ExerciseListScreen();
   return PlaceholderScreen(
     title: section.label(AppLocalizations.of(context)),
     version: section.availableIn!,

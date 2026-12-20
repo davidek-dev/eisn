@@ -872,6 +872,84 @@
       }
     }
   },
+  "strengthFilterAll": "all",
+  "@strengthFilterAll": {
+    "description": "Filter chip of the exercise list that shows every category."
+  },
+  "strengthFilterLabel": "category",
+  "@strengthFilterLabel": {
+    "description": "Spoken label of the category filter row of the exercise list."
+  },
+  "strengthCategoryMobility": "mobility",
+  "@strengthCategoryMobility": {
+    "description": "Name of the exercise category mobility. Lowercase by design."
+  },
+  "strengthCategoryCore": "core",
+  "@strengthCategoryCore": {
+    "description": "Name of the exercise category core. Lowercase by design."
+  },
+  "strengthCategoryStability": "stability",
+  "@strengthCategoryStability": {
+    "description": "Name of the exercise category stability. Lowercase by design."
+  },
+  "strengthCategoryStrength": "strength",
+  "@strengthCategoryStrength": {
+    "description": "Name of the exercise category strength. Lowercase by design."
+  },
+  "strengthLoadError": "The exercise library could not be loaded.",
+  "@strengthLoadError": {
+    "description": "Shown when the exercise library fails to load."
+  },
+  "strengthLoading": "loading exercises",
+  "@strengthLoading": {
+    "description": "Spoken label of the placeholder shown while the exercise library loads."
+  },
+  "strengthDetailTitle": "exercise",
+  "@strengthDetailTitle": {
+    "description": "Title of the exercise detail screen app bar while the exercise loads or is missing."
+  },
+  "strengthTargetTitle": "works",
+  "@strengthTargetTitle": {
+    "description": "Heading above the muscles or body region an exercise works."
+  },
+  "strengthCuesTitle": "how to do it",
+  "@strengthCuesTitle": {
+    "description": "Heading above the technique cues of an exercise."
+  },
+  "strengthDosageTitle": "default dose",
+  "@strengthDosageTitle": {
+    "description": "Heading above the default sets and reps of an exercise."
+  },
+  "strengthContraindicationsTitle": "skip or stop when",
+  "@strengthContraindicationsTitle": {
+    "description": "Title of the banner that lists when to skip or stop an exercise."
+  },
+  "strengthPainNote": "Pain follows the pain traffic light: 0 to 2 of 10 and not getting worse, carry on. At 3 or more, or when it gets worse, stop. At 5 or more, limping, or point pain on a bone, pause and see a doctor.",
+  "@strengthPainNote": {
+    "description": "Note on every exercise detail screen that explains the pain traffic light tiers, also under the contraindications banner."
+  },
+  "strengthAdvancedDoseNote": "This dose is from the power phase of the plan (week 13). Start lower if you have not built up to it.",
+  "@strengthAdvancedDoseNote": {
+    "description": "Note on the pogo jumps detail screen: its default dose is an advanced-phase dose."
+  },
+  "strengthNotFoundTitle": "exercise not found",
+  "@strengthNotFoundTitle": {
+    "description": "Title of the empty state when an exercise id is unknown."
+  },
+  "strengthNotFoundBody": "It is not in the library. Go back to the list.",
+  "@strengthNotFoundBody": {
+    "description": "Body of the empty state when an exercise id is unknown."
+  },
+  "strengthOpenExercise": "show {exercise}",
+  "@strengthOpenExercise": {
+    "description": "Spoken label of the button that opens an exercise from the today view.",
+    "placeholders": {
+      "exercise": {
+        "type": "String",
+        "example": "cat cow"
+      }
+    }
+  },
   "settingsOpen": "settings",
   "@settingsOpen": {
     "description": "Spoken label of the avatar button on the plan tab that opens the settings screen."

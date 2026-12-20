@@ -23,7 +23,9 @@ enum EisnSessionState {
 
 /// One training session in a list: a checkbox, a title, an optional
 /// subtitle such as the duration and an optional [trailing] widget. The
-/// whole row toggles, at least [Sizes.tapTarget] high.
+/// row toggles, at least [Sizes.tapTarget] high. [trailing] sits beside it
+/// and is its own control for screen readers, so a tap on it does not
+/// toggle the row.
 ///
 /// Give [checked] for the usual two states, or [state] for all four.
 /// Screen readers get one checkable item labelled "title, subtitle".
@@ -91,7 +93,7 @@ class EisnSessionRow extends StatelessWidget {
             enabled: enabled,
           );
 
-    return Semantics(
+    final row = Semantics(
       container: true,
       checked: state == EisnSessionState.done,
       mixed: state == EisnSessionState.skipped,
@@ -136,15 +138,23 @@ class EisnSessionRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: Space.s),
-                  trailing!,
-                ],
               ],
             ),
           ),
         ),
       ),
+    );
+
+    final trailing = this.trailing;
+    if (trailing == null) return row;
+    // The trailing widget sits beside the row, not inside its excluded
+    // semantics, so screen readers still reach it as its own control.
+    return Row(
+      children: [
+        Expanded(child: row),
+        trailing,
+        const SizedBox(width: Space.s),
+      ],
     );
   }
 }
