@@ -140,9 +140,12 @@ experienced runners, here applied to run time in a run/walk restart, an
 extrapolation as in OD-2). Neither OD-1 nor OD-2 is enforced on the plan
 itself: only the decision after a skip uses the threshold. Because the
 reference tables themselves step up by more than 10 % (+33 %, +50 %),
-"carry on" is rare for both kinds; "repeat" is the usual outcome. The one
-common exception is two easy runs of equal length in a row (300 s then
-300 s in the tables).
+the two kinds behave differently with the default tables. A skipped easy
+run nearly always carries on (5 of 6), because the longest recent run is a
+main run and the next easy run is shorter than it. This adds no spike: the
+next main run is the same whether the easy run repeats or not. A skipped
+main run carries on only where the next main run is as long as the last
+one (720 s then 720 s); otherwise it repeats.
 
 Caveat: "not logged as skipped" is not "done". A planned run the owner
 never logged still counts as run, so an unlogged missed run can make
