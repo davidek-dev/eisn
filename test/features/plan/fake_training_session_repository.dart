@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/exercise_dose.dart';
+import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 
 /// In-memory stand-in for widget tests, so they never open a real database.
@@ -130,5 +132,26 @@ class FakeMorningRoutineRepository implements MorningRoutineRepository {
     } else {
       this.checked.remove(exercise);
     }
+  }
+}
+
+/// In-memory training logs for widget tests.
+class FakeTrainingLogRepository implements TrainingLogRepository {
+  FakeTrainingLogRepository([Map<int, TrainingLog>? logs]) : logs = {...?logs};
+
+  final Map<int, TrainingLog> logs;
+
+  /// When set, writes throw it.
+  Object? writeError;
+
+  @override
+  Future<Map<int, TrainingLog>> logsFor(Iterable<int> sessionIds) async => {
+    for (final id in sessionIds) id: ?logs[id],
+  };
+
+  @override
+  Future<void> save(int sessionId, TrainingLog log) async {
+    if (writeError case final error?) throw error;
+    logs[sessionId] = log;
   }
 }

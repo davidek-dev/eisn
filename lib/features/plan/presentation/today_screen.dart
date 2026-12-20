@@ -15,8 +15,10 @@ import '../domain/exercise_catalog_id.dart';
 import '../domain/exercise_dose.dart';
 import '../domain/morning_routine.dart';
 import '../domain/run_walk_plan.dart';
+import '../domain/training_log.dart';
 import 'exercise_labels.dart';
 import 'today_view_model.dart';
+import 'training_log_sheet.dart';
 
 /// First screen of the app: today's run with exact intervals, the morning
 /// routine as a checklist, or the rest day.
@@ -201,7 +203,22 @@ class _TodayContent extends ConsumerWidget {
           _RunCard(
             run: run,
             done: state.isRunDone,
+            skipped: state.isRunSkipped,
+            log: state.runLogEntry,
             onChanged: (done) => model.setRunDone(done: done),
+            onLog: () async {
+              final log = await showTrainingLogSheet(
+                context: context,
+                initial:
+                    state.runLogEntry ??
+                    TrainingLog(
+                      outcome: state.isRunSkipped
+                          ? LogOutcome.skipped
+                          : LogOutcome.done,
+                    ),
+              );
+              if (log != null) await model.saveRunLog(log);
+            },
           ),
         ],
         if (plan.morningRoutine case final routine?) ...[
@@ -234,12 +251,20 @@ class _RunCard extends StatelessWidget {
   const _RunCard({
     required this.run,
     required this.done,
+    required this.skipped,
+    required this.log,
     required this.onChanged,
+    required this.onLog,
   });
 
   final RunWalkSession run;
   final bool done;
+  final bool skipped;
+  final TrainingLog? log;
   final ValueChanged<bool> onChanged;
+
+  /// Opens the log sheet for this run.
+  final VoidCallback onLog;
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +332,60 @@ class _RunCard extends StatelessWidget {
             ),
           const SizedBox(height: Space.xs),
           step(l10n.planRunHint, style: theme.textTheme.labelSmall),
+          _LogSummary(
+            log: log,
+            skipped: skipped,
+            padding: indent,
+            onLog: onLog,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What was logged after the run, and the button that opens the log sheet.
+/// The pain level always shows its words next to the dot.
+class _LogSummary extends StatelessWidget {
+  const _LogSummary({
+    required this.log,
+    required this.skipped,
+    required this.padding,
+    required this.onLog,
+  });
+
+  final TrainingLog? log;
+  final bool skipped;
+  final EdgeInsets padding;
+  final VoidCallback onLog;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final entry = log;
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (skipped) Text(l10n.planLogOutcomeSkipped, style: text.bodyMedium),
+          if (entry?.feel case final feel?)
+            Text(l10n.planLogSummaryFeel(feel), style: text.bodyMedium),
+          if (entry?.pain case final pain?)
+            EisnPainIndicator(
+              level: switch (pain) {
+                PainLevel.green => EisnSignalLevel.green,
+                PainLevel.amber => EisnSignalLevel.amber,
+                PainLevel.red => EisnSignalLevel.red,
+              },
+            ),
+          EisnButton(
+            label: entry == null ? l10n.planLogOpen : l10n.planLogEdit,
+            variant: EisnButtonVariant.text,
+            size: EisnButtonSize.small,
+            onPressed: onLog,
+          ),
         ],
       ),
     );
