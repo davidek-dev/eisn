@@ -136,6 +136,34 @@ void main() {
     expect(state.summary!.foundRuns, 1);
   });
 
+  test('refresh reads the clock again', () async {
+    var clock = DateTime(2026, 12, 17, 23, 30);
+    final source = FakeHealthDataSource(access: true);
+    final container = ProviderContainer.test(
+      overrides: [
+        healthDataSourceProvider.overrideWithValue(source),
+        planSettingsProvider.overrideWithValue(testPlanSettings),
+        nowProvider.overrideWith((ref) => clock),
+      ],
+    );
+    container.listen(healthConnectViewModelProvider, (_, _) {});
+    // Thursday evening: runs on Tuesday, Wednesday and Thursday are planned.
+    expect((await load(container)).summary!.plannedRuns, 3);
+
+    // After midnight it is Friday, a rest day, and Tuesday 15.12. is still
+    // inside the last 7 days: Tuesday, Wednesday, Thursday.
+    clock = DateTime(2026, 12, 18, 0, 10);
+    source.workoutList = [workout('fri', DateTime(2026, 12, 18, 0, 5))];
+    await container.read(healthConnectViewModelProvider.notifier).refresh();
+
+    final summary = container
+        .read(healthConnectViewModelProvider)
+        .requireValue
+        .summary!;
+    expect(summary.plannedRuns, 3);
+    expect(summary.otherWorkouts, 1);
+  });
+
   test('install opens the store page', () async {
     final source = FakeHealthDataSource(
       availabilityValue: HealthAvailability.updateRequired,

@@ -97,6 +97,9 @@ class HealthConnectViewModel extends _$HealthConnectViewModel {
 
   /// Reads everything again.
   Future<void> refresh() async {
+    // The clock is cached while someone listens. Read it again, so a
+    // refresh after midnight looks at the new last 7 days.
+    ref.invalidate(nowProvider);
     state = await AsyncValue.guard(_load);
   }
 
