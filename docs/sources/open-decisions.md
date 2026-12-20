@@ -19,6 +19,7 @@ linked topic files.
 | OD-10 | Missing contraindications in the exercise library |
 | OD-11 | The +10 % weekly safety limit itself |
 | OD-12 | Morning routine days with 5 run days |
+| OD-13 | Size of the next-goal step |
 
 ## OD-1: week-over-week run volume
 
@@ -203,4 +204,20 @@ linked topic files.
 - **Open:** should fewer run days get a third routine day (the sources
   allow 3)? Should the day before a main run stay free? Should the
   `gen.py` short Saturday activation (`mr_short`) come back?
-- **Impact:** `morningRoutineDays` only.
+- **Impact:** `morningRoutineDays` only.
+
+## OD-13: size of the next-goal step
+
+- **Current rule:** `suggestNextGoal` (`running_goal.dart`) proposes the
+  achieved VDOT plus `nextGoalVdotStep = 1.0`, at the same distance, rounded
+  up (10 s for 5 and 10 km, 1 min for half and marathon). About 2 to 3 % off
+  the race time. The owner confirms before any plan is built.
+- **Evidence:** no source found for a realistic improvement step between
+  two goals. Daniels' tables only convert between distances at one VDOT;
+  they do not say how fast a runner improves. The number is a deliberately
+  small heuristic.
+- **Proposed change:** keep 1.0 until a source is found, or let the owner
+  set the ambition (for example 0.5, 1.0, 1.5). The suggestion never
+  overrides the +10 % weekly limit, deload weeks or the pain light (a red
+  light withholds it).
+- **Impact:** one constant in `running_goal.dart`; suggestions only.
