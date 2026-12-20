@@ -78,7 +78,11 @@ final class RunningGoal {
   /// VDOT needed for this goal.
   double get vdot => vdotFrom(distance.meters, _minutes(targetTime));
 
-  /// Training paces for the goal's [vdot].
+  /// Paces the pace model gives for the goal's [vdot].
+  ///
+  /// Not a sourced training prescription: neither the reference nor
+  /// `docs/sources/daniels-vdot.md` covers training at goal paces. Used only
+  /// by the optional [PaceSource.goal], pending open decision `OD-14`.
   RunPaces get paces => RunPaces.fromVdot(vdot);
 
   /// Whether [result] reaches this goal: same distance, at or under target.
@@ -96,7 +100,21 @@ final class RunningGoal {
 }
 
 /// Where the training paces come from. The owner chooses.
-enum PaceSource { latestTest, latestRace, goal }
+///
+/// [latestTest] is the default: the project reference sets paces by the
+/// current test values, not by the wish target
+/// (`tool/reference/plan_generator/build.py`).
+enum PaceSource {
+  /// Current fitness from the latest test. The default.
+  latestTest,
+
+  /// Current fitness from the latest race.
+  latestRace,
+
+  /// Paces for the goal's VDOT. An unsourced option that departs from the
+  /// reference; pending open decision `OD-14`.
+  goal,
+}
 
 /// Paces from the chosen [source], or null when that source has no data yet.
 RunPaces? resolvePaces({
@@ -113,7 +131,8 @@ RunPaces? resolvePaces({
 /// VDOT points a next goal is set above the VDOT just achieved.
 ///
 /// Heuristic with no published source yet, so it is deliberately small
-/// (about 2 to 3 % off a race time). Open decision `OD-13`.
+/// (about 1 % for fast runners to 4 % for slow runners off a race time; 2 to
+/// 3 % at a 4:30 marathon). Open decision `OD-13`.
 const double nextGoalVdotStep = 1.0;
 
 /// Why [suggestNextGoal] gave no proposal.
@@ -165,11 +184,17 @@ final class NextGoalWithheld extends NextGoalOutcome {
 /// [nextGoalVdotStep], rounded up to [RaceDistance.targetStep] and always
 /// strictly faster than the result. It is only a proposal: weekly volume
 /// (max +10 %), deload weeks and the pain traffic light stay with the rule
-/// engine, and a red [latestPain] withholds the proposal.
+/// engine, and a red [latestPain] withholds the proposal. [latestPain] is
+/// required (null when there is no entry yet) so no caller can forget it.
+///
+/// If rounding up would not leave the target faster than the result, the
+/// fallback is one [RaceDistance.targetStep] under the result. That can be
+/// more than +1 VDOT and may be off the rounding grid when the result itself
+/// is.
 NextGoalOutcome suggestNextGoal({
   required RunningGoal reached,
   required RaceResult result,
-  PainLevel? latestPain,
+  required PainLevel? latestPain,
 }) {
   if (latestPain?.meansStop ?? false) {
     return const NextGoalWithheld(NextGoalWithheldReason.pain);

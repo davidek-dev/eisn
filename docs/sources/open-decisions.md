@@ -20,6 +20,7 @@ linked topic files.
 | OD-11 | The +10 % weekly safety limit itself |
 | OD-12 | Morning routine days with 5 run days |
 | OD-13 | Size of the next-goal step |
+| OD-14 | Goal-based training paces |
 
 ## OD-1: week-over-week run volume
 
@@ -221,3 +222,22 @@ linked topic files.
   overrides the +10 % weekly limit, deload weeks or the pain light (a red
   light withholds it).
 - **Impact:** one constant in `running_goal.dart`; suggestions only.
+
+## OD-14: goal-based training paces
+
+- **Current rule:** `PaceSource.goal` (`running_goal.dart`) can derive the
+  training paces from the VDOT of the goal time. The default is
+  `PaceSource.latestTest`. The reference
+  (`tool/reference/plan_generator/build.py`) says "pace by your test values,
+  not the wish target", and [`daniels-vdot.md`](daniels-vdot.md) does not
+  cover goal-based training paces.
+- **Evidence:** none for training at goal paces. Daniels sets training paces
+  from current fitness (a recent race or test), not from a target.
+- **Failure scenario:** the goal is faster than current fitness. Threshold
+  and interval paces are then too fast for the runner today, which risks
+  overreaching and injury, and the plan trusts a fitness the runner has not
+  shown yet.
+- **Question for the owner:** keep the goal source as an opt-in option, or
+  remove it so paces always come from a test or race result?
+- **Impact:** only the pace source choice; no numbers change if it stays
+  opt-in.

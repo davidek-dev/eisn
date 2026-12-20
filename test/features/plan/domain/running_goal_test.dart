@@ -197,7 +197,11 @@ void main() {
 
     test('after a reached 4:30 marathon proposes a faster marathon', () {
       final result = marathon(const Duration(hours: 4, minutes: 29));
-      final outcome = suggestNextGoal(reached: goal, result: result);
+      final outcome = suggestNextGoal(
+        reached: goal,
+        result: result,
+        latestPain: null,
+      );
       expect(outcome, isA<NextGoalSuggested>());
       final suggestion = outcome as NextGoalSuggested;
       expect(suggestion.goal.distance, RaceDistance.marathon);
@@ -225,6 +229,7 @@ void main() {
                 result: marathon(
                   const Duration(hours: 4, minutes: 29, seconds: 13),
                 ),
+                latestPain: null,
               )
               as NextGoalSuggested;
       expect(outcome.goal.targetTime.inSeconds % 60, 0);
@@ -243,6 +248,7 @@ void main() {
                   time: const Duration(minutes: 24, seconds: 41),
                   date: DateTime.utc(2027, 1, 1),
                 ),
+                latestPain: null,
               )
               as NextGoalSuggested;
       expect(outcome.goal.targetTime.inSeconds % 10, 0);
@@ -268,16 +274,39 @@ void main() {
                     time: time,
                     date: DateTime.utc(2027, 1, 1),
                   ),
+                  latestPain: null,
                 )
                 as NextGoalSuggested;
         expect(outcome.goal.targetTime, lessThan(time));
       }
     });
 
+    test('falls back to one step under a fast result', () {
+      final fiveKmGoal = RunningGoal(
+        distance: RaceDistance.fiveKm,
+        targetTime: const Duration(minutes: 13),
+      );
+      const time = Duration(minutes: 13);
+      final outcome =
+          suggestNextGoal(
+                reached: fiveKmGoal,
+                result: RaceResult(
+                  distance: RaceDistance.fiveKm,
+                  time: time,
+                  date: DateTime.utc(2027, 1, 1),
+                ),
+                latestPain: null,
+              )
+              as NextGoalSuggested;
+      expect(outcome.goal.targetTime, time - RaceDistance.fiveKm.targetStep);
+      expect(outcome.timeSaved, RaceDistance.fiveKm.targetStep);
+    });
+
     test('withholds when the goal was not reached', () {
       final outcome = suggestNextGoal(
         reached: goal,
         result: marathon(const Duration(hours: 4, minutes: 40)),
+        latestPain: null,
       );
       expect(
         outcome,
@@ -297,6 +326,7 @@ void main() {
           time: const Duration(hours: 1, minutes: 50),
           date: DateTime.utc(2027, 4, 18),
         ),
+        latestPain: null,
       );
       expect(
         (outcome as NextGoalWithheld).reason,
