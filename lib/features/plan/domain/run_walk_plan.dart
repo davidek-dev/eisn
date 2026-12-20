@@ -214,9 +214,10 @@ const Set<int> referenceRunDays = {
 ///
 /// [skipped] holds the run days the owner skipped. A skipped run is not
 /// done, so by default the session is repeated on the next run day
-/// ([SkipAdaptation.repeat]). Only when the next session is at most 10 %
-/// longer (run time) than the longest run done in the last 30 days does the
-/// plan carry on ([SkipAdaptation.carryOn]). Skipped days that are not run
+/// ([SkipAdaptation.repeat]). Only when the next session of the same kind
+/// (main after a main run, easy after an easy run) is at most 10 % longer
+/// (run time) than the longest planned run not logged as skipped in the
+/// last 30 days does the plan carry on ([SkipAdaptation.carryOn]). Skipped days that are not run
 /// days are ignored. Never raises the volume to make up a skipped run.
 ///
 /// [start] and [end] are calendar dates. Build them from the clock with
@@ -255,9 +256,11 @@ List<RunWalkDay> generateRunWalkPlan({
     var advance = true;
     SkipAdaptation? skip;
     if (skipped.contains(date)) {
+      // The next session of the skipped run's own kind: after a skipped main
+      // run that is the next main run, not the shorter easy run between them.
       final next = nextIsMain
-          ? _peek(easyProgression, easyIndex)
-          : _peek(mainProgression, mainIndex);
+          ? _peek(mainProgression, mainIndex + 1)
+          : _peek(easyProgression, easyIndex + 1);
       final longest = _longestRecent(done, date);
       final carryOn =
           next != null &&

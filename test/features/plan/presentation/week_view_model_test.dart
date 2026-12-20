@@ -153,16 +153,16 @@ void main() {
   });
 
   test('the plan of the week adapts after skipped runs', () async {
-    // Wednesday 16.12. (easy run, 5 min of running) is skipped. The next main
-    // run is 8 min, more than 10 % over the 6 min done: Thursday repeats it.
+    // Thursday 17.12. (main run, 8 min of running) is skipped. The next main
+    // run is 12 min, more than 10 % over the 6 min done: Saturday repeats it.
     final container = containerWith(
       FakeTrainingSessionRepository(),
-      logs: FakeTrainingLogRepository(null, {PlanDate(2026, 12, 16)}),
+      logs: FakeTrainingLogRepository(null, {PlanDate(2026, 12, 17)}),
     );
     final week = (await container.read(weekViewModelProvider(0).future)).week;
-    final wednesday = week.days[2];
+    final thursday = week.days[3];
 
-    expect(wednesday.skip, SkipAdaptation.repeat);
-    expect(week.days[3].runWalk, wednesday.runWalk);
+    expect(thursday.skip, SkipAdaptation.repeat);
+    expect(week.days[5].runWalk, thursday.runWalk);
   });
 }

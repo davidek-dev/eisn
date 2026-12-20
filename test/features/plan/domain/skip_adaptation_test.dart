@@ -45,13 +45,14 @@ void main() {
 
   test('a repeated session pushes every later session back by one run', () {
     final base = sessions(plan(days: 9));
-    final shifted = sessions(plan(skipped: {start.addDays(4)}, days: 9));
+    final shifted = sessions(plan(skipped: {start.addDays(2)}, days: 9));
 
-    // Run 4 (index 3, Saturday) is skipped: the skipped day and the next run day show
-    // the same session, then the base plan continues from there.
-    expect(shifted.sublist(0, 4), base.sublist(0, 4));
+    // Run 3 (index 2, Thursday, main) is skipped and repeats: the skipped
+    // day and the next run day show the same session, then the base plan
+    // continues from there.
+    expect(shifted.sublist(0, 3), base.sublist(0, 3));
+    expect(shifted[3], base[2]);
     expect(shifted[4], base[3]);
-    expect(shifted[5], base[4]);
   });
 
   test('a skipped run is not counted as done for later skips', () {
@@ -68,7 +69,7 @@ void main() {
       'recent run by more than 10 %', () {
     const run = RunWalkInterval(repeats: 5, runSeconds: 60, walkSeconds: 120);
     const flat = [run, run, run, run];
-    // Run 1 done, run 2 (easy) skipped: next is main again with the same
+    // Run 1 done, run 2 (easy) skipped: the next easy run has the same
     // 300 s of running as the longest recent run (300 s).
     final days = plan(
       skipped: {start.addDays(1)},
@@ -86,14 +87,29 @@ void main() {
     expect(days[4].session!.kind, RunWalkKind.easy);
   });
 
-  test('repeats when the next session is more than 10 % above the longest '
-      'recent run', () {
-    // Default tables: run 1 main 360 s done, run 2 easy 300 s skipped,
-    // next main 480 s is +33 % over 360 s, so the skipped session repeats.
+  test('repeats when the next session of the same kind is more than 10 % '
+      'above the longest recent run', () {
+    // Default tables: run 1 main 360 s, run 2 easy 300 s, both done. Run 3
+    // (main 480 s) is skipped. The next main run is 720 s, +100 % over 360 s,
+    // so the skipped session repeats. The shorter easy run between them
+    // must not decide it.
+    final days = plan(skipped: {start.addDays(2)});
+
+    expect(days[2].session!.kind, RunWalkKind.main);
+    expect(days[2].session!.interval.repeats, 8);
+    expect(days[2].skip, SkipAdaptation.repeat);
+    // Friday is a rest day, so the repeat is on Saturday.
+    expect(days[3].isRestDay, isTrue);
+    expect(days[4].session, days[2].session);
+  });
+
+  test('after a skipped easy run the next easy run decides', () {
+    // Run 2 (easy 300 s) skipped, next easy is 300 s, within 10 % of the
+    // 360 s main run done: carry on.
     final days = plan(skipped: {start.addDays(1)});
 
-    expect(days[1].skip, SkipAdaptation.repeat);
-    expect(days[2].session, days[1].session);
+    expect(days[1].skip, SkipAdaptation.carryOn);
+    expect(days[2].session!.kind, RunWalkKind.main);
   });
 
   test('repeats when no run was done in the last 30 days', () {

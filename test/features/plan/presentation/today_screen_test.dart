@@ -283,8 +283,8 @@ void main() {
     testWidgets('a skipped run says the next run repeats the session', (
       tester,
     ) async {
-      // Wednesday 16.12.: easy run, the next main run is far longer.
-      await pumpSkipped(tester, DateTime(2026, 12, 16, 9), 'easy run');
+      // Thursday 17.12.: main run, the next main run is far longer.
+      await pumpSkipped(tester, thursday, 'main run');
 
       final message = find.text(
         'the next run repeats this session, so the plan never jumps ahead.',
@@ -296,8 +296,8 @@ void main() {
     testWidgets('a skipped run says the plan carries on when it can', (
       tester,
     ) async {
-      // Thursday 17.12.: main run, the next easy run is shorter.
-      await pumpSkipped(tester, thursday, 'main run');
+      // Wednesday 16.12.: easy run, the next easy run is as long.
+      await pumpSkipped(tester, DateTime(2026, 12, 16, 9), 'easy run');
 
       final message = find.text('the plan carries on with the next session.');
       await tester.ensureVisible(message);
