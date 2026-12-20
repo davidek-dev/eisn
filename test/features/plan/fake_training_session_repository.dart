@@ -13,7 +13,9 @@ class FakeTrainingSessionRepository implements TrainingSessionRepository {
 
   /// What the next load returns. Tests may swap it between loads.
   List<TrainingSession> sessions;
-  final Object? error;
+
+  /// When set, loads throw it. Tests may set it between loads.
+  Object? error;
 
   /// When set, loads wait until it completes, so tests can see the screen
   /// in the middle of a reload.
