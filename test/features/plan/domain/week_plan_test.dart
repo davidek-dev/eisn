@@ -41,7 +41,7 @@ void main() {
     });
 
     test('matches dayPlanFor where the progression tables run out', () {
-      // The tables hold 12 runs per kind, so a week far ahead has ended
+      // The tables hold 6 runs per kind, so a week far ahead has ended
       // days.
       final monday = PlanDate(2027, 2, 1);
       final days = dayPlansForWeek(monday, settings);
@@ -152,6 +152,32 @@ void main() {
       expect(week.isReduced, isTrue);
       expect(week.focus, WeekFocus.taper);
       expect(withBaseline(28, 0).focus, WeekFocus.build);
+    });
+
+    test('a week where the tables run out mid-week is neither deload nor '
+        'taper', () {
+      // Monday 28.12.2026: the first days still have runs, the later ones
+      // are past the end of the progression tables.
+      final mixed = weekOf(PlanDate(2026, 12, 28));
+      expect(mixed.days.any((d) => d.runWalk != null), isTrue);
+      expect(mixed.days.any((d) => d.phase == PlanPhase.ended), isTrue);
+      expect(mixed.hasEndedDays, isTrue);
+      expect(mixed.focus, WeekFocus.build);
+
+      // Scheduled as deload and fewer minutes than the week before, but
+      // short only because the plan ends.
+      for (final index in [4, 8, 28]) {
+        final week = WeekPlan(
+          monday: mixed.monday,
+          weekIndex: index,
+          days: mixed.days,
+          previousPlannedMinutes: 1000,
+        );
+        expect(week.isLighterThanPrevious, isFalse, reason: 'week $index');
+        expect(week.isDeload, isFalse, reason: 'week $index');
+        expect(week.isReduced, isFalse, reason: 'week $index');
+        expect(week.focus, WeekFocus.build, reason: 'week $index');
+      }
     });
 
     test('a week without runs has no focus, even when scheduled as deload', () {

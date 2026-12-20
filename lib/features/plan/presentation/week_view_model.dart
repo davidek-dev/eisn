@@ -35,14 +35,22 @@ final class WeekState {
       if (PlanDate.fromLocal(s.scheduledAt) == day) s,
   ];
 
-  /// The stored run of [day], if the planned run was logged.
-  TrainingSession? runLogOn(PlanDate day) =>
-      sessionsOn(day).where((s) => s.kind == SessionKind.run).firstOrNull;
+  /// The stored run that logs the planned run of [day]: the first run
+  /// session of the day, a completed one first. Null when the day has no
+  /// planned run or no run was stored. Further run sessions of the day
+  /// count as other sessions.
+  TrainingSession? runLogOn(PlanDate day) {
+    if (week.days.where((d) => d.date == day).firstOrNull?.runWalk == null) {
+      return null;
+    }
+    final runs = sessionsOn(day).where((s) => s.kind == SessionKind.run);
+    return runs.where((s) => s.isCompleted).firstOrNull ?? runs.firstOrNull;
+  }
 
   /// Whether the planned run of [day] is logged as done.
   bool isRunDone(PlanDate day) => runLogOn(day)?.isCompleted ?? false;
 
-  /// Stored sessions of [day] other than the logged run.
+  /// Stored sessions of [day] other than the logged planned run.
   List<TrainingSession> otherSessionsOn(PlanDate day) {
     final run = runLogOn(day);
     return [
@@ -52,12 +60,12 @@ final class WeekState {
   }
 
   /// Minutes planned for the week: the planned runs plus the planned
-  /// minutes of stored sessions that are not run logs.
+  /// minutes of every stored session that does not log a planned run.
   int get plannedMinutes =>
       week.plannedMinutes +
-      sessions
-          .where((s) => s.kind != SessionKind.run)
-          .fold(0, (sum, s) => sum + (s.plannedMinutes ?? 0));
+      [
+        for (final day in week.days) ...otherSessionsOn(day.date),
+      ].fold(0, (sum, s) => sum + (s.plannedMinutes ?? 0));
 
   /// Minutes of completed stored sessions.
   int get doneMinutes => sessions

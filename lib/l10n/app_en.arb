@@ -1391,5 +1391,23 @@
         "example": "39"
       }
     }
+  },
+  "planWeekSessionMinutes": "{title}, {minutes} min",
+  "@planWeekSessionMinutes": {
+    "description": "Part of the subtitle of a day in the week view: a stored session and its planned minutes.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "strength a"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "planWeekDaySeparator": " / ",
+  "@planWeekDaySeparator": {
+    "description": "Separator between the parts of a day's subtitle in the week view, for example the run and a strength session."
   }
 }

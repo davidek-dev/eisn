@@ -132,6 +132,79 @@ void main() {
     expect(before.progress, 0);
   });
 
+  test('a second run log of a day counts as planned minutes too', () async {
+    final repository = FakeTrainingSessionRepository(
+      sessions: [
+        session(
+          1,
+          DateTime(2026, 12, 15, 7),
+          SessionKind.run,
+          minutes: 39,
+          done: true,
+        ),
+        session(
+          2,
+          DateTime(2026, 12, 15, 18),
+          SessionKind.run,
+          minutes: 20,
+          done: true,
+        ),
+      ],
+    );
+    final state = await load(containerWith(repository));
+    final tuesday = PlanDate(2026, 12, 15);
+
+    expect(state.runLogOn(tuesday)?.id, 1);
+    expect(state.otherSessionsOn(tuesday).map((s) => s.id), [2]);
+    expect(state.doneMinutes, 59);
+    expect(state.plannedMinutes, state.week.plannedMinutes + 20);
+    expect(state.progress, closeTo(59 / state.plannedMinutes, 1e-9));
+  });
+
+  test('a completed run log wins over an open one on the same day', () async {
+    final repository = FakeTrainingSessionRepository(
+      sessions: [
+        session(1, DateTime(2026, 12, 15, 7), SessionKind.run, minutes: 39),
+        session(
+          2,
+          DateTime(2026, 12, 15, 18),
+          SessionKind.run,
+          minutes: 39,
+          done: true,
+        ),
+      ],
+    );
+    final state = await load(containerWith(repository));
+    final tuesday = PlanDate(2026, 12, 15);
+
+    expect(state.runLogOn(tuesday)?.id, 2);
+    expect(state.isRunDone(tuesday), isTrue);
+  });
+
+  test(
+    'a run logged on a rest day is another session and is planned',
+    () async {
+      final repository = FakeTrainingSessionRepository(
+        sessions: [
+          session(
+            1,
+            DateTime(2026, 12, 18, 7), // Friday: rest day
+            SessionKind.run,
+            minutes: 30,
+            done: true,
+          ),
+        ],
+      );
+      final state = await load(containerWith(repository));
+      final friday = PlanDate(2026, 12, 18);
+
+      expect(state.runLogOn(friday), isNull);
+      expect(state.otherSessionsOn(friday).map((s) => s.id), [1]);
+      expect(state.plannedMinutes, state.week.plannedMinutes + 30);
+      expect(state.doneMinutes, 30);
+    },
+  );
+
   test('a failed load ends in the error state', () async {
     final container = containerWith(
       FakeTrainingSessionRepository(error: StateError('db')),

@@ -7,8 +7,8 @@
 /// ported.
 ///
 /// A week counts as deload or taper only when the planned minutes are
-/// lower than the week before, so the label never promises a lighter week
-/// the plan does not deliver.
+/// lower than the week before and the plan does not run out inside it, so
+/// the label never promises a lighter week the plan does not deliver.
 ///
 /// Planned volume is the sum of the run/walk sessions in minutes. The
 /// +10 % weekly volume limit (`docs/sources/weekly-volume.md`) is not
@@ -67,9 +67,14 @@ final class WeekPlan {
 
   bool get _hasRuns => days.any((d) => d.runWalk != null);
 
-  /// Whether the planned runs are fewer minutes than the week before.
+  /// Whether the progression tables run out inside this week. Such a week
+  /// is short because the plan ends, not because it is planned lighter.
+  bool get hasEndedDays => days.any((d) => d.phase == PlanPhase.ended);
+
+  /// Whether the planned runs are fewer minutes than the week before. A
+  /// week with ended days is never lighter in this sense.
   bool get isLighterThanPrevious =>
-      _hasRuns && plannedMinutes < previousPlannedMinutes;
+      _hasRuns && !hasEndedDays && plannedMinutes < previousPlannedMinutes;
 
   /// Whether this is a deload week: scheduled by [isDeloadWeek] and really
   /// lighter than the week before. The current plan (`mk.py`) has no
