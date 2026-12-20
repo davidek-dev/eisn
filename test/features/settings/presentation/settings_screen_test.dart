@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../calendar/fake_calendar_gateway.dart';
 import '../fake_settings_repository.dart';
 
 /// Hosts the screen the way `EisnApp` does: the theme follows the chosen
@@ -39,7 +40,10 @@ Future<FakeSettingsRepository> _pump(
   final repository = FakeSettingsRepository(stored);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [settingsRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(repository),
+        ...calendarTestOverrides(),
+      ],
       child: const _Host(),
     ),
   );
@@ -64,6 +68,7 @@ void main() {
           settingsRepositoryProvider.overrideWithValue(
             FakeSettingsRepository(),
           ),
+          ...calendarTestOverrides(),
         ],
         child: MaterialApp(
           theme: EisnTheme.light(),
@@ -197,6 +202,7 @@ void main() {
       ProviderScope(
         overrides: [
           themeViewModelProvider.overrideWith(_FailingThemeViewModel.new),
+          ...calendarTestOverrides(),
         ],
         child: const _Host(),
       ),

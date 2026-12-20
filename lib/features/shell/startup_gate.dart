@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design/motion.dart';
 import '../../core/design/startup_mark.dart';
+import '../calendar/presentation/calendar_sync_provider.dart';
 import 'presentation/startup_providers.dart';
 
 /// Plays the startup animation over the home screen and fades it out once
@@ -41,6 +42,8 @@ class _StartupGateState extends ConsumerState<StartupGate>
   // Kept in a field: `ref` is unsafe to read in `dispose`.
   late final PreloadHold _hold;
 
+  ProviderSubscription<Object?>? _calendarSync;
+
   bool _ready = false;
   bool _introDone = false;
   bool _overlayGone = false;
@@ -57,6 +60,7 @@ class _StartupGateState extends ConsumerState<StartupGate>
 
   @override
   void dispose() {
+    _calendarSync?.close();
     _hold.release();
     _fade.dispose();
     super.dispose();
@@ -113,7 +117,11 @@ class _StartupGateState extends ConsumerState<StartupGate>
           debugPrint('startup preload: ${report.describe()}');
         }
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _maybeFade();
+          if (!mounted) return;
+          _maybeFade();
+          // The calendar sync starts after the first frame, never in the
+          // way of the startup. The subscription keeps it following the plan.
+          _calendarSync ??= ref.listenManual(calendarSyncProvider, (_, _) {});
         });
       }
     }

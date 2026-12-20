@@ -86,12 +86,42 @@ class TrainingLogs extends Table {
   Set<Column> get primaryKey => {sessionId};
 }
 
+/// The events eisn. created in the user's calendar (EIS-19), one row per
+/// planned session on the calendar. Only events listed here are ever
+/// changed or deleted in the calendar.
+///
+/// `key` names the planned session, for example `2026-12-22:run` or
+/// `session:12`. The mapping lives in the calendar feature, as for
+/// [TrainingSessions.kind].
+@DataClassName('CalendarEventRow')
+class CalendarEvents extends Table {
+  TextColumn get key => text()();
+
+  /// Id of the event in the calendar provider.
+  TextColumn get eventId => text()();
+
+  /// Id of the calendar the event was created in.
+  TextColumn get calendarId => text()();
+
+  /// Hash of title and times at the last write, to see what changed.
+  TextColumn get contentHash => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 /// The single on-device database of eisn. (ADR 0001).
 ///
 /// Bump [schemaVersion] for every schema change, then run
 /// `dart run drift_dev make-migrations` and write the step in [migration].
 @DriftDatabase(
-  tables: [TrainingSessions, MorningRoutineChecks, AppSettings, TrainingLogs],
+  tables: [
+    TrainingSessions,
+    MorningRoutineChecks,
+    AppSettings,
+    TrainingLogs,
+    CalendarEvents,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Opens the database on [executor]. Tests pass an in-memory executor.
@@ -101,7 +131,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'eisn'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +145,9 @@ class AppDatabase extends _$AppDatabase {
       },
       from3To4: (m, schema) async {
         await m.createTable(schema.trainingLogs);
+      },
+      from4To5: (m, schema) async {
+        await m.createTable(schema.calendarEvents);
       },
     ),
   );

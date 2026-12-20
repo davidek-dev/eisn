@@ -10,6 +10,7 @@ import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import '../calendar/fake_calendar_gateway.dart';
 
 var _homeTaps = 0;
 final _home = GestureDetector(
@@ -22,7 +23,10 @@ Widget _gate({
   bool disableAnimations = false,
   Brightness brightness = Brightness.light,
 }) => ProviderScope(
-  overrides: [preloadTasksProvider.overrideWithValue(tasks)],
+  overrides: [
+    preloadTasksProvider.overrideWithValue(tasks),
+    ...calendarTestOverrides(),
+  ],
   child: MaterialApp(
     theme: brightness == Brightness.light
         ? EisnTheme.light()

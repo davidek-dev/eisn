@@ -10,6 +10,12 @@
     <uses-permission android:name="android.permission.health.READ_BODY_FAT"/>
     <uses-permission android:name="android.permission.health.READ_SLEEP"/>
 
+    <!-- Calendar sync (EIS-19): eisn. adds planned sessions to a calendar
+         the user picks, and reads events to point out overlaps. It asks at
+         runtime, only when the user switches the sync on. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
+
     <application
         android:label="eisn."
         android:name="${applicationName}"
