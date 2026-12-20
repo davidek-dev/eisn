@@ -4,10 +4,12 @@ import 'package:eisn/core/database/database_provider.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/day_plan.dart';
 import 'package:eisn/features/plan/domain/exercise_dose.dart';
 import 'package:eisn/features/plan/domain/run_walk_plan.dart';
+import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/today_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -185,6 +187,9 @@ void main() {
         overrides: [
           planSettingsProvider.overrideWithValue(testPlanSettings),
           trainingSessionRepositoryProvider.overrideWithValue(repository),
+          trainingLogRepositoryProvider.overrideWithValue(
+            FakeTrainingLogRepository(),
+          ),
           morningRoutineRepositoryProvider.overrideWithValue(
             FakeMorningRoutineRepository(),
           ),
@@ -288,6 +293,9 @@ void main() {
           trainingSessionRepositoryProvider.overrideWithValue(
             FakeTrainingSessionRepository(),
           ),
+          trainingLogRepositoryProvider.overrideWithValue(
+            FakeTrainingLogRepository(),
+          ),
           morningRoutineRepositoryProvider.overrideWithValue(routine),
           nowProvider.overrideWithValue(friday),
         ],
@@ -318,6 +326,9 @@ void main() {
           planSettingsProvider.overrideWithValue(testPlanSettings),
           trainingSessionRepositoryProvider.overrideWithValue(
             FakeTrainingSessionRepository(),
+          ),
+          trainingLogRepositoryProvider.overrideWithValue(
+            FakeTrainingLogRepository(),
           ),
           morningRoutineRepositoryProvider.overrideWithValue(
             FakeMorningRoutineRepository(),
@@ -362,6 +373,122 @@ void main() {
       final after = container.read(todayViewModelProvider);
       expect(after.isLoading, isFalse);
       expect(after.requireValue, same(before));
+    });
+  });
+
+  group('saveRunLog', () {
+    const done = TrainingLog(
+      outcome: LogOutcome.done,
+      feel: 7,
+      pain: PainLevel.amber,
+      note: 'left calf tight',
+      durationMinutes: 39,
+    );
+
+    test('creates the run row, marks it done and stores the log', () async {
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      final write = model.saveRunLog(done);
+
+      // Before the write finished.
+      final early = container.read(todayViewModelProvider).requireValue;
+      expect(early.isRunDone, isTrue);
+      expect(early.runLogEntry, done);
+      await write;
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.isRunDone, isTrue);
+      expect(state.isRunSkipped, isFalse);
+      expect(state.runLogEntry, done);
+      expect(state.runLog!.id, isPositive);
+      final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
+      expect(stored.single.completedAt, thursday);
+      expect(await TrainingLogRepository(db).logsFor([stored.single.id]), {
+        stored.single.id: done,
+      });
+    });
+
+    test('a skipped log leaves the run open and shows it as skipped', () async {
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      await model.saveRunLog(const TrainingLog(outcome: LogOutcome.skipped));
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.isRunDone, isFalse);
+      expect(state.isRunSkipped, isTrue);
+      final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
+      expect(stored.single.isCompleted, isFalse);
+    });
+
+    test('a later log replaces the earlier one on the same row', () async {
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      await model.setRunDone(done: true);
+      await model.saveRunLog(done);
+      const skipped = TrainingLog(outcome: LogOutcome.skipped);
+      await model.saveRunLog(skipped);
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.isRunDone, isFalse);
+      expect(state.runLogEntry, skipped);
+      final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
+      expect(stored, hasLength(1));
+      expect(await TrainingLogRepository(db).logsFor([stored.single.id]), {
+        stored.single.id: skipped,
+      });
+    });
+
+    test('ticking the run done again wins over an older skip', () async {
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      await model.saveRunLog(const TrainingLog(outcome: LogOutcome.skipped));
+      await model.setRunDone(done: true);
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.isRunDone, isTrue);
+      expect(state.isRunSkipped, isFalse);
+    });
+
+    test('loads a stored log with the day', () async {
+      final sessions = TrainingSessionRepository(db);
+      final id = await sessions.add(
+        scheduledAt: DateTime(2026, 12, 17),
+        kind: SessionKind.run,
+        title: 'main run',
+        completedAt: thursday,
+      );
+      await TrainingLogRepository(db).save(id, done);
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+
+      final state = await container.read(todayViewModelProvider.future);
+
+      expect(state.runLogEntry, done);
+    });
+
+    test('does nothing on a rest day', () async {
+      final container = containerWith(db, now: DateTime(2026, 12, 18));
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+
+      await container.read(todayViewModelProvider.notifier).saveRunLog(done);
+
+      expect(
+        await TrainingSessionRepository(db).sessionsOn(DateTime(2026, 12, 18)),
+        isEmpty,
+      );
     });
   });
 }

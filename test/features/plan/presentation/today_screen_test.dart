@@ -4,8 +4,10 @@ import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/exercise_dose.dart';
+import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/today_screen.dart';
 import 'package:eisn/features/plan/presentation/today_view_model.dart';
@@ -22,12 +24,16 @@ Widget _app(
   DateTime now, {
   DateTime Function()? clock,
   MorningRoutineRepository? routine,
+  TrainingLogRepository? logs,
 }) {
   return ProviderScope(
     retry: (_, _) => null,
     overrides: [
       planSettingsProvider.overrideWithValue(testPlanSettings),
       trainingSessionRepositoryProvider.overrideWithValue(repository),
+      trainingLogRepositoryProvider.overrideWithValue(
+        logs ?? FakeTrainingLogRepository(),
+      ),
       morningRoutineRepositoryProvider.overrideWithValue(
         routine ?? FakeMorningRoutineRepository(),
       ),
@@ -174,6 +180,221 @@ void main() {
       await tester.tap(find.text('gym'));
       await tester.pumpAndSettle();
       expect(repository.sessions.single.isCompleted, isTrue);
+    });
+  });
+
+  group('logging how it went', () {
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('log how it went'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('log how it went'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('save'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a skipped run keeps the run open and shows what was logged', (
+      tester,
+    ) async {
+      final sessions = FakeTrainingSessionRepository();
+      final logs = FakeTrainingLogRepository();
+      await tester.pumpWidget(_app(sessions, thursday, logs: logs));
+      await tester.pumpAndSettle();
+
+      await openSheet(tester);
+      expect(find.text('how did it go?'), findsOneWidget);
+      // Distance and duration only make sense for a run that was done.
+      expect(find.text('distance (km)'), findsOneWidget);
+      await tester.tap(find.text('skipped'));
+      await tester.pumpAndSettle();
+      expect(find.text('distance (km)'), findsNothing);
+
+      await tester.ensureVisible(find.text('some pain, mild, stays the same'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('some pain, mild, stays the same'));
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(find.text('how did it go?'), findsNothing);
+      expect(
+        logs.logs.values.single,
+        const TrainingLog(outcome: LogOutcome.skipped, pain: PainLevel.amber),
+      );
+      expect(sessions.sessions.single.isCompleted, isFalse);
+      expect(_checked(tester, 'main run'), isFalse);
+      // The summary under the run, with the words next to the pain dot.
+      expect(find.text('skipped'), findsOneWidget);
+      expect(find.byType(EisnPainIndicator), findsOneWidget);
+      expect(find.text('some pain'), findsOneWidget);
+      expect(find.text('edit log'), findsOneWidget);
+    });
+
+    testWidgets('a done run is stored with its numbers and marked done', (
+      tester,
+    ) async {
+      final sessions = FakeTrainingSessionRepository();
+      final logs = FakeTrainingLogRepository();
+      await tester.pumpWidget(_app(sessions, thursday, logs: logs));
+      await tester.pumpAndSettle();
+
+      await openSheet(tester);
+      await tester.tap(find.byType(Slider));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'sleep (hours)'),
+        '7,5',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'distance (km)'),
+        '4.2',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'duration (min)'),
+        '39',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'note'),
+        '  left calf tight  ',
+      );
+      await tester.ensureVisible(find.text('no pain'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('no pain'));
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final log = logs.logs.values.single;
+      expect(log.outcome, LogOutcome.done);
+      expect(log.feel, isNotNull);
+      expect(log.sleepHours, 7.5);
+      expect(log.distanceMeters, 4200);
+      expect(log.durationMinutes, 39);
+      expect(log.note, 'left calf tight');
+      expect(log.pain, PainLevel.green);
+      expect(sessions.sessions.single.isCompleted, isTrue);
+      expect(_checked(tester, 'main run'), isTrue);
+      expect(find.text('feel ${log.feel} of 10'), findsOneWidget);
+    });
+
+    testWidgets('red pain tells the user to stop', (tester) async {
+      await tester.pumpWidget(_app(FakeTrainingSessionRepository(), thursday));
+      await tester.pumpAndSettle();
+
+      await openSheet(tester);
+      expect(find.textContaining('reason to stop'), findsNothing);
+      await tester.ensureVisible(find.text('stop, gets worse'));
+      await tester.tap(find.text('stop, gets worse'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('reason to stop'), findsOneWidget);
+    });
+
+    testWidgets('an invalid number blocks saving and says why', (tester) async {
+      final logs = FakeTrainingLogRepository();
+      await tester.pumpWidget(
+        _app(FakeTrainingSessionRepository(), thursday, logs: logs),
+      );
+      await tester.pumpAndSettle();
+
+      await openSheet(tester);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'sleep (hours)'),
+        '30',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('enter a valid number'), findsOneWidget);
+
+      // A distance beyond a sane run is refused too, not rounded to an int.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'sleep (hours)'),
+        '7',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'distance (km)'),
+        '1e30',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('enter a valid number'), findsOneWidget);
+      await tester.ensureVisible(find.text('save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('save'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('how did it go?'), findsOneWidget);
+      expect(logs.logs, isEmpty);
+    });
+
+    testWidgets('dismissing the sheet stores nothing', (tester) async {
+      final logs = FakeTrainingLogRepository();
+      final sessions = FakeTrainingSessionRepository();
+      await tester.pumpWidget(_app(sessions, thursday, logs: logs));
+      await tester.pumpAndSettle();
+
+      await openSheet(tester);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      expect(find.text('how did it go?'), findsNothing);
+      expect(logs.logs, isEmpty);
+      expect(sessions.sessions, isEmpty);
+    });
+
+    testWidgets('an existing log fills the sheet again for editing', (
+      tester,
+    ) async {
+      final run = TrainingSession(
+        id: 7,
+        scheduledAt: DateTime(2026, 12, 17),
+        kind: SessionKind.run,
+        title: 'main run',
+        completedAt: thursday,
+      );
+      final logs = FakeTrainingLogRepository({
+        7: const TrainingLog(
+          outcome: LogOutcome.done,
+          feel: 8,
+          sleepHours: 6.5,
+          pain: PainLevel.red,
+          note: 'sharp pain',
+          distanceMeters: 3500,
+          durationMinutes: 32,
+        ),
+      });
+      await tester.pumpWidget(
+        _app(
+          FakeTrainingSessionRepository(sessions: [run]),
+          thursday,
+          logs: logs,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('feel 8 of 10'), findsOneWidget);
+      expect(find.text('stop'), findsOneWidget);
+      await tester.ensureVisible(find.text('edit log'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('edit log'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('8 of 10'), findsOneWidget);
+      expect(find.text('6.5'), findsOneWidget);
+      expect(find.text('3.5'), findsOneWidget);
+      expect(find.text('32'), findsOneWidget);
+      expect(find.text('sharp pain'), findsOneWidget);
+    });
+
+    testWidgets('fits at 200 % text size', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_app(FakeTrainingSessionRepository(), thursday));
+      await tester.pumpAndSettle();
+
+      await openSheet(tester);
+
+      expect(tester.takeException(), isNull);
     });
   });
 

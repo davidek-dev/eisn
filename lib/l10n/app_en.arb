@@ -638,6 +638,104 @@
   "@planRunHint": {
     "description": "Reminder about the easy pace under the run steps (talk test)."
   },
+  "planLogOpen": "log how it went",
+  "@planLogOpen": {
+    "description": "Button under today's run that opens the log sheet."
+  },
+  "planLogEdit": "edit log",
+  "@planLogEdit": {
+    "description": "Button under today's run when a log exists; reopens the log sheet."
+  },
+  "planLogTitle": "how did it go?",
+  "@planLogTitle": {
+    "description": "Heading of the log sheet shown after a session."
+  },
+  "planLogOutcomeDone": "done",
+  "@planLogOutcomeDone": {
+    "description": "Log sheet: the session was done."
+  },
+  "planLogOutcomeSkipped": "skipped",
+  "@planLogOutcomeSkipped": {
+    "description": "Log sheet and today view: the session was skipped."
+  },
+  "planLogFeelLabel": "feel",
+  "@planLogFeelLabel": {
+    "description": "Log sheet: name of the 1 to 10 feel slider, also spoken by screen readers."
+  },
+  "planLogFeelValue": "{value} of 10",
+  "@planLogFeelValue": {
+    "description": "Log sheet: the chosen feel score out of 10. Shown above the slider and while dragging.",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "planLogFeelUnset": "not set",
+  "@planLogFeelUnset": {
+    "description": "Log sheet: shown instead of a feel score until the slider is moved."
+  },
+  "planLogSleepLabel": "sleep (hours)",
+  "@planLogSleepLabel": {
+    "description": "Log sheet: field for the hours slept, for example 7.5."
+  },
+  "planLogDistanceLabel": "distance (km)",
+  "@planLogDistanceLabel": {
+    "description": "Log sheet: field for a manually entered distance in kilometres."
+  },
+  "planLogDurationLabel": "duration (min)",
+  "@planLogDurationLabel": {
+    "description": "Log sheet: field for a manually entered duration in minutes."
+  },
+  "planLogNoteLabel": "note",
+  "@planLogNoteLabel": {
+    "description": "Log sheet: free text note about the session."
+  },
+  "planLogPainLabel": "pain",
+  "@planLogPainLabel": {
+    "description": "Log sheet: heading of the pain traffic light choice."
+  },
+  "planLogPainAmberDetail": "mild, stays the same",
+  "@planLogPainAmberDetail": {
+    "description": "Log sheet: explains the amber pain level; follows the word 'some pain'."
+  },
+  "planLogPainRedDetail": "gets worse",
+  "@planLogPainRedDetail": {
+    "description": "Log sheet: explains the red pain level; follows the word 'stop'."
+  },
+  "planLogPainStopHint": "pain that gets worse is a reason to stop. rest until it is gone and see a doctor if it stays.",
+  "@planLogPainStopHint": {
+    "description": "Log sheet: safety advice shown when the red pain level is chosen."
+  },
+  "planLogInvalidNumber": "enter a valid number",
+  "@planLogInvalidNumber": {
+    "description": "Log sheet: error under a number field whose text is not a valid number in range."
+  },
+  "planLogNoteTooLong": "keep the note under {max} characters",
+  "@planLogNoteTooLong": {
+    "description": "Log sheet: error under the note field when the text is too long.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "500"
+      }
+    }
+  },
+  "planLogSave": "save",
+  "@planLogSave": {
+    "description": "Log sheet: button that saves the log."
+  },
+  "planLogSummaryFeel": "feel {value} of 10",
+  "@planLogSummaryFeel": {
+    "description": "Today view: summary of a saved log, the feel score.",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
   "planRestDayBody": "no run today. a walk is fine.",
   "@planRestDayBody": {
     "description": "Explanation under the rest day title on the today view."
