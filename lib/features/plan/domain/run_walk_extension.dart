@@ -1,5 +1,6 @@
 /// The progression after the 12 runs of `mk.py`: one long run a week that
-/// grows by at most 10 % a week up to a peak, then a two week taper.
+/// grows by at most 10 % a week up to a peak, with a deload week every 4th
+/// plan week, then a two week taper.
 ///
 /// The rules, their sources and every number that is only a heuristic are
 /// in `docs/sources/plan-length.md`, `docs/sources/open-decisions.md`

@@ -77,7 +77,7 @@ PlanLengthLimits planLengthLimits({
   required int peakSeconds,
 }) {
   final referenceRuns = mainRunProgression.length + easyRunProgression.length;
-  final extensionStart = _nthRunDay(start, runDays, referenceRuns + 1);
+  final extensionStart = nthRunDay(start, runDays, referenceRuns + 1);
   final referenceWeeks = weeksBetween(start, extensionStart) - 1;
   final reference = generateRunWalkPlan(
     start: start,
@@ -113,7 +113,7 @@ PlanLengthLimits planLengthLimits({
   return PlanLengthLimits(minWeeks: minWeeks, maxWeeks: minWeeks * 2);
 }
 
-PlanDate _nthRunDay(PlanDate start, Set<int> runDays, int n) {
+PlanDate nthRunDay(PlanDate start, Set<int> runDays, int n) {
   var count = 0;
   var day = start;
   while (true) {

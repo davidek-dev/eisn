@@ -33,8 +33,9 @@ Code: `run_walk_extension.dart` (the numbers), `plan_length.dart` (limits),
 - Where it is tested: for all 127 sets of run days, from the first extension
   run on, the 7 days up to every run are within 10 % of the most done in any
   7 days of the last 30, and the first two calendar weeks within 10 % of the
-  week before; from the third extension week on, also within 10 % of the 7
-  days a week earlier. Also with 1 and 2 weeks off, with skipped long runs
+  week before. Deload weeks (every 4th plan week) are lighter, and the week
+  after grows from the last loading week, so the weekly check is against the
+  most done in the last 30 days, not the deload week. Also with 1 and 2 weeks off, with skipped long runs
   and with 3 weeks off. Run times are rounded down to 15 s, so the tests
   allow 2 min of slack per 7 days.
 - Exception: the 12 reference runs break the limits themselves (OD-1, OD-2).

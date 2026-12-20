@@ -19,9 +19,11 @@ library;
 
 import 'day_plan.dart';
 import 'plan_date.dart';
+import 'plan_length.dart';
 import 'plan_settings.dart';
 import 'plan_week.dart';
 import 'run_walk_extension.dart';
+import 'run_walk_plan.dart';
 
 /// What a week is mainly about. Derived, never stored.
 enum WeekFocus {
@@ -138,8 +140,7 @@ WeekPlan weekPlanFor(
       : mondayOf(end).addDays(-7 * (taperWeeks - 1));
   return WeekPlan(
     referenceWeekRules: settings.extension == null,
-    isExtensionDeloadWeek:
-        settings.extension != null && weekNumber % deloadEvery == 0,
+    isExtensionDeloadWeek: _isExtensionDeload(monday, weekNumber, settings),
     isTaperWeek:
         taperFrom != null &&
         !monday.isBefore(taperFrom) &&
@@ -152,5 +153,32 @@ WeekPlan weekPlanFor(
       settings,
       skipped: skipped,
     ).fold(0, (sum, day) => sum + (day.runWalk?.totalMinutes ?? 0)),
+  );
+}
+
+/// Whether the week of [monday] is a deload week of the progression after
+/// run 12, by the same rule as the generator ([isDeloadExtensionWeek]):
+/// never a reference week, the handover week or the last loading week.
+bool _isExtensionDeload(
+  PlanDate monday,
+  int weekNumber,
+  PlanSettings settings,
+) {
+  final extension = settings.extension;
+  if (extension == null) return false;
+  final first = mondayOf(
+    nthRunDay(
+      settings.runWalkStart,
+      settings.runDays,
+      mainRunProgression.length + easyRunProgression.length + 1,
+    ),
+  );
+  if (monday.isBefore(first)) return false;
+  final firstNumber = weeksBetween(settings.runWalkStart, first);
+  final loading = weeksBetween(first, extension.endDate) - taperWeeks;
+  return isDeloadExtensionWeek(
+    weeksBetween(first, monday) - 1,
+    loading,
+    firstNumber,
   );
 }
