@@ -523,10 +523,9 @@ void main() {
       expect(state.runLogEntry?.outcome, LogOutcome.done);
       final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
       expect(
-        (await TrainingLogRepository(db).logsFor([stored.single.id]))
-            .values
-            .single
-            .outcome,
+        (await TrainingLogRepository(
+          db,
+        ).logsFor([stored.single.id])).values.single.outcome,
         LogOutcome.done,
       );
     });
@@ -541,32 +540,38 @@ void main() {
       await model.setRunDone(done: false);
 
       final stored = await TrainingSessionRepository(db).sessionsOn(thursday);
-      expect(await TrainingLogRepository(db).logsFor([stored.single.id]), <int, TrainingLog>{});
-    });
-
-    test('reports false when the log write fails after the run write', () async {
-      final sessions = FakeTrainingSessionRepository();
-      final logs = FakeTrainingLogRepository()..writeError = StateError('x');
-      final container = ProviderContainer.test(
-        overrides: [
-          planSettingsProvider.overrideWithValue(testPlanSettings),
-          nowProvider.overrideWithValue(thursday),
-          trainingSessionRepositoryProvider.overrideWithValue(sessions),
-          trainingLogRepositoryProvider.overrideWithValue(logs),
-          morningRoutineRepositoryProvider.overrideWithValue(
-            FakeMorningRoutineRepository(),
-          ),
-        ],
+      expect(
+        await TrainingLogRepository(db).logsFor([stored.single.id]),
+        <int, TrainingLog>{},
       );
-      container.listen(todayViewModelProvider, (_, _) {});
-      await container.read(todayViewModelProvider.future);
-
-      final saved = await container
-          .read(todayViewModelProvider.notifier)
-          .saveRunLog(done);
-
-      expect(saved, isFalse);
     });
+
+    test(
+      'reports false when the log write fails after the run write',
+      () async {
+        final sessions = FakeTrainingSessionRepository();
+        final logs = FakeTrainingLogRepository()..writeError = StateError('x');
+        final container = ProviderContainer.test(
+          overrides: [
+            planSettingsProvider.overrideWithValue(testPlanSettings),
+            nowProvider.overrideWithValue(thursday),
+            trainingSessionRepositoryProvider.overrideWithValue(sessions),
+            trainingLogRepositoryProvider.overrideWithValue(logs),
+            morningRoutineRepositoryProvider.overrideWithValue(
+              FakeMorningRoutineRepository(),
+            ),
+          ],
+        );
+        container.listen(todayViewModelProvider, (_, _) {});
+        await container.read(todayViewModelProvider.future);
+
+        final saved = await container
+            .read(todayViewModelProvider.notifier)
+            .saveRunLog(done);
+
+        expect(saved, isFalse);
+      },
+    );
 
     test('reports true when everything was written', () async {
       final container = containerWith(db);
@@ -604,6 +609,76 @@ void main() {
       expect(state.otherSessions.single.isCompleted, isTrue);
       expect(await TrainingLogRepository(db).logsFor([id]), {id: log});
       expect((await sessions.sessionsOn(thursday)).single.isCompleted, isTrue);
+    });
+
+    test('unticking a session brings a done log back in step', () async {
+      final sessions = TrainingSessionRepository(db);
+      final id = await sessions.add(
+        scheduledAt: DateTime(2026, 12, 17),
+        kind: SessionKind.strength,
+        title: 'strength',
+      );
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+      const log = TrainingLog(outcome: LogOutcome.done, feel: 8);
+
+      await model.saveSessionLog(id, log);
+      await model.setSessionDone(id, done: false);
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.logs[id], log.withOutcome(LogOutcome.skipped));
+      expect(await TrainingLogRepository(db).logsFor([id]), {
+        id: log.withOutcome(LogOutcome.skipped),
+      });
+    });
+
+    test('ticking a session brings a skipped log back in step', () async {
+      final sessions = TrainingSessionRepository(db);
+      final id = await sessions.add(
+        scheduledAt: DateTime(2026, 12, 17),
+        kind: SessionKind.strength,
+        title: 'strength',
+      );
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      await model.saveSessionLog(
+        id,
+        const TrainingLog(outcome: LogOutcome.skipped),
+      );
+      await model.setSessionDone(id, done: true);
+
+      final state = container.read(todayViewModelProvider).requireValue;
+      expect(state.logs[id]?.outcome, LogOutcome.done);
+      expect(
+        (await TrainingLogRepository(db).logsFor([id]))[id]?.outcome,
+        LogOutcome.done,
+      );
+    });
+
+    test('ticking a session without a log writes no log', () async {
+      final sessions = TrainingSessionRepository(db);
+      final id = await sessions.add(
+        scheduledAt: DateTime(2026, 12, 17),
+        kind: SessionKind.strength,
+        title: 'strength',
+      );
+      final container = containerWith(db);
+      container.listen(todayViewModelProvider, (_, _) {});
+      await container.read(todayViewModelProvider.future);
+      final model = container.read(todayViewModelProvider.notifier);
+
+      await model.setSessionDone(id, done: true);
+      await model.setSessionDone(id, done: false);
+
+      expect(
+        await TrainingLogRepository(db).logsFor([id]),
+        <int, TrainingLog>{},
+      );
     });
 
     test('a skipped log leaves the session open', () async {

@@ -278,10 +278,20 @@ class TodayViewModel extends _$TodayViewModel {
     if (current == null) return;
     final at = ref.read(nowProvider);
     _setCompletion(id, done ? at : null);
+    // A log that says the opposite is brought in step, so the stored
+    // outcome never disagrees with the session.
+    final stale = current.logs[id];
+    final synced = stale != null && stale.isDone != done
+        ? stale.withOutcome(done ? LogOutcome.done : LogOutcome.skipped)
+        : null;
+    if (synced != null) _setLog(id, synced);
     return _enqueue(current.date, (repository) async {
       done
           ? await repository.markCompleted(id, at)
           : await repository.markOpen(id);
+      if (synced != null) {
+        await ref.read(trainingLogRepositoryProvider).save(id, synced);
+      }
     });
   }
 
@@ -406,13 +416,15 @@ class TodayViewModel extends _$TodayViewModel {
     )
     write,
   ) async {
-    var failed = false;
+    // Stays true when _enqueue drops the write (unmounted, or the day changed).
+    var failed = true;
     await _enqueue(date, (repository) async {
       try {
         await write(
           repository,
           (id, log) => ref.read(trainingLogRepositoryProvider).save(id, log),
         );
+        failed = false;
       } on Object {
         failed = true;
         rethrow;
