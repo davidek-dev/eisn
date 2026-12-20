@@ -947,5 +947,105 @@
   "settingsThemeNameApricot": "apricot",
   "@settingsThemeNameApricot": {
     "description": "Name of the apricot colour theme."
+  },
+  "planWeekOpen": "this week",
+  "@planWeekOpen": {
+    "description": "Button on the today view that opens the week view."
+  },
+  "planWeekBack": "back to today",
+  "@planWeekBack": {
+    "description": "Button on the week view that goes back to the today view."
+  },
+  "planWeekTitle": "week {week}",
+  "@planWeekTitle": {
+    "description": "Title of the week view: the plan week number. Negative numbers are preparation weeks.",
+    "placeholders": {
+      "week": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "planWeekRange": "{start} to {end}",
+  "@planWeekRange": {
+    "description": "Date range of the shown week, both dates already formatted.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "december 14"
+      },
+      "end": {
+        "type": "String",
+        "example": "december 20"
+      }
+    }
+  },
+  "planWeekPrevious": "previous week",
+  "@planWeekPrevious": {
+    "description": "Button that shows the week before the shown one."
+  },
+  "planWeekNext": "next week",
+  "@planWeekNext": {
+    "description": "Button that shows the week after the shown one."
+  },
+  "planWeekDeload": "deload",
+  "@planWeekDeload": {
+    "description": "Badge on a deload week of the plan."
+  },
+  "planWeekToday": "today",
+  "@planWeekToday": {
+    "description": "Badge on today's row in the week view."
+  },
+  "planWeekFocusLabel": "focus",
+  "@planWeekFocusLabel": {
+    "description": "Label before the focus line of the week."
+  },
+  "planWeekFocusBuild": "build: progress the run/walk plan step by step",
+  "@planWeekFocusBuild": {
+    "description": "Focus of a normal week with runs."
+  },
+  "planWeekFocusDeload": "deload: less volume to recover",
+  "@planWeekFocusDeload": {
+    "description": "Focus of a deload week."
+  },
+  "planWeekFocusTaper": "taper: reduced volume towards the finish",
+  "@planWeekFocusTaper": {
+    "description": "Focus of a reduced week that is not a deload week (taper and race week)."
+  },
+  "planWeekVolumeLabel": "minutes done this week",
+  "@planWeekVolumeLabel": {
+    "description": "Label of the volume tile on the week view."
+  },
+  "planWeekMinutesOf": "of {planned} min",
+  "@planWeekMinutesOf": {
+    "description": "Unit of the volume tile: planned minutes of the week, shown after the done minutes.",
+    "placeholders": {
+      "planned": {
+        "type": "int",
+        "example": "160"
+      }
+    }
+  },
+  "planWeekLoading": "loading the week",
+  "@planWeekLoading": {
+    "description": "Spoken label of the placeholders while the week view loads."
+  },
+  "planWeekLoadError": "could not load the week",
+  "@planWeekLoadError": {
+    "description": "Message when the week view cannot load."
+  },
+  "planWeekDayRun": "{run}, {minutes} min",
+  "@planWeekDayRun": {
+    "description": "Subtitle of a day with a run: the run name and its planned minutes.",
+    "placeholders": {
+      "run": {
+        "type": "String",
+        "example": "main run"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "39"
+      }
+    }
   }
 }

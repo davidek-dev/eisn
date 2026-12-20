@@ -34,6 +34,19 @@ class FakeTrainingSessionRepository implements TrainingSessionRepository {
   }
 
   @override
+  Future<List<TrainingSession>> sessionsBetween(
+    DateTime start,
+    DateTime end,
+  ) async {
+    if (gate case final gate?) await gate.future;
+    if (error case final error?) throw error;
+    return [
+      for (final s in sessions)
+        if (!s.scheduledAt.isBefore(start) && s.scheduledAt.isBefore(end)) s,
+    ];
+  }
+
+  @override
   Future<int> add({
     required DateTime scheduledAt,
     required SessionKind kind,
