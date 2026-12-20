@@ -310,19 +310,22 @@ Each can be vetoed: change the constants named in the entry.
 | NHS Couch to 5K | 9 | 30 min |
 | Higdon Novice 1 half marathon | 12 (assumes 30 min of running already) | 10 mi |
 | Higdon Novice 1 marathon | 18 (assumes a base) | 20 mi |
-| eisn. 5 km | 16 | 37 min |
-| eisn. 10 km | 23 | 74 min |
-| eisn. half marathon | 28 | 118 min |
-| eisn. marathon | 35 | 236 min |
+| eisn. 5 km | 19 | 37 min |
+| eisn. 10 km | 26 | 74 min |
+| eisn. half marathon | 31 | 118 min |
+| eisn. marathon | 38 | 236 min |
 
   The NHS plan itself breaks +10 % a week by a wide margin (week 4 to 5: the
   longest run goes from 8 to 20 min). It is a public-health program, not a
   trial.
-- **Weekly volume** in the extension is the long run plus the easy runs, all
-  in the same proportion, so a week grows by the same percent as the long
-  run, whatever the run days. A test checks this for all 127 sets of run days.
-  The handover from the reference tables is not guaranteed: see
-  `plan-length.md`, "Where the limit holds".
+- **Weekly volume** in the extension is one long run plus easy runs of
+  64 % of it, so in a plan without skipped runs a week grows by the same
+  percent as the long run, at most 10 %. Every 7 days up to a run are also
+  held to 10 % over the most done in any 7 days of the last 30, which is what
+  keeps a week from jumping after skipped runs and at the handover. The
+  handover costs weeks: the first extension week starts low enough to stay
+  within the limits next to the reference weeks (about 3 weeks more for the
+  owner's 5 km plan). Details and what is tested: `plan-length.md`.
 
 ### OD-16: plan length, minimum, maximum and target date
 

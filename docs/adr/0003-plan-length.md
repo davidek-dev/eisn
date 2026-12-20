@@ -1,6 +1,6 @@
 # ADR 0003: Plan length, progression after run 12 and target date
 
-- Status: accepted
+- Status: proposed (the owner has not decided on deload weeks yet, EIS-92)
 - Date: 2026-12-20
 - Issue: EIS-64
 
@@ -36,7 +36,7 @@ single-run limits (OD-1, OD-2, OD-11).
 
 ## Consequences
 
-- Plans are longer than the published beginner plans (5 km in 16 weeks
+- Plans are longer than the published beginner plans (5 km in 19 weeks
   against 9 for the NHS program). The owner can veto by changing
   `maxWeeklyGrowth`.
 - The numbers that are heuristics are listed in

@@ -17,4 +17,4 @@ paths:
 - Numbers from training science (paces, limits, deload rhythm) come from
   `docs/sources/`. Cite the source in a doc comment.
 - Safety limits are not configurable by the AI layer: max +10 % weekly
-  volume, pain traffic light, deload every 4th week (the progression after run 12 has none, ADR 0003).
+  volume, pain traffic light, deload every 4th week.

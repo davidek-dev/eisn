@@ -57,32 +57,36 @@ final class RunWalkExtension {
   /// the week of [endDate], inclusive. Empty when [endDate] lies before
   /// [firstMonday].
   ///
-  /// The loading weeks grow evenly from [referenceLongRunSeconds] to
+  /// The first week is [firstWeek], which is chosen so that the handover
+  /// from the reference tables is within the weekly limit, see
+  /// `extensionFirstWeekSeconds`. The loading weeks after it grow evenly to
   /// [peakSeconds], so a plan with more weeks grows more gently. A plan too
   /// short for the peak grows by [maxWeeklyGrowth] and stays below the peak:
   /// the plan never grows faster to make it. The last [taperWeeks] weeks
   /// taper.
-  ///
-  /// The first loading week grows from [base], which is the longest run the
-  /// plan can start with, see [extensionBaseSeconds].
   List<int> longRunSeconds(
     PlanDate firstMonday, {
-    int base = referenceLongRunSeconds,
+    int firstWeek = referenceLongRunSeconds,
   }) {
     final weeks = weeksBetween(firstMonday, endDate);
     if (weeks <= 0) return const [];
     final taper = math.min(taperWeeks, weeks);
     final loading = weeks - taper;
-    final growth = loading == 0 || peakSeconds <= base
+    final growth = loading <= 1 || peakSeconds <= firstWeek
         ? 1.0
-        : math.min(maxWeeklyGrowth, math.pow(peakSeconds / base, 1 / loading));
+        : math.min(
+            maxWeeklyGrowth,
+            math.pow(peakSeconds / firstWeek, 1 / (loading - 1)),
+          );
     final result = <int>[];
-    var previous = base;
+    var previous = firstWeek;
     for (var week = 0; week < loading; week++) {
-      final target = (base * math.pow(growth, week + 1)).floor();
-      // The cap is checked on whole seconds, so rounding never lets a week
-      // pass +10 % over the one before.
-      previous = math.min(target, (previous * maxWeeklyGrowth).floor());
+      if (week > 0) {
+        final target = (firstWeek * math.pow(growth, week)).floor();
+        // The cap is checked on whole seconds, so rounding never lets a week
+        // pass +10 % over the one before.
+        previous = math.min(target, (previous * maxWeeklyGrowth).floor());
+      }
       result.add(previous);
     }
     for (var i = 0; i < taper; i++) {
@@ -95,29 +99,6 @@ final class RunWalkExtension {
 
   /// The easy run time that goes with a long run of [longRun] seconds.
   static int easySeconds(int longRun) => (longRun * easyShare).floor();
-}
-
-/// The long run the extension grows from, in seconds.
-///
-/// A week of the extension is one long run plus easy runs of [easyShare] of
-/// it, which is not the shape of a reference week. The first weeks of the
-/// extension grow from this base by up to 10 % a week, and two weeks can
-/// mix. So that no seven days of the first weeks are more than 10 % more
-/// running than the last seven days of the reference ([previousWeekSeconds]
-/// of run time on [runDaysPerWeek] run days), the base is the long run whose
-/// week is [maxWeeklyGrowth] smaller than that, but not above the longest
-/// reference run. Without any run in those seven days it is the first run of
-/// the reference tables.
-int extensionBaseSeconds(int previousWeekSeconds, int runDaysPerWeek) {
-  if (previousWeekSeconds <= 0) return referenceFirstRunSeconds;
-  final perLongRun = 1 + (runDaysPerWeek - 1) * easyShare;
-  return math.max(
-    referenceFirstRunSeconds,
-    math.min(
-      referenceLongRunSeconds,
-      (previousWeekSeconds / perLongRun / maxWeeklyGrowth).floor(),
-    ),
-  );
 }
 
 /// Monday of the week of [date].

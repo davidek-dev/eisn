@@ -21,6 +21,7 @@ import 'day_plan.dart';
 import 'plan_date.dart';
 import 'plan_settings.dart';
 import 'plan_week.dart';
+import 'run_walk_extension.dart';
 
 /// What a week is mainly about. Derived, never stored.
 enum WeekFocus {
@@ -43,6 +44,8 @@ final class WeekPlan {
     required this.weekIndex,
     required List<DayPlan> days,
     this.previousPlannedMinutes = 0,
+    this.referenceWeekRules = true,
+    this.isTaperWeek = false,
   }) : days = List.unmodifiable(days) {
     if (days.length != 7) {
       throw ArgumentError.value(days.length, 'days', 'a week has 7 days');
@@ -59,6 +62,16 @@ final class WeekPlan {
 
   /// [plannedMinutes] of the week before, the baseline for "lighter".
   final int previousPlannedMinutes;
+
+  /// Whether the deload and taper weeks of `gen.py` ([isDeloadWeek],
+  /// [isReducedWeek]) apply. They do not in a plan that has a goal: its
+  /// progression has no deload weeks and tapers by its end date.
+  final bool referenceWeekRules;
+
+  /// Whether the week is one of the last [taperWeeks] weeks of a plan with
+  /// a goal. Taper weeks are lighter by design, so unlike a deload week
+  /// they are labelled even when the plan ends inside them.
+  final bool isTaperWeek;
 
   /// Minutes of all planned runs, warm-up, cool-down and follow-up
   /// included.
@@ -79,11 +92,14 @@ final class WeekPlan {
   /// Whether this is a deload week: scheduled by [isDeloadWeek] and really
   /// lighter than the week before. The current plan (`mk.py`) has no
   /// deload week, so a scheduled week that is not lighter is not marked.
-  bool get isDeload => isDeloadWeek(weekIndex) && isLighterThanPrevious;
+  bool get isDeload =>
+      referenceWeekRules && isDeloadWeek(weekIndex) && isLighterThanPrevious;
 
   /// Whether the week is reduced by [isReducedWeek] and really lighter
   /// than the week before: a deload week, taper or race week.
-  bool get isReduced => isReducedWeek(weekIndex) && isLighterThanPrevious;
+  bool get isReduced =>
+      (isTaperWeek && _hasRuns) ||
+      (referenceWeekRules && isReducedWeek(weekIndex) && isLighterThanPrevious);
 
   /// The focus of the week, or null when it has no run (before the start
   /// or after the end of the progression).
@@ -104,7 +120,16 @@ WeekPlan weekPlanFor(
   Set<PlanDate> skipped = const {},
 }) {
   final monday = day.addDays(1 - day.weekday);
+  final end = settings.endDate;
+  final taperFrom = end == null
+      ? null
+      : mondayOf(end).addDays(-7 * (taperWeeks - 1));
   return WeekPlan(
+    referenceWeekRules: settings.extension == null,
+    isTaperWeek:
+        taperFrom != null &&
+        !monday.isBefore(taperFrom) &&
+        !monday.isAfter(end!),
     monday: monday,
     weekIndex: planWeekIndex(monday, week1Monday: settings.week1Monday),
     days: dayPlansForWeek(monday, settings, skipped: skipped),

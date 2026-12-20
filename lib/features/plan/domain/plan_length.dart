@@ -62,6 +62,10 @@ final class PlanLengthLimits {
   }
 }
 
+/// Rounding of the runs to 15 s and to whole seconds costs a few seconds a
+/// week, so the minimum plan aims 3 % above the peak. A heuristic.
+const double _peakMargin = 1.03;
+
 /// The length limits for a plan starting on [start] with [runDays], towards
 /// a long run of [peakSeconds].
 ///
@@ -80,22 +84,28 @@ PlanLengthLimits planLengthLimits({
     end: extensionStart.addDays(-1),
     runDays: runDays,
   );
-  final previousWeek = reference
-      .where((d) => !d.date.isBefore(extensionStart.addDays(-7)))
-      .fold(0, (sum, d) {
-        final i = d.session?.interval;
-        return sum + (i == null ? 0 : i.repeats * i.runSeconds);
-      });
-  final base = extensionBaseSeconds(previousWeek, runDays.length);
-  final loading = peakSeconds <= base
+  final List<(PlanDate, int)> done = [
+    for (final day in reference)
+      if (day.session != null)
+        (
+          day.date,
+          day.session!.interval.repeats * day.session!.interval.runSeconds,
+        ),
+  ];
+  final firstWeek = extensionFirstWeekSeconds(done, extensionStart, runDays);
+  // Week 0 is the first week; the weeks after it grow by at most 10 %.
+  final int loading = peakSeconds <= firstWeek
       ? 1
-      : math.max(
-          1,
-          // The small offset keeps 1.1^n from losing a week to rounding.
-          (math.log(peakSeconds / base) / math.log(maxWeeklyGrowth) - 1e-9)
-              .ceil(),
-        );
-  final minWeeks = referenceWeeks + loading + taperWeeks;
+      : 1 +
+            math.max(
+              1,
+              // The small offset keeps 1.1^n from losing a week to rounding.
+              (math.log(peakSeconds * _peakMargin / firstWeek) /
+                          math.log(maxWeeklyGrowth) -
+                      1e-9)
+                  .ceil(),
+            );
+  final int minWeeks = referenceWeeks + loading + taperWeeks;
   return PlanLengthLimits(minWeeks: minWeeks, maxWeeks: minWeeks * 2);
 }
 

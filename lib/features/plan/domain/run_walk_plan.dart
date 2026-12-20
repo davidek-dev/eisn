@@ -274,10 +274,7 @@ List<RunWalkDay> generateRunWalkPlan({
         extensionMonday = mondayOf(date);
         longRuns = extension.longRunSeconds(
           extensionMonday,
-          base: extensionBaseSeconds(
-            _runSecondsBetween(done, date.addDays(-7), date.addDays(-1)),
-            runDays.length,
-          ),
+          firstWeek: extensionFirstWeekSeconds(done, date, runDays),
         );
       }
       final week = extensionMonday.daysUntil(date) ~/ 7;
@@ -292,10 +289,20 @@ List<RunWalkDay> generateRunWalkPlan({
       seconds = math.min(
         seconds,
         longest > 0
-            ? longest * (100 + skipCarryOnPercent) ~/ 100
+            ? (longest + _roundSeconds) * (100 + skipCarryOnPercent) ~/ 100
             : mainRunProgression.first.repeats *
                   mainRunProgression.first.runSeconds,
       );
+      // OD-1 and OD-11 after skipped runs: the seven days up to this run are
+      // at most 10 % more run time than the most the runner did in any seven
+      // days of the last 30. In a plan without skips this never binds.
+      final peakWeek = _peakWeekRecent(done, date);
+      if (peakWeek > 0) {
+        final room =
+            (peakWeek + 7 * _roundSeconds) * (100 + skipCarryOnPercent) ~/ 100 -
+            _runSecondsBetween(done, date.addDays(-6), date.addDays(-1));
+        seconds = math.min(seconds, math.max(room, _minExtensionRunSeconds));
+      }
       final interval = _intervalFor(seconds);
       final session = RunWalkSession(
         kind: isLong ? RunWalkKind.main : RunWalkKind.easy,
@@ -350,6 +357,107 @@ List<RunWalkDay> generateRunWalkPlan({
   return List.unmodifiable(days);
 }
 
+/// Shortest run of the extension, 3 min, so the weekly limit never leaves a
+/// run day empty.
+const int _minExtensionRunSeconds = 180;
+
+/// Run times of the extension are whole multiples of this, so a session
+/// reads "3 x 465 s", not "3 x 474 s".
+const int _roundSeconds = 15;
+
+/// The most run seconds in any seven days ending in the [recentRunDays]
+/// days before [date], counting only runs done.
+int _peakWeekRecent(List<(PlanDate, int)> done, PlanDate date) {
+  var most = 0;
+  for (var i = 1; i <= recentRunDays; i++) {
+    final end = date.addDays(-i);
+    final week = _runSecondsBetween(done, end.addDays(-6), end);
+    if (week > most) most = week;
+  }
+  return most;
+}
+
+/// The run time of the long run in the first week of the extension, which
+/// starts with the run on [firstRun]; [done] are the reference runs before
+/// it.
+///
+/// The reference weeks alternate long and short runs, the extension has one
+/// long run and easy runs, so the two do not line up. This is the highest
+/// long run (down to the first reference run) for which, with the long run
+/// growing by 10 % in the second week, the seven days up to each of the
+/// first two weeks' runs, and the two calendar weeks themselves, are at
+/// most 10 % more than the seven days a week before.
+int extensionFirstWeekSeconds(
+  List<(PlanDate, int)> done,
+  PlanDate firstRun,
+  Set<int> runDays,
+) {
+  final lastRunDay = runDays.reduce(math.max);
+  final monday = mondayOf(firstRun);
+  final limit = (referenceLongRunSeconds * maxWeeklyGrowth).floor();
+  const floor = referenceFirstRunSeconds;
+
+  bool fits(int firstWeek) {
+    final all = [...done];
+    final extension = <PlanDate>[];
+    for (
+      var day = firstRun;
+      day.isBefore(monday.addDays(14));
+      day = day.addDays(1)
+    ) {
+      if (!runDays.contains(day.weekday)) continue;
+      final week = monday.daysUntil(day) ~/ 7;
+      final long = week == 0
+          ? firstWeek
+          : (firstWeek * maxWeeklyGrowth).floor();
+      final seconds = realizedRunSeconds(
+        day.weekday == lastRunDay ? long : RunWalkExtension.easySeconds(long),
+      );
+      all.add((day, seconds));
+      extension.add(day);
+    }
+    // The reference weeks are not held to the limit (OD-1, OD-2). Where
+    // they alone are above it, the extension cannot help and is not blamed.
+    bool within(int now, int before, int reference) =>
+        before == 0 ||
+        now <= before * (100 + skipCarryOnPercent) ~/ 100 ||
+        reference > before * (100 + skipCarryOnPercent) ~/ 100;
+    // Seven days are compared with the most done in any seven days of the
+    // last 30, not with the seven days before: the reference weeks alternate
+    // long and short runs, so a window of them is not a baseline.
+    for (final day in extension) {
+      final most = _peakWeekRecent(all, day);
+      if (!within(
+        _runSecondsBetween(all, day.addDays(-6), day),
+        most,
+        _runSecondsBetween(done, day.addDays(-6), day),
+      )) {
+        return false;
+      }
+    }
+    int week(List<(PlanDate, int)> runs, int index) => _runSecondsBetween(
+      runs,
+      monday.addDays(7 * index),
+      monday.addDays(7 * index + 6),
+    );
+    return within(week(all, 0), week(all, -1), week(done, 0)) &&
+        within(week(all, 1), week(all, 0), 0);
+  }
+
+  if (!fits(floor)) return floor;
+  var low = floor;
+  var high = limit;
+  while (low < high) {
+    final middle = (low + high + 1) ~/ 2;
+    if (fits(middle)) {
+      low = middle;
+    } else {
+      high = middle - 1;
+    }
+  }
+  return low;
+}
+
 /// Run seconds of the runs done from [from] to [to], both inclusive.
 int _runSecondsBetween(List<(PlanDate, int)> done, PlanDate from, PlanDate to) {
   var total = 0;
@@ -376,14 +484,25 @@ const int _continuousSeconds = 1800;
 /// than [seconds].
 RunWalkInterval _intervalFor(int seconds) {
   if (seconds >= _continuousSeconds) {
-    return RunWalkInterval(repeats: 1, runSeconds: seconds, walkSeconds: 0);
+    return RunWalkInterval(
+      repeats: 1,
+      runSeconds: seconds ~/ _roundSeconds * _roundSeconds,
+      walkSeconds: 0,
+    );
   }
   final blocks = (seconds / _maxBlockSeconds).ceil();
   return RunWalkInterval(
     repeats: blocks,
-    runSeconds: seconds ~/ blocks,
+    runSeconds: seconds ~/ blocks ~/ _roundSeconds * _roundSeconds,
     walkSeconds: _blockWalkSeconds,
   );
+}
+
+/// The run time the session for [seconds] really has: the rounding of
+/// [_intervalFor] taken into account.
+int realizedRunSeconds(int seconds) {
+  final interval = _intervalFor(seconds);
+  return interval.repeats * interval.runSeconds;
 }
 
 RunWalkInterval _take(

@@ -161,8 +161,8 @@ void main() {
       expect(state.distance, RaceDistance.fiveKm);
       expect(state.mode, PlanEndMode.weeks);
       expect(state.weeks, state.limits.minWeeks);
-      expect(state.limits.minWeeks, 16);
-      expect(state.endDate, state.limits.endOfWeeks(state.start, 16));
+      expect(state.limits.minWeeks, 19);
+      expect(state.endDate, state.limits.endOfWeeks(state.start, 19));
     });
 
     test('a longer distance raises the minimum and the weeks follow', () async {
@@ -172,7 +172,7 @@ void main() {
       model.selectDistance(RaceDistance.tenKm);
 
       final state = c.read(planSetupViewModelProvider);
-      expect(state.limits.minWeeks, greaterThan(16));
+      expect(state.limits.minWeeks, greaterThan(19));
       expect(state.weeks, greaterThanOrEqualTo(state.limits.minWeeks));
     });
 
