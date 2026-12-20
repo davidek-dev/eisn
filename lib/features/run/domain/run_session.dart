@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'position_fix.dart';
 import 'run_interval_plan.dart';
 
@@ -55,6 +57,9 @@ class RunSession {
     this.distanceMeters = 0,
     this.lastSegmentIndex,
     this.events = const [],
+    this.newStretch = true,
+    this.stretchStart = 0,
+    this.speedRejects = 0,
   });
 
   factory RunSession.idle({
@@ -80,7 +85,19 @@ class RunSession {
   final double distanceMeters;
   final int? lastSegmentIndex;
 
-  /// Events produced by the last transition only.
+  /// True until the next accepted fix: that fix starts a new stretch and
+  /// adds no distance (set at start, after a resume and after a GPS jump).
+  final bool newStretch;
+
+  /// Index in [route] where the current stretch begins. Pace never looks
+  /// back past it.
+  final int stretchStart;
+
+  /// Consecutive fixes rejected as implausible jumps.
+  final int speedRejects;
+
+  /// Events produced by the last transition only. Each call replaces them,
+  /// so read them after every call or they are lost.
   final List<RunEvent> events;
 
   /// Moving time: running time without pauses.
@@ -99,18 +116,24 @@ class RunSession {
   }
 
   /// Pace over the last [window] of accepted fixes (sec/km), null when
-  /// there is not enough data.
-  double? currentPaceSecPerKm({Duration window = const Duration(seconds: 30)}) {
-    if (route.length < 2) return null;
+  /// there is not enough data, when the runner has not moved for longer
+  /// than [window] (standing still) or right after a pause.
+  double? currentPaceSecPerKm(
+    DateTime now, {
+    Duration window = const Duration(seconds: 30),
+  }) {
+    if (route.length - stretchStart < 2) return null;
     final last = route.last;
+    if (now.difference(last.time) > window) return null;
     var meters = 0.0;
     var i = route.length - 1;
-    while (i > 0 && last.time.difference(route[i - 1].time) <= window) {
+    while (i > stretchStart &&
+        last.time.difference(route[i - 1].time) <= window) {
       meters += route[i].distanceTo(route[i - 1]);
       i--;
     }
     // Include the step that crosses the window start for stability.
-    if (i > 0 && meters < 10) {
+    if (i > stretchStart && meters < 10) {
       meters += route[i].distanceTo(route[i - 1]);
       i--;
     }
@@ -152,6 +175,7 @@ class RunSession {
     return _copy(
       state: RunSessionState.running,
       resumedAt: now,
+      newStretch: true,
       events: const [],
     );
   }
@@ -181,17 +205,33 @@ class RunSession {
   RunSession addFix(PositionFix fix, DateTime now) {
     if (state != RunSessionState.running) return this;
     var next = _copy(events: const []);
-    final accepted = _accepts(fix);
-    if (accepted == _Verdict.take) {
-      final prev = route.isEmpty ? null : route.last;
-      next = next._copy(
-        route: [...route, fix],
-        distanceMeters:
-            distanceMeters + (prev == null ? 0 : prev.distanceTo(fix)),
-      );
+    switch (_accepts(fix)) {
+      case _Verdict.take:
+        final prev = (newStretch || route.isEmpty) ? null : route.last;
+        next = next._copy(
+          route: [...route, fix],
+          distanceMeters:
+              distanceMeters + (prev == null ? 0 : prev.distanceTo(fix)),
+          newStretch: false,
+          stretchStart: prev == null ? route.length : stretchStart,
+          speedRejects: 0,
+        );
+      case _Verdict.jump:
+        // After a few jumps in a row the old anchor is the outlier: start a
+        // new stretch from the next accepted fix.
+        final rejects = speedRejects + 1;
+        next = next._copy(
+          speedRejects: rejects >= maxSpeedRejects ? 0 : rejects,
+          newStretch: rejects >= maxSpeedRejects ? true : newStretch,
+        );
+      case _Verdict.drop:
+        break;
     }
     return _withEvents(now, next);
   }
+
+  /// Jumps in a row before the anchor fix is given up.
+  static const maxSpeedRejects = 3;
 
   _Verdict _accepts(PositionFix fix) {
     final acc = fix.accuracyMeters;
@@ -203,9 +243,12 @@ class RunSession {
     final prev = route.last;
     final dt = fix.time.difference(prev.time).inMicroseconds / 1e6;
     if (dt <= 0) return _Verdict.drop;
+    if (newStretch) return _Verdict.take;
     final d = prev.distanceTo(fix);
-    if (d / dt > filter.maxSpeedMetersPerSecond) return _Verdict.drop;
-    if (d < filter.minStepMeters) return _Verdict.drop;
+    if (d / dt > filter.maxSpeedMetersPerSecond) return _Verdict.jump;
+    // Standing still, GPS wanders by about its own accuracy.
+    final noise = ((prev.accuracyMeters ?? 0) + (acc ?? 0)) / 2;
+    if (d < math.max(filter.minStepMeters, noise)) return _Verdict.drop;
     return _Verdict.take;
   }
 
@@ -241,6 +284,9 @@ class RunSession {
     double? distanceMeters,
     int? lastSegmentIndex,
     List<RunEvent>? events,
+    bool? newStretch,
+    int? stretchStart,
+    int? speedRejects,
   }) => RunSession._(
     state: state ?? this.state,
     plan: plan,
@@ -253,7 +299,10 @@ class RunSession {
     distanceMeters: distanceMeters ?? this.distanceMeters,
     lastSegmentIndex: lastSegmentIndex ?? this.lastSegmentIndex,
     events: events ?? this.events,
+    newStretch: newStretch ?? this.newStretch,
+    stretchStart: stretchStart ?? this.stretchStart,
+    speedRejects: speedRejects ?? this.speedRejects,
   );
 }
 
-enum _Verdict { take, drop }
+enum _Verdict { take, drop, jump }

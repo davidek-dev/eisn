@@ -3,8 +3,7 @@ enum RunPhase { run, walk }
 
 /// One block of a run/walk session.
 class IntervalSegment {
-  const IntervalSegment(this.phase, this.duration)
-    : assert(duration > Duration.zero);
+  const IntervalSegment(this.phase, this.duration);
 
   final RunPhase phase;
   final Duration duration;
@@ -41,7 +40,8 @@ class IntervalPosition {
 /// time.
 class IntervalPlan {
   IntervalPlan(List<IntervalSegment> segments)
-    : segments = List.unmodifiable(segments);
+    : assert(segments.every((s) => s.duration > Duration.zero)),
+      segments = List.unmodifiable(segments);
 
   /// [run] then [walk], [repeats] times, optionally after a walking
   /// [warmUp] and before a walking [coolDown].

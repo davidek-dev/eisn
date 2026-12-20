@@ -39,6 +39,17 @@ void main() {
     });
   });
 
+  test('IntervalSegment equality and IntervalPlan.isEmpty', () {
+    const a = IntervalSegment(RunPhase.run, Duration(seconds: 5));
+    const b = IntervalSegment(RunPhase.run, Duration(seconds: 5));
+    const c = IntervalSegment(RunPhase.walk, Duration(seconds: 5));
+    expect(a, b);
+    expect(a.hashCode, b.hashCode);
+    expect(a == c, isFalse);
+    expect(IntervalPlan.none.isEmpty, isTrue);
+    expect(IntervalPlan([a]).isEmpty, isFalse);
+  });
+
   group('IntervalPlan', () {
     final plan = IntervalPlan.repeated(
       run: const Duration(minutes: 1),
@@ -161,12 +172,15 @@ void main() {
       for (var i = 1; i <= 8; i++) {
         s = s.addFix(at(120 + i * 20.0, 60 + i * 5), sec(60 + i * 5));
       }
-      expect(s.currentPaceSecPerKm(), closeTo(250, 15));
+      expect(s.currentPaceSecPerKm(sec(100)), closeTo(250, 15));
     });
 
     test('current pace is null with too few fixes', () {
-      expect(running().currentPaceSecPerKm(), isNull);
-      expect(running().addFix(at(0, 1), sec(1)).currentPaceSecPerKm(), isNull);
+      expect(running().currentPaceSecPerKm(sec(100)), isNull);
+      expect(
+        running().addFix(at(0, 1), sec(1)).currentPaceSecPerKm(sec(100)),
+        isNull,
+      );
     });
 
     test('drops inaccurate fixes', () {
@@ -198,11 +212,11 @@ void main() {
     });
 
     test('jitter is ignored but slow movement still adds up', () {
-      var s = running().addFix(at(0, 0), sec(0));
-      s = s.addFix(at(1, 5), sec(5));
-      s = s.addFix(at(2, 10), sec(10));
+      var s = running().addFix(at(0, 0, accuracy: 1), sec(0));
+      s = s.addFix(at(1, 5, accuracy: 1), sec(5));
+      s = s.addFix(at(2, 10, accuracy: 1), sec(10));
       expect(s.distanceMeters, 0);
-      s = s.addFix(at(4, 15), sec(15));
+      s = s.addFix(at(4, 15, accuracy: 1), sec(15));
       expect(s.distanceMeters, closeTo(4, 0.5));
     });
 
@@ -218,9 +232,51 @@ void main() {
       var s = running().addFix(at(0, 0), sec(0));
       s = s.addFix(at(30, 10), sec(10)).pause(sec(10));
       s = s.resume(sec(300));
-      // first fix after resume is 30 m from the last one, 290 s later
-      s = s.addFix(at(60, 310), sec(310));
+      // 400 m walked while paused: the first fix after resume adds nothing
+      s = s.addFix(at(430, 310), sec(310));
+      expect(s.distanceMeters, closeTo(30, 1));
+      s = s.addFix(at(460, 320), sec(320));
       expect(s.distanceMeters, closeTo(60, 1));
+    });
+
+    test('current pace ignores the time before a pause', () {
+      var s = running();
+      for (var i = 0; i <= 4; i++) {
+        s = s.addFix(at(i * 30.0, i * 5), sec(i * 5));
+      }
+      s = s.pause(sec(20)).resume(sec(25));
+      s = s.addFix(at(300, 26), sec(26));
+      expect(s.currentPaceSecPerKm(sec(27)), isNull);
+      s = s.addFix(at(330, 36), sec(36));
+      expect(s.currentPaceSecPerKm(sec(36)), closeTo(333, 5));
+    });
+
+    test('current pace is null when standing still', () {
+      var s = running();
+      for (var i = 0; i <= 4; i++) {
+        s = s.addFix(at(i * 30.0, i * 10), sec(i * 10));
+      }
+      expect(s.currentPaceSecPerKm(sec(40)), isNotNull);
+      expect(s.currentPaceSecPerKm(sec(80)), isNull);
+    });
+
+    test('a bad first fix does not block real fixes for good', () {
+      var s = running().addFix(at(300, 0, accuracy: 20), sec(0));
+      for (var i = 1; i <= 3; i++) {
+        s = s.addFix(at(i * 10.0, i * 5), sec(i * 5));
+      }
+      expect(s.distanceMeters, 0); // 3 jumps rejected, anchor dropped
+      s = s.addFix(at(40, 20), sec(20));
+      s = s.addFix(at(70, 30), sec(30));
+      expect(s.distanceMeters, closeTo(30, 1));
+    });
+
+    test('GPS wander within the reported accuracy is not distance', () {
+      var s = running().addFix(at(0, 0, accuracy: 15), sec(0));
+      for (var i = 1; i <= 20; i++) {
+        s = s.addFix(at(i.isEven ? 6 : 0, i, accuracy: 15), sec(i));
+      }
+      expect(s.distanceMeters, 0);
     });
   });
 
