@@ -8,6 +8,7 @@ import 'package:eisn/features/exercises/presentation/exercise_list_screen.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/presentation/week_screen.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
@@ -50,6 +51,9 @@ Future<void> _pump(
         ],
         trainingSessionRepositoryProvider.overrideWithValue(
           FakeTrainingSessionRepository(),
+        ),
+        trainingLogRepositoryProvider.overrideWithValue(
+          FakeTrainingLogRepository(),
         ),
         morningRoutineRepositoryProvider.overrideWithValue(
           FakeMorningRoutineRepository(),

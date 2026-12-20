@@ -7,6 +7,7 @@ import 'package:eisn/core/design/tokens.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
+import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:eisn/features/shell/presentation/startup_providers.dart';
@@ -35,6 +36,9 @@ Widget _app({DateTime? now, AccentPalette palette = Palettes.coral}) =>
         preloadTasksProvider.overrideWithValue(const []),
         trainingSessionRepositoryProvider.overrideWithValue(
           FakeTrainingSessionRepository(),
+        ),
+        trainingLogRepositoryProvider.overrideWithValue(
+          FakeTrainingLogRepository(),
         ),
       ],
       child: const EisnApp(),

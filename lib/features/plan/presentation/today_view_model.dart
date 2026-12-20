@@ -6,11 +6,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/time/clock.dart';
 import '../data/morning_routine_repository.dart';
 import '../data/plan_settings_provider.dart';
+import '../data/training_log_repository.dart';
 import '../data/training_session_repository.dart';
 import '../domain/day_plan.dart';
 import '../domain/exercise_dose.dart';
 import '../domain/plan_date.dart';
 import '../domain/run_walk_plan.dart';
+import '../domain/training_log.dart';
 import '../domain/training_session.dart';
 
 part 'today_view_model.g.dart';
@@ -22,6 +24,7 @@ final class TodayState {
     required this.plan,
     required this.sessions,
     required this.checkedExercises,
+    this.logs = const {},
   });
 
   /// Midnight at the start of today.
@@ -37,6 +40,9 @@ final class TodayState {
   /// Exercises of the morning routine ticked today.
   final Set<Exercise> checkedExercises;
 
+  /// What was logged after today's sessions, by session id.
+  final Map<int, TrainingLog> logs;
+
   bool get isRestDay => plan.isRestDay;
 
   /// The stored session that logs today's planned run, if any.
@@ -46,6 +52,17 @@ final class TodayState {
   /// Whether today's planned run is logged as done.
   bool get isRunDone => runLog?.isCompleted ?? false;
 
+  /// What was logged after today's planned run, if anything.
+  TrainingLog? get runLogEntry {
+    final run = runLog;
+    return run == null ? null : logs[run.id];
+  }
+
+  /// Whether today's planned run was skipped: logged as skipped and not
+  /// done. Ticking the run done afterwards wins over an older skip.
+  bool get isRunSkipped =>
+      !isRunDone && runLogEntry?.outcome == LogOutcome.skipped;
+
   /// Stored sessions other than the planned run.
   List<TrainingSession> get otherSessions =>
       sessions.where((s) => s != runLog).toList(growable: false);
@@ -53,11 +70,13 @@ final class TodayState {
   TodayState _copyWith({
     List<TrainingSession>? sessions,
     Set<Exercise>? checkedExercises,
+    Map<int, TrainingLog>? logs,
   }) => TodayState(
     date: date,
     plan: plan,
     sessions: sessions ?? this.sessions,
     checkedExercises: checkedExercises ?? this.checkedExercises,
+    logs: logs ?? this.logs,
   );
 }
 
@@ -98,11 +117,15 @@ class TodayViewModel extends _$TodayViewModel {
       ref.watch(trainingSessionRepositoryProvider).sessionsOn(date),
       ref.watch(morningRoutineRepositoryProvider).checkedOn(date),
     ).wait;
+    final logs = await ref
+        .watch(trainingLogRepositoryProvider)
+        .logsFor(sessions.map((s) => s.id));
     return TodayState(
       date: date,
       plan: dayPlanFor(PlanDate.fromLocal(date), settings),
       sessions: sessions,
       checkedExercises: checked,
+      logs: logs,
     );
   }
 
@@ -167,6 +190,56 @@ class TodayViewModel extends _$TodayViewModel {
         completedAt: at,
       );
       _replaceId(_placeholderId, id);
+    });
+  }
+
+  /// Saves what the user wrote down after today's planned run.
+  ///
+  /// A done log marks the run done, a skipped log marks it open. A run
+  /// that has no row yet gets one.
+  Future<void> saveRunLog(TrainingLog log) async {
+    final current = state.value;
+    final run = current?.plan.runWalk;
+    if (current == null || run == null) return;
+    final at = ref.read(nowProvider);
+    final done = log.isDone;
+    final existing = current.runLog;
+
+    if (existing != null) {
+      _setCompletion(existing.id, done ? at : null);
+      _setLog(existing.id, log);
+      return _enqueue(current.date, (repository) async {
+        final id = _runLogId(current.date) ?? existing.id;
+        done
+            ? await repository.markCompleted(id, at)
+            : await repository.markOpen(id);
+        await ref.read(trainingLogRepositoryProvider).save(id, log);
+      });
+    }
+    final placeholder = TrainingSession(
+      id: _placeholderId,
+      scheduledAt: current.date,
+      kind: SessionKind.run,
+      title: runLogTitle(run.kind),
+      plannedMinutes: run.totalMinutes,
+      completedAt: done ? at : null,
+    );
+    state = AsyncData(
+      current._copyWith(
+        sessions: [placeholder, ...current.sessions],
+        logs: {...current.logs, _placeholderId: log},
+      ),
+    );
+    return _enqueue(current.date, (repository) async {
+      final id = await repository.add(
+        scheduledAt: current.date,
+        kind: SessionKind.run,
+        title: placeholder.title,
+        plannedMinutes: placeholder.plannedMinutes,
+        completedAt: placeholder.completedAt,
+      );
+      _replaceId(_placeholderId, id);
+      await ref.read(trainingLogRepositoryProvider).save(id, log);
     });
   }
 
@@ -244,11 +317,23 @@ class TodayViewModel extends _$TodayViewModel {
     );
   }
 
+  void _setLog(int sessionId, TrainingLog log) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current._copyWith(logs: {...current.logs, sessionId: log}),
+    );
+  }
+
   void _replaceId(int from, int to) {
     final current = state.value;
     if (current == null) return;
     state = AsyncData(
       current._copyWith(
+        logs: {
+          for (final MapEntry(:key, :value) in current.logs.entries)
+            key == from ? to : key: value,
+        },
         sessions: [
           for (final s in current.sessions)
             if (s.id == from)
