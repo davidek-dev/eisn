@@ -310,10 +310,10 @@ Each can be vetoed: change the constants named in the entry.
 | NHS Couch to 5K | 9 | 30 min |
 | Higdon Novice 1 half marathon | 12 (assumes 30 min of running already) | 10 mi |
 | Higdon Novice 1 marathon | 18 (assumes a base) | 20 mi |
-| eisn. 5 km | 15 | 37 min |
-| eisn. 10 km | 22 | 74 min |
-| eisn. half marathon | 27 | 118 min |
-| eisn. marathon | 34 | 236 min |
+| eisn. 5 km | 16 | 37 min |
+| eisn. 10 km | 23 | 74 min |
+| eisn. half marathon | 28 | 118 min |
+| eisn. marathon | 35 | 236 min |
 
   The NHS plan itself breaks +10 % a week by a wide margin (week 4 to 5: the
   longest run goes from 8 to 20 min). It is a public-health program, not a
@@ -321,7 +321,8 @@ Each can be vetoed: change the constants named in the entry.
 - **Weekly volume** in the extension is the long run plus the easy runs, all
   in the same proportion, so a week grows by the same percent as the long
   run, whatever the run days. A test checks this for all 127 sets of run days.
-  Partial weeks (the first week of the extension) are lower, never higher.
+  The handover from the reference tables is not guaranteed: see
+  `plan-length.md`, "Where the limit holds".
 
 ### OD-16: plan length, minimum, maximum and target date
 
@@ -354,6 +355,10 @@ Each can be vetoed: change the constants named in the entry.
 
 ### OD-3 follow-up
 
-The extension has **no deload weeks**. The 3:1 rhythm stays unsourced; the
-weekly cap already limits growth, and the taper is the only planned
-reduction.
+The extension has **no deload weeks**. This deviates from the 3:1 rhythm
+that `.claude/rules/domain.md` lists as a safety limit, and OD-3 itself
+proposed to keep it. The reason: the rhythm is unsourced, and a deload week
+followed by growth again would break the weekly limit (a rebound from 80 %
+to 100 % is +25 %) unless the build is made even slower. **Open for the
+owner**: the options are to keep it as is (the taper is the only planned
+reduction), or to add a step back every 4th week and accept a longer plan.

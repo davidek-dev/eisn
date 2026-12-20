@@ -21,7 +21,7 @@ final interimPlanSettings = _interimBase.withGoal(
   RaceDistance.fiveKm,
   _interimBase
       .lengthLimits(RaceDistance.fiveKm)
-      .earliestEnd(_interimBase.runWalkStart),
+      .shortestEnd(_interimBase.runWalkStart),
 );
 
 final _interimBase = PlanSettings(

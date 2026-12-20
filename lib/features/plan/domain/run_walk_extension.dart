@@ -17,6 +17,9 @@ import 'plan_date.dart';
 /// (7 x 120 s). The extension grows from here.
 const int referenceLongRunSeconds = 840;
 
+/// Run time in seconds of the first run of the reference tables (6 x 60 s).
+const int referenceFirstRunSeconds = 360;
+
 /// Run time in seconds of the longest easy run in the reference tables
 /// (6 x 90 s).
 const int referenceEasyRunSeconds = 540;
@@ -59,22 +62,24 @@ final class RunWalkExtension {
   /// short for the peak grows by [maxWeeklyGrowth] and stays below the peak:
   /// the plan never grows faster to make it. The last [taperWeeks] weeks
   /// taper.
-  List<int> longRunSeconds(PlanDate firstMonday) {
+  ///
+  /// The first loading week grows from [base], which is the longest run the
+  /// plan can start with, see [extensionBaseSeconds].
+  List<int> longRunSeconds(
+    PlanDate firstMonday, {
+    int base = referenceLongRunSeconds,
+  }) {
     final weeks = weeksBetween(firstMonday, endDate);
     if (weeks <= 0) return const [];
     final taper = math.min(taperWeeks, weeks);
     final loading = weeks - taper;
-    final growth = loading == 0 || peakSeconds <= referenceLongRunSeconds
+    final growth = loading == 0 || peakSeconds <= base
         ? 1.0
-        : math.min(
-            maxWeeklyGrowth,
-            math.pow(peakSeconds / referenceLongRunSeconds, 1 / loading),
-          );
+        : math.min(maxWeeklyGrowth, math.pow(peakSeconds / base, 1 / loading));
     final result = <int>[];
-    var previous = referenceLongRunSeconds;
+    var previous = base;
     for (var week = 0; week < loading; week++) {
-      final target = (referenceLongRunSeconds * math.pow(growth, week + 1))
-          .floor();
+      final target = (base * math.pow(growth, week + 1)).floor();
       // The cap is checked on whole seconds, so rounding never lets a week
       // pass +10 % over the one before.
       previous = math.min(target, (previous * maxWeeklyGrowth).floor());
@@ -90,6 +95,29 @@ final class RunWalkExtension {
 
   /// The easy run time that goes with a long run of [longRun] seconds.
   static int easySeconds(int longRun) => (longRun * easyShare).floor();
+}
+
+/// The long run the extension grows from, in seconds.
+///
+/// A week of the extension is one long run plus easy runs of [easyShare] of
+/// it, which is not the shape of a reference week. The first weeks of the
+/// extension grow from this base by up to 10 % a week, and two weeks can
+/// mix. So that no seven days of the first weeks are more than 10 % more
+/// running than the last seven days of the reference ([previousWeekSeconds]
+/// of run time on [runDaysPerWeek] run days), the base is the long run whose
+/// week is [maxWeeklyGrowth] smaller than that, but not above the longest
+/// reference run. Without any run in those seven days it is the first run of
+/// the reference tables.
+int extensionBaseSeconds(int previousWeekSeconds, int runDaysPerWeek) {
+  if (previousWeekSeconds <= 0) return referenceFirstRunSeconds;
+  final perLongRun = 1 + (runDaysPerWeek - 1) * easyShare;
+  return math.max(
+    referenceFirstRunSeconds,
+    math.min(
+      referenceLongRunSeconds,
+      (previousWeekSeconds / perLongRun / maxWeeklyGrowth).floor(),
+    ),
+  );
 }
 
 /// Monday of the week of [date].

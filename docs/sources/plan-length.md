@@ -14,12 +14,24 @@ Code: `run_walk_extension.dart` (the numbers), `plan_length.dart` (limits),
 - After run 12 the plan goes week by week. The last run day of a week is the
   long run, every other run day is an easy run (easy = 540/840 of the long
   run, the ratio of the last reference pair).
-- The long run grows evenly from 14 min (the longest reference run) to the
-  peak for the distance. It never grows by more than 10 % from one week to
+- The long run grows evenly from a base to the peak for the distance. The
+  base is the long run whose week is 10 % smaller than the last 7 days of the
+  reference runs, but at most 14 min (the longest reference run). That keeps
+  the handover from the reference weeks, which have another shape, from
+  being a jump. It never grows by more than 10 % from one week to
   the next. A longer plan grows more gently; a plan too short stays below
   the peak and does not speed up.
 - Every run is also held to at most 10 % more run time than the longest run
-  done in the last 30 days.
+  done in the last 30 days. After 30 days without a run there is nothing to
+  compare with and the run is held to the first reference run (6 min), so a
+  return after a long break starts small.
+- Where the limit holds: the first full week of the extension is at most 10 %
+  over the 7 days before it, and from the second week of the extension every
+  7 days up to a run are at most 10 % over the 7 days a week earlier
+  (tested for all 127 sets of run days). The days around the handover are
+  not guaranteed: the reference weeks alternate between long and short runs,
+  so single 7 day windows there can differ by more than 10 % in either
+  direction.
 - The last 2 weeks taper: the run time is 59 % (week 1) and 40 % (week 2) of
   the peak week, so 41 % and 60 % less.
 - Sessions under 30 min run time are blocks of at most 10 min with 3 min walk
@@ -32,10 +44,10 @@ Results for the owner's 28:00 5 km, starting Tuesday 15.12.2026:
 
 | Distance | Peak long run | Min weeks, 5 run days | Min weeks, 3 run days |
 | --- | --- | --- | --- |
-| 5 km | 37 min | 15 | 17 |
-| 10 km | 74 min | 22 | 24 |
-| half marathon | 118 min | 27 | 29 |
-| marathon | 236 min | 34 | 36 |
+| 5 km | 37 min | 16 | 18 |
+| 10 km | 74 min | 23 | 25 |
+| half marathon | 118 min | 28 | 30 |
+| marathon | 236 min | 35 | 38 |
 
 ## Plans compared
 
@@ -98,7 +110,7 @@ kept.
 | Maximum suggested length = 2 x minimum | `PlanLengthLimits.maxWeeks` | Higdon marathon 18 weeks against Galloway 30 is a spread of about 1.7. A longer plan is only gentler, never less safe. |
 | Middle of the easy pace range for the peak run | `peakLongRunSeconds` | Neither end is better supported (OD-5). |
 | 76 % of the distance for half and marathon | `longRunShare` | From Higdon programs, secondary source. |
-| No deload weeks in the extension | not in code | The fixed 3:1 rhythm is unsourced (OD-3). The weekly limit already caps growth. A rest week after the pain light turns red is the safer lever. |
+| No deload weeks in the extension | not in code | The fixed 3:1 rhythm is unsourced (OD-3) and it is a documented safety limit in `.claude/rules/domain.md`. Leaving it out is a deviation, see ADR 0003 and OD-3: open for the owner. Higdon steps back every third week. |
 | Split of the taper 41 % / 60 % | `taperShares` | See above. |
 
 ## What I could not read

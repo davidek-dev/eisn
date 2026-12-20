@@ -102,7 +102,7 @@ final class PlanSettings {
     return base.withGoal(
       setup.distance,
       setup.endDate ??
-          base.lengthLimits(setup.distance).earliestEnd(setup.runWalkStart),
+          base.lengthLimits(setup.distance).shortestEnd(setup.runWalkStart),
     );
   }
 }

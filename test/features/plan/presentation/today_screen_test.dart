@@ -75,7 +75,7 @@ void main() {
         RaceDistance.fiveKm,
         testPlanSettings
             .lengthLimits(RaceDistance.fiveKm)
-            .earliestEnd(testPlanSettings.runWalkStart),
+            .shortestEnd(testPlanSettings.runWalkStart),
       );
       final day = generateRunWalkPlan(
         start: settings.runWalkStart,

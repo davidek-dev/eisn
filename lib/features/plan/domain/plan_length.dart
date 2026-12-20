@@ -48,6 +48,9 @@ final class PlanLengthLimits {
   PlanDate earliestEnd(PlanDate start) =>
       mondayOf(start).addDays(7 * (minWeeks - 1));
 
+  /// The last day of the shortest plan, the Sunday of its last week.
+  PlanDate shortestEnd(PlanDate start) => endOfWeeks(start, minWeeks);
+
   /// The last day of a plan that is [weeks] weeks long.
   PlanDate endOfWeeks(PlanDate start, int weeks) =>
       mondayOf(start).addDays(7 * weeks - 1);
@@ -72,14 +75,24 @@ PlanLengthLimits planLengthLimits({
   final referenceRuns = mainRunProgression.length + easyRunProgression.length;
   final extensionStart = _nthRunDay(start, runDays, referenceRuns + 1);
   final referenceWeeks = weeksBetween(start, extensionStart) - 1;
-  final loading = peakSeconds <= referenceLongRunSeconds
+  final reference = generateRunWalkPlan(
+    start: start,
+    end: extensionStart.addDays(-1),
+    runDays: runDays,
+  );
+  final previousWeek = reference
+      .where((d) => !d.date.isBefore(extensionStart.addDays(-7)))
+      .fold(0, (sum, d) {
+        final i = d.session?.interval;
+        return sum + (i == null ? 0 : i.repeats * i.runSeconds);
+      });
+  final base = extensionBaseSeconds(previousWeek, runDays.length);
+  final loading = peakSeconds <= base
       ? 1
       : math.max(
           1,
           // The small offset keeps 1.1^n from losing a week to rounding.
-          (math.log(peakSeconds / referenceLongRunSeconds) /
-                      math.log(maxWeeklyGrowth) -
-                  1e-9)
+          (math.log(peakSeconds / base) / math.log(maxWeeklyGrowth) - 1e-9)
               .ceil(),
         );
   final minWeeks = referenceWeeks + loading + taperWeeks;

@@ -102,7 +102,7 @@ void main() {
       settings.endDate,
       settings
           .lengthLimits(RaceDistance.fiveKm)
-          .earliestEnd(settings.runWalkStart),
+          .shortestEnd(settings.runWalkStart),
     );
   });
 }

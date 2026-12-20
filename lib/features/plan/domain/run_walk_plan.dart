@@ -272,20 +272,30 @@ List<RunWalkDay> generateRunWalkPlan({
                 : easyIndex >= easyProgression.length))) {
       if (extensionMonday == null) {
         extensionMonday = mondayOf(date);
-        longRuns = extension.longRunSeconds(extensionMonday);
+        longRuns = extension.longRunSeconds(
+          extensionMonday,
+          base: extensionBaseSeconds(
+            _runSecondsBetween(done, date.addDays(-7), date.addDays(-1)),
+            runDays.length,
+          ),
+        );
       }
       final week = extensionMonday.daysUntil(date) ~/ 7;
       final isLong = date.weekday == lastRunDay;
       var seconds = isLong
           ? longRuns[week]
           : RunWalkExtension.easySeconds(longRuns[week]);
+      // OD-2: at most 10 % over the longest run done in the last 30 days.
+      // After 30 days without a run there is nothing to compare with, so the
+      // run is held to the first run of the reference tables.
       final longest = _longestRecent(done, date);
-      if (longest > 0) {
-        seconds = math.min(
-          seconds,
-          longest * (100 + skipCarryOnPercent) ~/ 100,
-        );
-      }
+      seconds = math.min(
+        seconds,
+        longest > 0
+            ? longest * (100 + skipCarryOnPercent) ~/ 100
+            : mainRunProgression.first.repeats *
+                  mainRunProgression.first.runSeconds,
+      );
       final interval = _intervalFor(seconds);
       final session = RunWalkSession(
         kind: isLong ? RunWalkKind.main : RunWalkKind.easy,
@@ -338,6 +348,15 @@ List<RunWalkDay> generateRunWalkPlan({
     days.add(RunWalkDay(date, session, skip));
   }
   return List.unmodifiable(days);
+}
+
+/// Run seconds of the runs done from [from] to [to], both inclusive.
+int _runSecondsBetween(List<(PlanDate, int)> done, PlanDate from, PlanDate to) {
+  var total = 0;
+  for (final (day, seconds) in done) {
+    if (!day.isBefore(from) && !day.isAfter(to)) total += seconds;
+  }
+  return total;
 }
 
 /// Longest block without a break in a run/walk session of the extension,

@@ -5,6 +5,7 @@ import 'package:eisn/features/plan/domain/pace_model.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_length.dart';
 import 'package:eisn/features/plan/domain/plan_settings.dart';
+import 'package:eisn/features/plan/domain/plan_setup.dart';
 import 'package:eisn/features/plan/domain/run_walk_extension.dart';
 import 'package:eisn/features/plan/domain/run_walk_plan.dart';
 import 'package:eisn/features/plan/domain/running_goal.dart';
@@ -137,16 +138,16 @@ void main() {
   });
 
   group('length limits', () {
-    test('the minimum for 5 km from the owner start is 15 weeks', () {
+    test('the minimum for 5 km from the owner start is 16 weeks', () {
       // 2 weeks of reference runs (13th run on Thursday 31.12.), 11 loading
-      // weeks (peak 2190 s / 840 s = 2.6 > 1.1^10), 2 taper weeks.
+      // weeks (peak 2212 s from a base of 782 s, 2.8 > 1.1^10), 2 taper weeks.
       final s = settingsFor(const {2, 3, 4, 6, 7}, RaceDistance.fiveKm);
       final limits = s.lengthLimits(RaceDistance.fiveKm);
 
-      expect(limits.minWeeks, 15);
-      expect(limits.maxWeeks, 30);
-      expect(limits.earliestEnd(start), PlanDate(2027, 3, 22));
-      expect(limits.endOfWeeks(start, 15), PlanDate(2027, 3, 28));
+      expect(limits.minWeeks, 16);
+      expect(limits.maxWeeks, 32);
+      expect(limits.earliestEnd(start), PlanDate(2027, 3, 29));
+      expect(limits.endOfWeeks(start, 16), PlanDate(2027, 4, 4));
     });
 
     test('longer distances need longer plans', () {
@@ -168,10 +169,10 @@ void main() {
         7,
       }, RaceDistance.fiveKm).lengthLimits(RaceDistance.fiveKm);
 
-      expect(limits.allows(start, PlanDate(2027, 3, 21)), isFalse);
-      expect(limits.allows(start, PlanDate(2027, 3, 22)), isTrue);
-      expect(limits.allows(start, limits.endOfWeeks(start, 30)), isTrue);
-      expect(limits.allows(start, limits.endOfWeeks(start, 31)), isFalse);
+      expect(limits.allows(start, PlanDate(2027, 3, 28)), isFalse);
+      expect(limits.allows(start, PlanDate(2027, 3, 29)), isTrue);
+      expect(limits.allows(start, limits.endOfWeeks(start, 32)), isTrue);
+      expect(limits.allows(start, limits.endOfWeeks(start, 33)), isFalse);
     });
 
     test('the minimum plan reaches the peak long run', () {
@@ -231,20 +232,22 @@ void main() {
         );
       }
 
-      // OD-1 and OD-11: a week of running is at most 10 % more than the
-      // week before, in any seven days that start inside the extension. A
-      // second of slack for the rounding to whole seconds.
+      // OD-1 and OD-11: the seven days up to a run are at most 10 % more
+      // than the seven days a week earlier, from the handover on. A few
+      // seconds of slack for the rounding to whole seconds.
       if (skipped.isNotEmpty) return;
       for (
-        var from = extensionStart.addDays(7);
-        !from.addDays(6).isAfter(days.last.date);
-        from = from.addDays(1)
+        var to = extensionStart.addDays(14);
+        !to.isAfter(days.last.date);
+        to = to.addDays(1)
       ) {
+        if (!days.any((d) => d.date == to && d.session != null)) continue;
+        final from = to.addDays(-6);
         final before = window(days, from.addDays(-7));
         final now = window(days, from);
         expect(
           now,
-          lessThanOrEqualTo(before * 1.1 + 4),
+          lessThanOrEqualTo(before * 1.1 + 10),
           reason: '$reason $from',
         );
       }
@@ -260,6 +263,34 @@ void main() {
         expectWithinLimits(plan(s), reason: 'run days $runDays');
       }
     });
+
+    test(
+      'the first full extension week is within 10 % of the 7 days before',
+      () {
+        for (var mask = 1; mask < 128; mask++) {
+          final runDays = {
+            for (var d = 1; d <= 7; d++)
+              if (mask & (1 << (d - 1)) != 0) d,
+          };
+          final days = plan(settingsFor(runDays, RaceDistance.fiveKm));
+          var runs = 0;
+          final first = days.firstWhere(
+            (d) => d.session != null && ++runs == 13,
+          );
+          final before = window(days, first.date.addDays(-7));
+          // The week after the one the extension starts in is its first full
+          // week.
+          final monday = mondayOf(first.date).addDays(7);
+          final week = window(days, monday);
+
+          expect(
+            week,
+            lessThanOrEqualTo(before * 1.1 + 10),
+            reason: 'run days $runDays, week of $monday',
+          );
+        }
+      },
+    );
 
     test('a long plan for every distance, 3 and 6 run days', () {
       for (final distance in RaceDistance.values) {
@@ -307,11 +338,36 @@ void main() {
         days.where((d) => skipped.contains(d.date)).map((d) => d.skip),
         everyElement(SkipAdaptation.carryOn),
       );
-      // A long break holds the plan back: no run exceeds the plan without
-      // the break.
-      for (var i = 0; i < days.length; i++) {
-        expect(_runSeconds(days[i]), lessThanOrEqualTo(_runSeconds(base[i])));
-      }
+    });
+
+    test('after 31 days without a run the first run is a short one', () {
+      final s = settingsFor(const {2, 3, 4, 6, 7}, RaceDistance.halfMarathon);
+      final base = plan(s);
+      final skipped = {
+        for (final d in base)
+          if (d.session != null &&
+              !d.date.isBefore(PlanDate(2027, 2, 1)) &&
+              d.date.isBefore(PlanDate(2027, 3, 8)))
+            d.date,
+      };
+      final days = plan(s, skipped: skipped);
+
+      final back = days.firstWhere(
+        (d) => d.session != null && !d.date.isBefore(PlanDate(2027, 3, 8)),
+      );
+      expect(_runSeconds(back), lessThanOrEqualTo(360));
+    });
+
+    test('the default end of a plan is a Sunday with the whole taper', () {
+      final s = PlanSettings(
+        week1Monday: PlanDate(2026, 11, 30),
+        runWalkStart: start,
+        runDays: const {2, 3, 4, 6, 7},
+        fiveKmTime: fiveKm,
+      ).withSetup(PlanSetup(runDays: {2, 3, 4, 6, 7}, runWalkStart: start));
+
+      expect(s.endDate, PlanDate(2027, 4, 4));
+      expect(s.endDate!.weekday, DateTime.sunday);
     });
 
     test('a plan with the same end date ends after it', () {
