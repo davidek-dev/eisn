@@ -103,7 +103,8 @@ final class RunningGoal {
 ///
 /// [latestTest] is the default: the project reference sets paces by the
 /// current test values, not by the wish target
-/// (`tool/reference/plan_generator/build.py`).
+/// (`tool/reference/plan_generator/build.py`, race-day pacing in the old
+/// triathlon plan, so only an analogy).
 enum PaceSource {
   /// Current fitness from the latest test. The default.
   latestTest,
@@ -131,7 +132,7 @@ RunPaces? resolvePaces({
 /// VDOT points a next goal is set above the VDOT just achieved.
 ///
 /// Heuristic with no published source yet, so it is deliberately small
-/// (about 1 % for fast runners to 4 % for slow runners off a race time; 2 to
+/// (about 1 % for fast runners to 4 % for slow runners off a race time, 2 to
 /// 3 % at a 4:30 marathon). Open decision `OD-13`.
 const double nextGoalVdotStep = 1.0;
 
@@ -140,7 +141,8 @@ enum NextGoalWithheldReason {
   /// The result is for another distance or slower than the goal.
   goalNotReached,
 
-  /// The latest pain light is red. A faster goal never overrides it.
+  /// The latest pain light is amber or red. A faster goal never overrides
+  /// pain; only green (or no entry yet) allows a proposal.
   pain,
 }
 
@@ -184,8 +186,10 @@ final class NextGoalWithheld extends NextGoalOutcome {
 /// [nextGoalVdotStep], rounded up to [RaceDistance.targetStep] and always
 /// strictly faster than the result. It is only a proposal: weekly volume
 /// (max +10 %), deload weeks and the pain traffic light stay with the rule
-/// engine, and a red [latestPain] withholds the proposal. [latestPain] is
-/// required (null when there is no entry yet) so no caller can forget it.
+/// engine. An amber or red [latestPain] withholds the proposal (conservative
+/// reading of "3-4 or getting worse: stop" in
+/// `docs/sources/pain-traffic-light.md`); only green or null (no entry yet)
+/// may get one. [latestPain] is required so no caller can forget it.
 ///
 /// If rounding up would not leave the target faster than the result, the
 /// fallback is one [RaceDistance.targetStep] under the result. That can be
@@ -196,7 +200,7 @@ NextGoalOutcome suggestNextGoal({
   required RaceResult result,
   required PainLevel? latestPain,
 }) {
-  if (latestPain?.meansStop ?? false) {
+  if (latestPain != null && latestPain != PainLevel.green) {
     return const NextGoalWithheld(NextGoalWithheldReason.pain);
   }
   if (!reached.isReachedBy(result)) {

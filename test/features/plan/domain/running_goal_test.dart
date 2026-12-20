@@ -334,17 +334,31 @@ void main() {
       );
     });
 
-    test('withholds on a red pain light, whatever the result', () {
+    test('withholds on an amber or red pain light, whatever the result', () {
+      for (final pain in [PainLevel.amber, PainLevel.red]) {
+        final outcome = suggestNextGoal(
+          reached: goal,
+          result: marathon(const Duration(hours: 4, minutes: 20)),
+          latestPain: pain,
+        );
+        expect(
+          (outcome as NextGoalWithheld).reason,
+          NextGoalWithheldReason.pain,
+        );
+      }
+    });
+
+    test('checks pain before whether the goal was reached', () {
       final outcome = suggestNextGoal(
         reached: goal,
-        result: marathon(const Duration(hours: 4, minutes: 20)),
-        latestPain: PainLevel.red,
+        result: marathon(const Duration(hours: 4, minutes: 40)),
+        latestPain: PainLevel.amber,
       );
       expect((outcome as NextGoalWithheld).reason, NextGoalWithheldReason.pain);
     });
 
-    test('still suggests on green and amber', () {
-      for (final pain in [PainLevel.green, PainLevel.amber, null]) {
+    test('still suggests on green and when there is no entry', () {
+      for (final pain in [PainLevel.green, null]) {
         final outcome = suggestNextGoal(
           reached: goal,
           result: marathon(const Duration(hours: 4, minutes: 20)),
