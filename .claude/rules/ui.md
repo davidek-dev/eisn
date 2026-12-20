@@ -18,7 +18,8 @@ paths:
 - Secondary and tertiary are for graphics only: charts, progress,
   category markers. Never text, never a fill with a label on it.
 - The only other colours are the three pain signal colours (`EisnSignal`),
-  used by the pain indicator alone and always with a text label, see
+  used by `EisnPainIndicator` and `EisnPainDot` only, the dot just next to
+  a label that names the level in words, see
   `docs/design/signal-colours.md`.
 - Toolbar titles are capped at `Sizes.toolbarTitleMaxScale` because the
   toolbar has a fixed height (Flutter's own AppBar clamps at 1.34 too). The

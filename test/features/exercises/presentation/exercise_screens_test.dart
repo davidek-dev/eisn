@@ -92,7 +92,7 @@ void main() {
       expect(find.byType(EisnBanner), findsNothing);
       expect(find.textContaining('3 or more'), findsOneWidget);
       expect(find.textContaining('carry on'), findsOneWidget);
-      expect(find.textContaining('week 13'), findsNothing);
+      expect(find.textContaining('advanced dose'), findsNothing);
     });
 
     testWidgets('pogo jumps list contraindications and the dose note', (
@@ -110,7 +110,7 @@ void main() {
       }
       expect(find.textContaining('3 or more'), findsOneWidget);
       expect(find.text('3 x 20'), findsOneWidget);
-      expect(find.textContaining('week 13'), findsOneWidget);
+      expect(find.textContaining('advanced dose'), findsOneWidget);
     });
 
     testWidgets('a per-side dose reads per side', (tester) async {

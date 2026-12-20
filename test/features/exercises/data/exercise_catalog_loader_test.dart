@@ -47,6 +47,29 @@ void main() {
       expect(catalog.byId('plank')!.category, ExerciseCategory.core);
     });
 
+    test('reads the optional advancedDose flag', () {
+      final catalog = decodeExerciseCatalog(
+        _doc([
+          _entry(),
+          {..._entry(id: 'pogo_jumps'), 'advancedDose': true},
+        ]),
+      );
+
+      expect(catalog.byId('plank')!.advancedDose, isFalse);
+      expect(catalog.byId('pogo_jumps')!.advancedDose, isTrue);
+    });
+
+    test('rejects an advancedDose that is not a bool', () {
+      expect(
+        () => decodeExerciseCatalog(
+          _doc([
+            {..._entry(), 'advancedDose': 'yes'},
+          ]),
+        ),
+        _throwsFormat(contains('advancedDose')),
+      );
+    });
+
     test('rejects an unknown category', () {
       expect(
         () => decodeExerciseCatalog(_doc([_entry(category: 'cardio')])),

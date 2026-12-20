@@ -688,6 +688,14 @@
   "@planLogFeelUnset": {
     "description": "Log sheet: shown instead of a feel score until the slider is moved."
   },
+  "planLogFeelClear": "clear",
+  "@planLogFeelClear": {
+    "description": "Log sheet: button that removes the chosen feel score again."
+  },
+  "planLogSaveFailed": "the log could not be saved",
+  "@planLogSaveFailed": {
+    "description": "Message when saving a training log failed and the entry was dropped."
+  },
   "planLogSleepLabel": "sleep (hours)",
   "@planLogSleepLabel": {
     "description": "Log sheet: field for the hours slept, for example 7.5."
@@ -1038,9 +1046,9 @@
   "@strengthPainNote": {
     "description": "Note on every exercise detail screen that explains the pain traffic light tiers, also under the contraindications banner."
   },
-  "strengthAdvancedDoseNote": "This dose is from the power phase of the plan (week 13). Start lower if you have not built up to it.",
+  "strengthAdvancedDoseNote": "This is an advanced dose, not a starting dose. Start lower if you have not built up to it.",
   "@strengthAdvancedDoseNote": {
-    "description": "Note on the pogo jumps detail screen: its default dose is an advanced-phase dose."
+    "description": "Note on the detail screen of an exercise whose default dose is an advanced-phase dose, such as pogo jumps."
   },
   "strengthNotFoundTitle": "exercise not found",
   "@strengthNotFoundTitle": {
@@ -1403,5 +1411,23 @@
         "example": "39"
       }
     }
+  },
+  "planWeekSessionMinutes": "{title}, {minutes} min",
+  "@planWeekSessionMinutes": {
+    "description": "Part of the subtitle of a day in the week view: a stored session and its planned minutes.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "strength a"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "40"
+      }
+    }
+  },
+  "planWeekDaySeparator": " / ",
+  "@planWeekDaySeparator": {
+    "description": "Separator between the parts of a day's subtitle in the week view, for example the run and a strength session."
   }
 }

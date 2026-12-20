@@ -287,6 +287,38 @@ void main() {
       expect(find.text('2 x 6 per side'), findsOneWidget);
     });
 
+    testWidgets('an unknown id in a deep link shows the empty state', (
+      tester,
+    ) async {
+      await _pump(tester, location: '/strength/nope');
+      expect(find.text('exercise not found'), findsOneWidget);
+    });
+
+    testWidgets('a follow-up line in the run card opens its exercise', (
+      tester,
+    ) async {
+      // A Thursday: a run day with stretching after the run.
+      await _pump(tester, now: DateTime(2026, 12, 17, 9));
+
+      final line = find.text('calf stretch at the wall: 2 x 30 s');
+      await tester.scrollUntilVisible(
+        line,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Clear the bottom navigation bar, which floats over the list.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      expect(_location, '/strength/calf_stretch_wall');
+      expect(find.byType(ExerciseDetailScreen), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(_location, '/plan');
+    });
+
     testWidgets('a routine row links to its exercise and back returns', (
       tester,
     ) async {

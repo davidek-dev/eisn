@@ -23,6 +23,12 @@ void main() {
     });
   });
 
+  group('Exercise', () {
+    test('advancedDose is off unless set', () {
+      expect(_exercise('plank').advancedDose, isFalse);
+    });
+  });
+
   group('Dosage', () {
     test('reps dosage requires positive sets and reps', () {
       expect(() => RepsDosage(sets: 0, reps: 10), throwsArgumentError);

@@ -97,6 +97,17 @@ final class TrainingLog {
 
   bool get isDone => outcome == LogOutcome.done;
 
+  /// The same log with another [outcome]; everything else stays.
+  TrainingLog withOutcome(LogOutcome outcome) => TrainingLog(
+    outcome: outcome,
+    feel: feel,
+    sleepHours: sleepHours,
+    pain: pain,
+    note: note,
+    distanceMeters: distanceMeters,
+    durationMinutes: durationMinutes,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is TrainingLog &&

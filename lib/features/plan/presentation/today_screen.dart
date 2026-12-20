@@ -207,22 +207,23 @@ class _TodayContent extends ConsumerWidget {
             adaptation: state.isRunSkipped ? plan.skip : null,
             log: state.runLogEntry,
             onChanged: (done) => model.setRunDone(done: done),
-            onSkip: () => model.saveRunLog(
-              const TrainingLog(outcome: LogOutcome.skipped),
+            onSkip: () => _saveLog(
+              context,
+              () => model.saveRunLog(
+                const TrainingLog(outcome: LogOutcome.skipped),
+              ),
             ),
-            onLog: () async {
-              final log = await showTrainingLogSheet(
-                context: context,
-                initial:
-                    state.runLogEntry ??
-                    TrainingLog(
-                      outcome: state.isRunSkipped
-                          ? LogOutcome.skipped
-                          : LogOutcome.done,
-                    ),
-              );
-              if (log != null) await model.saveRunLog(log);
-            },
+            onLog: () => _logSession(
+              context,
+              initial:
+                  state.runLogEntry ??
+                  TrainingLog(
+                    outcome: state.isRunSkipped
+                        ? LogOutcome.skipped
+                        : LogOutcome.done,
+                  ),
+              save: model.saveRunLog,
+            ),
           ),
         ],
         if (plan.morningRoutine case final routine?) ...[
@@ -244,10 +245,51 @@ class _TodayContent extends ConsumerWidget {
             checked: session.isCompleted,
             onChanged: (done) => model.setSessionDone(session.id, done: done),
           ),
+          _LogSummary(
+            log: state.logs[session.id],
+            skipped:
+                !session.isCompleted &&
+                state.logs[session.id]?.outcome == LogOutcome.skipped,
+            adaptation: null,
+            canSkip: false,
+            padding: const EdgeInsets.only(
+              left: Space.s + Sizes.checkbox + Space.m,
+            ),
+            onLog: () => _logSession(
+              context,
+              initial:
+                  state.logs[session.id] ??
+                  const TrainingLog(outcome: LogOutcome.done),
+              save: (log) => model.saveSessionLog(session.id, log),
+            ),
+            onSkip: () {},
+          ),
         ],
       ],
     );
   }
+}
+
+/// Opens the log sheet and saves what comes back. Tells the user when the
+/// log could not be stored.
+Future<void> _logSession(
+  BuildContext context, {
+  required TrainingLog initial,
+  required Future<bool> Function(TrainingLog log) save,
+}) async {
+  final log = await showTrainingLogSheet(context: context, initial: initial);
+  if (log == null || !context.mounted) return;
+  await _saveLog(context, () => save(log));
+}
+
+/// Runs a log write and shows a toast when it failed.
+Future<void> _saveLog(
+  BuildContext context,
+  Future<bool> Function() write,
+) async {
+  final failed = AppLocalizations.of(context).planLogSaveFailed;
+  final saved = await write();
+  if (!saved && context.mounted) showEisnToast(context, message: failed);
 }
 
 /// The run of the day: one row to log it, and the steps in order.

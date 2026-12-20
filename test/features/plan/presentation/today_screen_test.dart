@@ -468,6 +468,79 @@ void main() {
     });
   });
 
+  group('logging other sessions and polish', () {
+    final strength = TrainingSession(
+      id: 9,
+      scheduledAt: DateTime(2026, 12, 18),
+      kind: SessionKind.strength,
+      title: 'strength',
+    );
+
+    Future<void> tapText(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a strength session has its own log button', (tester) async {
+      final sessions = FakeTrainingSessionRepository(sessions: [strength]);
+      final logs = FakeTrainingLogRepository();
+      await tester.pumpWidget(_app(sessions, friday, logs: logs));
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'log how it went');
+      await tapText(tester, 'save');
+
+      expect(logs.logs[9]?.outcome, LogOutcome.done);
+      expect(sessions.sessions.single.isCompleted, isTrue);
+      expect(find.text('edit log'), findsOneWidget);
+    });
+
+    testWidgets('a failed log write tells the user', (tester) async {
+      final sessions = FakeTrainingSessionRepository(sessions: [strength]);
+      final logs = FakeTrainingLogRepository()..writeError = StateError('x');
+      await tester.pumpWidget(_app(sessions, friday, logs: logs));
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'log how it went');
+      await tapText(tester, 'save');
+
+      expect(find.text('the log could not be saved'), findsOneWidget);
+    });
+
+    testWidgets('the feel score can be cleared again', (tester) async {
+      await tester.pumpWidget(_app(FakeTrainingSessionRepository(), thursday));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'log how it went');
+
+      expect(find.text('clear'), findsNothing);
+      expect(find.text('not set'), findsOneWidget);
+      await tester.tap(find.byType(Slider));
+      await tester.pumpAndSettle();
+      expect(find.text('not set'), findsNothing);
+      expect(find.text('clear'), findsOneWidget);
+
+      await tester.tap(find.text('clear'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('not set'), findsOneWidget);
+      expect(find.text('clear'), findsNothing);
+    });
+
+    testWidgets('each pain option shows its traffic light dot', (tester) async {
+      await tester.pumpWidget(_app(FakeTrainingSessionRepository(), thursday));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'log how it went');
+
+      final radios = tester.widgetList<EisnRadio<PainLevel>>(
+        find.byType(EisnRadio<PainLevel>),
+      );
+      expect(radios, hasLength(3));
+      expect(radios.every((r) => r.leading != null), isTrue);
+    });
+  });
+
   group('a rest day', () {
     testWidgets('shows the rest day and the morning routine checklist', (
       tester,

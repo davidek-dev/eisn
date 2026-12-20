@@ -33,16 +33,32 @@ class EisnPainIndicator extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: EisnSignal.of(theme.brightness, level),
-            ),
-            child: const SizedBox.square(dimension: Sizes.loaderDot),
-          ),
+          EisnPainDot(level: level),
           const SizedBox(width: Space.s),
           Flexible(child: Text(text, style: theme.textTheme.bodyLarge)),
         ],
+      ),
+    );
+  }
+}
+
+/// Just the dot of the pain traffic light, for rows that already carry the
+/// level in words, such as the options of a choice. Decorative: it is not
+/// read out.
+class EisnPainDot extends StatelessWidget {
+  const EisnPainDot({required this.level, super.key});
+
+  final EisnSignalLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: EisnSignal.of(Theme.of(context).brightness, level),
+        ),
+        child: const SizedBox.square(dimension: Sizes.loaderDot),
       ),
     );
   }

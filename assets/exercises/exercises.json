@@ -403,6 +403,7 @@
         "Keep ground contact as short as possible."
       ],
       "dosage": { "sets": 3, "reps": 20 },
+      "advancedDose": true,
       "contraindications": [
         "Stop as soon as technique or landing gets sloppy.",
         "Skip with point pain on a bone (shin, foot): pause and see a doctor."

@@ -3,7 +3,8 @@
 The one exception to the three colour roles in `.claude/rules/ui.md`.
 The pain traffic light (EIS-13) needs green, amber and red, which the
 coral palette does not have. They are kept in one place, `EisnSignal` in
-`lib/core/design/tokens.dart`, and used only by `EisnPainIndicator`.
+`lib/core/design/tokens.dart`, and used by `EisnPainIndicator` and `EisnPainDot`. The dot is allowed only
+next to a label that names the level in words.
 
 | Level | Dark mode | Light mode |
 | ----- | --------- | ---------- |

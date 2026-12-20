@@ -36,7 +36,11 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
     final l10n = AppLocalizations.of(context);
     final week = ref.watch(weekViewModelProvider(_offset));
     if (week.value case final value?) _last = value;
-    final shown = week.value ?? (week.isLoading ? _last : null);
+    // A failed reload keeps the old value in Riverpod 3, so the error has
+    // to win over it. While a retry loads, the old week shows again.
+    final failed = week.hasError && !week.isLoading;
+    final shown = failed ? null : week.value ?? (week.isLoading ? _last : null);
+    final stale = week.value == null && shown != null;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -74,9 +78,17 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
             ),
           ],
         ),
-        if (shown != null)
+        if (shown != null && stale)
+          // The old week stays while the next one loads. Screen readers
+          // hear that it loads instead of the old title.
+          Semantics(
+            liveRegion: true,
+            label: l10n.planWeekLoading,
+            child: ExcludeSemantics(child: _WeekContent(state: shown)),
+          )
+        else if (shown != null)
           _WeekContent(state: shown)
-        else if (week.hasError)
+        else if (failed)
           Padding(
             padding: const EdgeInsets.only(top: Space.xl),
             child: Text(
@@ -136,6 +148,8 @@ class _WeekContent extends StatelessWidget {
           children: [
             Semantics(
               header: true,
+              // Announces the new week when the title changes.
+              liveRegion: true,
               child: Text(
                 l10n.planWeekTitle(week.weekIndex),
                 style: text.headlineMedium,
@@ -210,7 +224,7 @@ class _DayRow extends StatelessWidget {
       for (final s in others)
         s.plannedMinutes == null
             ? s.title
-            : '${s.title}, ${l10n.planSessionMinutes(s.plannedMinutes!)}',
+            : l10n.planWeekSessionMinutes(s.title, s.plannedMinutes!),
     ];
 
     // A day is done when everything on it is done.
@@ -226,7 +240,7 @@ class _DayRow extends StatelessWidget {
 
     return EisnSessionRow(
       title: _dayLabel(date),
-      subtitle: planned.join(' / '),
+      subtitle: planned.join(l10n.planWeekDaySeparator),
       state: rowState,
       onChanged: null,
       trailing: date == state.today

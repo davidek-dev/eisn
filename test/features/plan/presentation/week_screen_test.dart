@@ -9,9 +9,12 @@ import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_settings.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
+import 'package:eisn/features/plan/domain/week_plan.dart';
 import 'package:eisn/features/plan/presentation/week_screen.dart';
+import 'package:eisn/features/plan/presentation/week_view_model.dart';
 import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +27,8 @@ Widget _app(
   double textScale = 1,
   PlanSettings? settings,
   TrainingLogRepository? logs,
+  DateTime? now,
+  List<Override> overrides = const [],
 }) {
   return ProviderScope(
     retry: (_, _) => null,
@@ -33,7 +38,8 @@ Widget _app(
       trainingLogRepositoryProvider.overrideWithValue(
         logs ?? FakeTrainingLogRepository(),
       ),
-      nowProvider.overrideWithValue(DateTime(2026, 12, 17, 9)),
+      nowProvider.overrideWithValue(now ?? DateTime(2026, 12, 17, 9)),
+      ...overrides,
     ],
     child: MaterialApp(
       theme: EisnTheme.light(),
@@ -129,15 +135,28 @@ void main() {
   testWidgets('a lighter deload week shows the badge and its focus', (
     tester,
   ) async {
-    // Seven run days: week 3 has four main runs, week 4 only three.
-    final settings = PlanSettings(
-      week1Monday: testPlanSettings.week1Monday,
-      runWalkStart: PlanDate(2026, 12, 14),
-      runDays: const {1, 2, 3, 4, 5, 6, 7},
-      fiveKmTime: const Duration(minutes: 28),
+    // The plan has no lighter week 4, so the week is built directly: the
+    // runs of week 3 with a heavier week before.
+    final base = weekPlanFor(PlanDate(2026, 12, 17), testPlanSettings);
+    final lighter = WeekPlan(
+      monday: PlanDate(2026, 12, 21),
+      weekIndex: 4,
+      days: base.days,
+      previousPlannedMinutes: base.plannedMinutes + 100,
     );
     await tester.pumpWidget(
-      _app(FakeTrainingSessionRepository(), settings: settings),
+      _app(
+        FakeTrainingSessionRepository(),
+        overrides: [
+          weekViewModelProvider(1).overrideWithBuild(
+            (ref, notifier) => WeekState(
+              today: PlanDate(2026, 12, 17),
+              week: lighter,
+              sessions: const [],
+            ),
+          ),
+        ],
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('deload'), findsNothing);
@@ -148,6 +167,93 @@ void main() {
     expect(find.text('week 4'), findsOneWidget);
     expect(find.text('deload'), findsOneWidget);
     expect(find.text('deload: less volume to recover'), findsOneWidget);
+  });
+
+  testWidgets('a week where the plan ends mid-week has no deload label', (
+    tester,
+  ) async {
+    // Week 5 starts on Monday 28.12.: the last runs, then ended days.
+    await tester.pumpWidget(
+      _app(FakeTrainingSessionRepository(), now: DateTime(2026, 12, 29, 9)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('week 5'), findsOneWidget);
+    expect(find.textContaining('main run'), findsWidgets);
+    expect(find.text('deload'), findsNothing);
+    expect(find.text('taper: reduced volume towards the finish'), findsNothing);
+  });
+
+  testWidgets('joins the parts of a day with the string from the l10n file', (
+    tester,
+  ) async {
+    final repository = FakeTrainingSessionRepository(
+      sessions: [
+        TrainingSession(
+          id: 1,
+          scheduledAt: DateTime(2026, 12, 16, 18),
+          kind: SessionKind.strength,
+          title: 'strength a',
+          plannedMinutes: 40,
+        ),
+      ],
+    );
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining(' / strength a, 40 min'), findsOneWidget);
+  });
+
+  testWidgets('the title announces itself as a live region', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_app(FakeTrainingSessionRepository()));
+    await tester.pumpAndSettle();
+
+    // The title is merged with the text around it, so check the flag on
+    // the node that carries it.
+    final node = tester.getSemantics(find.text('week 3'));
+    expect(node.label, startsWith('week 3'));
+    expect(node.toString(), contains('isLiveRegion'));
+    expect(node.toString(), contains('isHeader'));
+    handle.dispose();
+  });
+
+  testWidgets('the old week is hidden from screen readers while loading', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final repository = FakeTrainingSessionRepository();
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+
+    repository.gate = Completer<void>();
+    await tester.tap(find.text('next week'));
+    await tester.pump();
+
+    expect(find.bySemanticsLabel(RegExp('week 3')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('loading the week')), findsOneWidget);
+
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('week 4')), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('a failed reload shows the error, not the old week', (
+    tester,
+  ) async {
+    final repository = FakeTrainingSessionRepository();
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+    expect(find.text('week 3'), findsOneWidget);
+
+    repository.error = StateError('db');
+    await tester.tap(find.text('next week'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('could not load the week'), findsOneWidget);
+    expect(find.byType(EisnSessionRow), findsNothing);
+    expect(find.text('next week'), findsOneWidget);
   });
 
   testWidgets('the navigation stays and the old week shows while loading', (
