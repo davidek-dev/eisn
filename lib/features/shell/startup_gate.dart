@@ -19,7 +19,10 @@ import 'presentation/startup_providers.dart';
 /// When both are true, the intro is over and the preload is done, the
 /// finished wordmark stays alone for [Motion.startupHold] before the
 /// cross-fade. The hold never starts earlier, so it hides no loading time,
-/// and a tap or reduced motion skips it.
+/// and a tap or reduced motion skips it. There is no hold when the loader
+/// was shown: the user has waited already, so the hold would only add to
+/// it. A pointer-down during the hold skips it too, also the start of a
+/// scroll or a long press; for a splash that is the wanted answer.
 class StartupGate extends ConsumerStatefulWidget {
   const StartupGate({super.key, required this.home});
 
@@ -45,6 +48,9 @@ class _StartupGateState extends ConsumerState<StartupGate>
   bool _introDone = false;
   bool _overlayGone = false;
   bool _skipped = false;
+
+  /// The intro ended before the preload: the loader was shown.
+  bool _waited = false;
 
   /// Share of the fade controller's run that is the hold, 0 to 1.
   double _holdShare = 0;
@@ -81,6 +87,7 @@ class _StartupGateState extends ConsumerState<StartupGate>
 
   void _onIntroFinished() {
     _introDone = true;
+    _waited = !_ready;
     _maybeFade();
   }
 
@@ -89,7 +96,9 @@ class _StartupGateState extends ConsumerState<StartupGate>
       final reduced = MediaQuery.disableAnimationsOf(context);
       // The cross-fade is the one animation kept under reduced motion.
       final fade = reduced ? Motion.fast : Motion.startupFade;
-      final hold = reduced || _skipped ? Duration.zero : Motion.startupHold;
+      final hold = reduced || _skipped || _waited
+          ? Duration.zero
+          : Motion.startupHold;
       _fade.duration = hold + fade;
       // Rebuild so the opacity below follows the new hold share.
       setState(() {
