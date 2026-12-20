@@ -132,6 +132,12 @@ abstract final class StartupPhases {
     curve: Curves.easeInOutCubic,
   );
 
+  /// Outer radius of the halo, in logical pixels.
+  static const double haloRadius = 76;
+
+  /// Loader disc radius as a multiple of the wordmark dot radius.
+  static const double loaderDiscRatio = 3.2;
+
   /// Wordmark scale at the start of [wordmark].
   static const double wordmarkFromScale = 0.94;
 }

@@ -17,6 +17,7 @@ import 'startup_dots.dart';
 final class StartupLayout {
   const StartupLayout._({
     required this.text,
+    required this.style,
     required this.textTopLeft,
     required this.dotEnd,
     required this.dotEndRadius,
@@ -53,6 +54,7 @@ final class StartupLayout {
 
     return StartupLayout._(
       text: text,
+      style: style,
       textTopLeft: topLeft,
       dotEnd: Offset(
         topLeft.dx + text.width + gap + dotRadius,
@@ -76,7 +78,28 @@ final class StartupLayout {
   static const double xHeightRatio = 0.5;
 
   final TextPainter text;
+
+  /// The style [text] was laid out in.
+  final TextStyle style;
   final Offset textTopLeft;
+
+  /// Paints the wordmark at [alpha] (0 to 1) without a layer. Only the
+  /// colour changes, so the painter keeps its layout and only repaints.
+  void paintText(Canvas canvas, double alpha) {
+    if (alpha < 1) {
+      final color = style.color!;
+      text.text = TextSpan(
+        text: 'eisn',
+        style: style.copyWith(color: color.withValues(alpha: alpha * color.a)),
+      );
+    } else {
+      text.text = TextSpan(text: 'eisn', style: style);
+    }
+    text.paint(canvas, textTopLeft);
+  }
+
+  /// Frees the native paragraph of [text].
+  void dispose() => text.dispose();
 
   /// Centre and radius of the dot after the n.
   final Offset dotEnd;
@@ -101,8 +124,8 @@ final class StartupLayout {
 /// round dots would stick out past the butt ends of the strokes.
 ///
 /// Cheap by design: all points are precomputed in [StartupDots]; a frame
-/// is about 25 `drawRawPoints` calls and no allocations beyond one small
-/// layer for the wordmark fade.
+/// is about 25 `drawRawPoints` calls. The wordmark fade changes the text
+/// colour instead of allocating a layer.
 class StartupMarkPainter extends CustomPainter {
   StartupMarkPainter({
     required this.intro,
@@ -133,9 +156,7 @@ class StartupMarkPainter extends CustomPainter {
   final Color foreground;
   final Color accent;
 
-  /// Loader disc radius as a multiple of the dot radius, and the share of
-  /// a grid step a loader dot fills at full size.
-  static const double loaderDiscRatio = 3.2;
+  /// Share of a grid step a loader dot fills at full size.
   static const double loaderDotFill = 0.36;
 
   /// Strongest alpha of the halo dots; the bands fade it out with distance.
@@ -232,17 +253,7 @@ class StartupMarkPainter extends CustomPainter {
         StartupPhases.wordmarkFromScale +
         (1 - StartupPhases.wordmarkFromScale) * alpha;
     canvas.scale(scale);
-    final origin = layout.textTopLeft;
-    if (alpha < 1) {
-      canvas.saveLayer(
-        (origin & layout.text.size).inflate(8),
-        Paint()..color = Color.fromRGBO(0, 0, 0, alpha),
-      );
-      layout.text.paint(canvas, origin);
-      canvas.restore();
-    } else {
-      layout.text.paint(canvas, origin);
-    }
+    layout.paintText(canvas, alpha);
     canvas.restore();
   }
 
@@ -266,7 +277,7 @@ class StartupMarkPainter extends CustomPainter {
     }
     if (mix > 0) {
       const half = (StartupDots.loaderColumns - 1) / 2;
-      final pitch = radius * loaderDiscRatio / half;
+      final pitch = radius * StartupPhases.loaderDiscRatio / half;
       _fill.color = accent.withValues(alpha: mix);
       for (var i = 0; i < dots.loaderDots.length; i++) {
         // A slow swell from the centre outwards: calm, not a radar sweep.
@@ -334,8 +345,9 @@ class _StartupMarkState extends State<StartupMark>
   )..addStatusListener(_onMixStatus);
 
   /// Built once: the dot positions do not depend on the theme.
-  static const double _haloRadius = 76;
-  late final StartupDots _dots = StartupDots.build(haloRadius: _haloRadius);
+  late final StartupDots _dots = StartupDots.build(
+    haloRadius: StartupPhases.haloRadius,
+  );
 
   StartupLayout? _layout;
   TextStyle? _layoutStyle;
@@ -347,6 +359,7 @@ class _StartupMarkState extends State<StartupMark>
     final style = Theme.of(context).textTheme.displayMedium!;
     if (style != _layoutStyle) {
       _layoutStyle = style;
+      _layout?.dispose();
       _layout = StartupLayout.of(style);
     }
     final reduced = MediaQuery.disableAnimationsOf(context);
@@ -395,6 +408,7 @@ class _StartupMarkState extends State<StartupMark>
     _intro.dispose();
     _loader.dispose();
     _loaderMix.dispose();
+    _layout?.dispose();
     super.dispose();
   }
 
