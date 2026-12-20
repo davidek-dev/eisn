@@ -43,11 +43,26 @@ class MorningRoutineChecks extends Table {
   Set<Column> get primaryKey => {day, exercise};
 }
 
+/// Small user settings as key and value, such as the colour theme.
+///
+/// One row per setting, values as text. The meaning of a key and the
+/// parsing of its value live in the repository of the feature that owns
+/// it, so this table stays independent of feature code.
+@DataClassName('AppSettingRow')
+class AppSettings extends Table {
+  TextColumn get key => text()();
+
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 /// The single on-device database of eisn. (ADR 0001).
 ///
 /// Bump [schemaVersion] for every schema change, then run
 /// `dart run drift_dev make-migrations` and write the step in [migration].
-@DriftDatabase(tables: [TrainingSessions, MorningRoutineChecks])
+@DriftDatabase(tables: [TrainingSessions, MorningRoutineChecks, AppSettings])
 class AppDatabase extends _$AppDatabase {
   /// Opens the database on [executor]. Tests pass an in-memory executor.
   AppDatabase(super.executor);
@@ -56,7 +71,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'eisn'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +79,9 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: stepByStep(
       from1To2: (m, schema) async {
         await m.createTable(schema.morningRoutineChecks);
+      },
+      from2To3: (m, schema) async {
+        await m.createTable(schema.appSettings);
       },
     ),
   );

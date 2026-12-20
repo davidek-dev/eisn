@@ -1,5 +1,6 @@
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/icons.dart';
+import 'package:eisn/core/design/navigation_bar.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/exercises/presentation/exercise_detail_screen.dart';
@@ -8,6 +9,9 @@ import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/presentation/week_screen.dart';
+import 'package:eisn/features/settings/data/settings_repository.dart';
+import 'package:eisn/features/settings/presentation/settings_screen.dart';
 import 'package:eisn/features/shell/app_router.dart';
 import 'package:eisn/features/shell/placeholder_screen.dart';
 import 'package:eisn/features/shell/section.dart';
@@ -20,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import '../exercises/test_catalog.dart';
 import '../plan/fake_training_session_repository.dart';
 import '../plan/test_plan_settings.dart';
+import '../settings/fake_settings_repository.dart';
 
 late GoRouter _router;
 
@@ -49,6 +54,7 @@ Future<void> _pump(
         morningRoutineRepositoryProvider.overrideWithValue(
           FakeMorningRoutineRepository(),
         ),
+        settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
       ],
       child: MaterialApp.router(
         theme: EisnTheme.light(),
@@ -72,6 +78,41 @@ void main() {
 
     expect(_location, '/plan');
     expect(find.text('today'), findsOneWidget);
+  });
+
+  group('settings', () {
+    testWidgets('are reachable in a release build, without the gallery', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester);
+      expect(find.text('component gallery'), findsNothing);
+
+      // The avatar on the plan tab, spoken as "settings".
+      expect(find.bySemanticsLabel('settings'), findsOneWidget);
+      expect(
+        tester.getSize(find.bySemanticsLabel('settings')).shortestSide,
+        greaterThanOrEqualTo(48),
+      );
+      await tester.tap(_icon(EisnIcons.account));
+      await tester.pumpAndSettle();
+
+      expect(_location, settingsPath);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      // Outside the shell: no navigation bar.
+      expect(find.byType(EisnNavigationBar), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('open from a deep link and go back to plan', (tester) async {
+      await _pump(tester, location: settingsPath);
+      expect(find.byType(SettingsScreen), findsOneWidget);
+
+      _router.go('/plan');
+      await tester.pumpAndSettle();
+
+      expect(find.text('today'), findsOneWidget);
+    });
   });
 
   testWidgets('every nav item goes to its route', (tester) async {
@@ -164,7 +205,11 @@ void main() {
     await _pump(tester, showGallery: true);
 
     // The button follows the content, which may run past the screen.
-    await tester.scrollUntilVisible(find.text('component gallery'), 200);
+    await tester.scrollUntilVisible(
+      find.text('component gallery'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('component gallery'));
     await tester.pumpAndSettle();
@@ -215,7 +260,11 @@ void main() {
       await _pump(tester, now: DateTime(2026, 12, 18, 9));
       expect(_location, '/plan');
 
-      await tester.tap(find.byType(EisnIconButton).first);
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is EisnIconButton && w.label == 'show cat-cow',
+        ),
+      );
       await tester.pumpAndSettle();
       expect(_location, '/strength/cat_cow');
       expect(find.byType(ExerciseDetailScreen), findsOneWidget);
@@ -225,5 +274,25 @@ void main() {
       expect(_location, '/plan');
       expect(find.text('today'), findsOneWidget);
     });
+  });
+
+  testWidgets('the today view opens the week view inside the shell', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(find.text('this week'));
+    await tester.pumpAndSettle();
+
+    expect(_location, '/plan/week');
+    expect(find.byType(WeekScreen), findsOneWidget);
+    // The navigation bar stays.
+    expect(_icon(Section.run.icon), findsOneWidget);
+
+    await tester.tap(find.text('back to today'));
+    await tester.pumpAndSettle();
+
+    expect(_location, '/plan');
+    expect(find.byType(WeekScreen), findsNothing);
   });
 }

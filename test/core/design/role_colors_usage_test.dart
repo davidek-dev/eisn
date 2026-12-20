@@ -13,10 +13,15 @@ void main() {
   const definedIn = {
     'lib/core/design/tokens.dart',
     'lib/core/design/theme.dart',
+    'lib/core/design/palette.dart',
   };
 
   /// Files checked by hand to use the role colours for graphics only.
-  const reviewed = <String>{};
+  const reviewed = <String>{
+    // Dots with a caption beside them, no text on the fill.
+    'lib/features/settings/presentation/palette_swatches.dart',
+    'lib/features/settings/presentation/theme_preview.dart',
+  };
 
   final roleColor = RegExp(
     r'\.(secondary|tertiary|onSecondary|onTertiary)\b'

@@ -54,11 +54,9 @@ class EisnIconData {
 /// Phosphor Light (MIT, Phosphor Icons) and Hugeicons stroke rounded (MIT,
 /// Halal Labs), picked per section by the owner. Hugeicons are drawn at a
 /// stroke of 1.0 instead of their default 1.5, to match the thin Phosphor
-/// Light lines (about 1.1 units at 24).
-///
-/// Later: an account or settings entry will use the Material Symbols
-/// `person` icon at weight 200, optical size 40 (Apache-2.0). Add it here
-/// the same way when that entry exists.
+/// Light lines (about 1.1 units at 24). The account entry uses the
+/// Material Symbols `person` icon at weight 200, optical size 40
+/// (Apache-2.0, Google).
 abstract final class EisnIcons {
   /// Hugeicons `calendar-03`.
   static const EisnIconData plan = EisnIconData(
@@ -97,6 +95,16 @@ abstract final class EisnIcons {
     'body',
     IconPaths.body,
     style: EisnIconStyle.fill,
+  );
+
+  /// Material Symbols Outlined `person`, weight 200, optical size 40. The
+  /// owner's avatar: the entry to settings.
+  static const EisnIconData account = EisnIconData(
+    'account',
+    IconPaths.person,
+    style: EisnIconStyle.fill,
+    // The figure sits inside a wide margin of its 40 px grid.
+    scale: 1.25,
   );
 }
 

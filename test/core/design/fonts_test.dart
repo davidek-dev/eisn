@@ -31,4 +31,13 @@ void main() {
     expect(text, contains('MIT License'));
     expect(text, contains('Copyright (c) 2024 Halal Labs'));
   });
+
+  test(
+    'registers the Apache-2.0 license of the Material Symbols icon',
+    () async {
+      final text = await licenseOf('Material Symbols');
+      expect(text, contains('Apache License'));
+      expect(text, contains('Version 2.0'));
+    },
+  );
 }

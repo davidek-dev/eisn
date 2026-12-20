@@ -23,11 +23,21 @@ import 'today_view_model.dart';
 ///
 /// Scrolls, and pads its end by the height of the floating navigation bar
 /// (reported by the scaffold as bottom padding) so the last row is never
-/// hidden under the glass. [footer] is shown after the content.
+/// hidden under the glass. [footer] is shown after the content;
+/// [headerAction] sits at the end of the header line, beside the wordmark.
 class TodayScreen extends ConsumerStatefulWidget {
-  const TodayScreen({super.key, this.footer});
+  const TodayScreen({
+    super.key,
+    this.footer,
+    this.headerAction,
+    this.onOpenWeek,
+  });
 
   final Widget? footer;
+  final Widget? headerAction;
+
+  /// Opens the week view. The entry point is hidden when null.
+  final VoidCallback? onOpenWeek;
 
   @override
   ConsumerState<TodayScreen> createState() => _TodayScreenState();
@@ -66,7 +76,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Space.l + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
-        const Align(alignment: Alignment.centerLeft, child: Wordmark()),
+        Row(children: [const Wordmark(), const Spacer(), ?widget.headerAction]),
         const SizedBox(height: Space.xxl),
         Text(l10n.todayTitle, style: text.headlineMedium),
         // A reload keeps the previous content on screen, so the list never
@@ -88,6 +98,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             AsyncValue(:final value?) => _TodayContent(
               key: const ValueKey('content'),
               state: value,
+              onOpenWeek: widget.onOpenWeek,
             ),
             _ => const _TodaySkeleton(key: ValueKey('loading')),
           },
@@ -141,9 +152,10 @@ class _TodaySkeleton extends StatelessWidget {
 }
 
 class _TodayContent extends ConsumerWidget {
-  const _TodayContent({required this.state, super.key});
+  const _TodayContent({required this.state, this.onOpenWeek, super.key});
 
   final TodayState state;
+  final VoidCallback? onOpenWeek;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -160,6 +172,16 @@ class _TodayContent extends ConsumerWidget {
           DateFormat.MMMMEEEEd().format(state.date).toLowerCase(),
           style: text.bodyMedium,
         ),
+        if (onOpenWeek case final onOpenWeek?)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: EisnButton(
+              label: l10n.planWeekOpen,
+              variant: EisnButtonVariant.text,
+              size: EisnButtonSize.small,
+              onPressed: onOpenWeek,
+            ),
+          ),
         const SizedBox(height: Space.l),
         if (plan.isRestDay)
           EisnCard(

@@ -2,11 +2,13 @@ import 'package:eisn/app.dart';
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/icons.dart';
 import 'package:eisn/core/design/navigation_bar.dart';
+import 'package:eisn/core/design/palette.dart';
 import 'package:eisn/core/design/tokens.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:eisn/features/shell/presentation/startup_providers.dart';
 import 'package:eisn/features/shell/shell_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,22 +17,28 @@ import 'package:material_ui/material_ui.dart';
 
 import 'features/plan/fake_training_session_repository.dart';
 import 'features/plan/test_plan_settings.dart';
+import 'features/settings/fake_settings_repository.dart';
 
-Widget _app({DateTime? now}) => ProviderScope(
-  overrides: [
-    planSettingsProvider.overrideWithValue(testPlanSettings),
-    if (now != null) nowProvider.overrideWithValue(now),
-    morningRoutineRepositoryProvider.overrideWithValue(
-      FakeMorningRoutineRepository(),
-    ),
-    // The real tasks open the on-disk database.
-    preloadTasksProvider.overrideWithValue(const []),
-    trainingSessionRepositoryProvider.overrideWithValue(
-      FakeTrainingSessionRepository(),
-    ),
-  ],
-  child: const EisnApp(),
-);
+Widget _app({DateTime? now, AccentPalette palette = Palettes.coral}) =>
+    ProviderScope(
+      key: ValueKey(palette.id),
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(
+          FakeSettingsRepository(palette),
+        ),
+        planSettingsProvider.overrideWithValue(testPlanSettings),
+        if (now != null) nowProvider.overrideWithValue(now),
+        morningRoutineRepositoryProvider.overrideWithValue(
+          FakeMorningRoutineRepository(),
+        ),
+        // The real tasks open the on-disk database.
+        preloadTasksProvider.overrideWithValue(const []),
+        trainingSessionRepositoryProvider.overrideWithValue(
+          FakeTrainingSessionRepository(),
+        ),
+      ],
+      child: const EisnApp(),
+    );
 
 Finder _icon(EisnIconData icon) =>
     find.byWidgetPredicate((w) => w is EisnIcon && w.icon == icon);
@@ -89,6 +97,24 @@ void main() {
             ? EisnColors.darkAccent
             : EisnColors.lightAccent,
       );
+    }
+    tester.platformDispatcher.clearPlatformBrightnessTestValue();
+  });
+
+  testWidgets('draws the app in the stored theme', (tester) async {
+    for (final palette in Palettes.all) {
+      for (final brightness in Brightness.values) {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        await tester.pumpWidget(_app(palette: palette));
+        await tester.pumpAndSettle();
+
+        final context = tester.element(find.byType(ShellScaffold));
+        final scheme = Theme.of(context).colorScheme;
+        final roles = palette.of(brightness);
+        expect(scheme.primary, roles.accent, reason: palette.id);
+        expect(scheme.secondary, roles.secondary, reason: palette.id);
+        expect(scheme.tertiary, roles.tertiary, reason: palette.id);
+      }
     }
     tester.platformDispatcher.clearPlatformBrightnessTestValue();
   });
