@@ -97,7 +97,8 @@ class _StartupGateState extends ConsumerState<StartupGate>
       // The cross-fade is the one animation kept under reduced motion.
       final fade = reduced ? Motion.fast : Motion.startupFade;
       final hold = reduced || _skipped || _waited
-          ? Duration.zero : Motion.startupHold;
+          ? Duration.zero
+          : Motion.startupHold;
       _fade.duration = hold + fade;
       // Rebuild so the opacity below follows the new hold share.
       setState(() {

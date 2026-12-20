@@ -100,9 +100,9 @@ List<PreloadTask> preloadTasks(Ref ref) {
         ),
       ]) {
         TextPainter(
-          text: TextSpan(text: '0123456789 eisn.', style: style),
-          textDirection: TextDirection.ltr,
-        )
+            text: TextSpan(text: '0123456789 eisn.', style: style),
+            textDirection: TextDirection.ltr,
+          )
           ..layout()
           ..dispose();
       }
