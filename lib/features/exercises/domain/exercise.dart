@@ -91,6 +91,7 @@ final class Exercise {
     required List<String> cues,
     required this.dosage,
     List<String> contraindications = const [],
+    this.advancedDose = false,
   }) : cues = List.unmodifiable(cues),
        contraindications = List.unmodifiable(contraindications) {
     _requireText(id, 'id');
@@ -121,6 +122,10 @@ final class Exercise {
 
   /// Situations in which to skip or stop the exercise. May be empty.
   final List<String> contraindications;
+
+  /// Whether the default [dosage] is the dose of an advanced phase of the
+  /// plan, not a starting dose. The detail screen then says so.
+  final bool advancedDose;
 }
 
 /// The full exercise library, in content order, with unique ids.

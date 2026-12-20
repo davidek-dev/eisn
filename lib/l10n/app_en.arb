@@ -1026,9 +1026,9 @@
   "@strengthPainNote": {
     "description": "Note on every exercise detail screen that explains the pain traffic light tiers, also under the contraindications banner."
   },
-  "strengthAdvancedDoseNote": "This dose is from the power phase of the plan (week 13). Start lower if you have not built up to it.",
+  "strengthAdvancedDoseNote": "This is an advanced dose, not a starting dose. Start lower if you have not built up to it.",
   "@strengthAdvancedDoseNote": {
-    "description": "Note on the pogo jumps detail screen: its default dose is an advanced-phase dose."
+    "description": "Note on the detail screen of an exercise whose default dose is an advanced-phase dose, such as pogo jumps."
   },
   "strengthNotFoundTitle": "exercise not found",
   "@strengthNotFoundTitle": {

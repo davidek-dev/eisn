@@ -37,6 +37,14 @@ Rules for this folder:
 | Accent colour candidates (Sanzo Wada) | [`colour-wada.md`](colour-wada.md) |
 | Flutter architecture guide | official Dart and Flutter agent plugin, skill `flutter-apply-architecture-best-practices` |
 
+## Which plan wins
+
+`mk.py` is the current running-only plan. `gen.py` (with `sessions.py`) is
+the superseded triathlon masterplan. When they disagree, the newest plan
+(`mk.py`) wins. Content that exists only in `gen.py`, such as pogo jumps,
+does not conflict with `mk.py`; it is kept as library content and marked
+where it is not a starting dose.
+
 ## Adding a source
 
 1. Write a short Markdown summary in this folder: what it says, which

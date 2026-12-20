@@ -9,11 +9,6 @@ import '../domain/exercise.dart';
 import 'catalog_labels.dart';
 import 'exercise_detail_view_model.dart';
 
-/// Exercises whose default dose is one of an advanced phase of the plan,
-/// not a starting dose. Pogo jumps 3 x 20 is the week 13 power-phase dose
-/// (`docs/sources/exercises.md`).
-const _advancedDoseIds = {'pogo_jumps'};
-
 /// One exercise: what it works, how to do it, its default dose and when to
 /// skip it. An id the library does not know shows an empty state.
 class ExerciseDetailScreen extends ConsumerWidget {
@@ -110,7 +105,7 @@ class _Content extends StatelessWidget {
             ),
           ),
         ),
-        if (_advancedDoseIds.contains(exercise.id)) ...[
+        if (exercise.advancedDose) ...[
           const SizedBox(height: Space.s),
           Text(l10n.strengthAdvancedDoseNote, style: text.bodyMedium),
         ],
