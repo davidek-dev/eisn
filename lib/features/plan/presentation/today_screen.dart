@@ -19,11 +19,18 @@ import 'today_view_model.dart';
 ///
 /// Scrolls, and pads its end by the height of the floating navigation bar
 /// (reported by the scaffold as bottom padding) so the last row is never
-/// hidden under the glass. [footer] is shown after the content.
+/// hidden under the glass. [footer] is shown after the content;
+/// [headerAction] sits at the end of the header line, beside the wordmark.
 class TodayScreen extends ConsumerStatefulWidget {
-  const TodayScreen({super.key, this.footer, this.onOpenWeek});
+  const TodayScreen({
+    super.key,
+    this.footer,
+    this.headerAction,
+    this.onOpenWeek,
+  });
 
   final Widget? footer;
+  final Widget? headerAction;
 
   /// Opens the week view. The entry point is hidden when null.
   final VoidCallback? onOpenWeek;
@@ -65,7 +72,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Space.l + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
-        const Align(alignment: Alignment.centerLeft, child: Wordmark()),
+        Row(children: [const Wordmark(), const Spacer(), ?widget.headerAction]),
         const SizedBox(height: Space.xxl),
         Text(l10n.todayTitle, style: text.headlineMedium),
         // A reload keeps the previous content on screen, so the list never

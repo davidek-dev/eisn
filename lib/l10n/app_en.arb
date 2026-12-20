@@ -872,6 +872,82 @@
       }
     }
   },
+  "settingsOpen": "settings",
+  "@settingsOpen": {
+    "description": "Spoken label of the avatar button on the plan tab that opens the settings screen."
+  },
+  "settingsTitle": "settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen."
+  },
+  "settingsThemeTitle": "colour theme",
+  "@settingsThemeTitle": {
+    "description": "Heading of the list of colour themes on the settings screen."
+  },
+  "settingsThemeHint": "The theme applies at once and stays on this device.",
+  "@settingsThemeHint": {
+    "description": "Note under the colour theme heading: choosing applies immediately and is stored on the device."
+  },
+  "settingsThemeListLabel": "colour themes",
+  "@settingsThemeListLabel": {
+    "description": "Spoken label of the group of colour theme options."
+  },
+  "settingsLoadError": "The setting could not be loaded.",
+  "@settingsLoadError": {
+    "description": "Shown on the settings screen when the stored colour theme cannot be read."
+  },
+  "settingsPreviewTitle": "preview",
+  "@settingsPreviewTitle": {
+    "description": "Heading of the live preview card on the settings screen."
+  },
+  "settingsPreviewAction": "primary action",
+  "@settingsPreviewAction": {
+    "description": "Label of the sample button in the colour theme preview."
+  },
+  "settingsPreviewProgress": "sample progress",
+  "@settingsPreviewProgress": {
+    "description": "Spoken label of the sample progress bar in the colour theme preview."
+  },
+  "settingsPreviewAccent": "accent",
+  "@settingsPreviewAccent": {
+    "description": "Caption under the accent colour swatch in the preview."
+  },
+  "settingsPreviewSecondary": "secondary",
+  "@settingsPreviewSecondary": {
+    "description": "Caption under the secondary colour swatch in the preview."
+  },
+  "settingsPreviewTertiary": "tertiary",
+  "@settingsPreviewTertiary": {
+    "description": "Caption under the tertiary colour swatch in the preview."
+  },
+  "settingsThemeNameCoral": "coral",
+  "@settingsThemeNameCoral": {
+    "description": "Name of the coral colour theme."
+  },
+  "settingsThemeNameSpinel": "spinel",
+  "@settingsThemeNameSpinel": {
+    "description": "Name of the spinel colour theme."
+  },
+  "settingsThemeNameLaelia": "laelia",
+  "@settingsThemeNameLaelia": {
+    "description": "Name of the laelia colour theme."
+  },
+  "settingsThemeNameBenzol": "benzol",
+  "@settingsThemeNameBenzol": {
+    "description": "Name of the benzol colour theme."
+  },
+  "settingsThemeNameSea": "sea",
+  "@settingsThemeNameSea": {
+    "description": "Name of the sea colour theme."
+  },
+  "settingsThemeNameOlympic": "olympic",
+  "@settingsThemeNameOlympic": {
+    "description": "Name of the olympic colour theme."
+  },
+  "settingsThemeNameApricot": "apricot",
+  "@settingsThemeNameApricot": {
+    "description": "Name of the apricot colour theme."
+  },
   "planWeekOpen": "this week",
   "@planWeekOpen": {
     "description": "Button on the today view that opens the week view."

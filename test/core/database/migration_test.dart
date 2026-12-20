@@ -5,6 +5,7 @@ import 'package:eisn/core/database/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app_database/generated/schema.dart';
+import 'app_database/generated/schema_v2.dart' as v2;
 
 /// Checks the database against the schema snapshots in `drift_schemas/`.
 ///
@@ -35,6 +36,31 @@ void main() {
     addTearDown(db.close);
 
     await verifier.migrateAndValidate(db, 1);
+  });
+
+  test('a database at the v2 snapshot validates against the code', () async {
+    final schema = await verifier.schemaAt(2);
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 2);
+  });
+
+  test('v2 to v3 adds the settings table and keeps existing rows', () async {
+    final schema = await verifier.schemaAt(2);
+    final oldDb = v2.DatabaseAtV2(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO morning_routine_checks (day, exercise) '
+      "VALUES ('2026-12-20', 'plank')",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 3);
+
+    expect(await db.select(db.morningRoutineChecks).get(), hasLength(1));
+    expect(await db.select(db.appSettings).get(), isEmpty);
   });
 
   test('a fresh install creates the latest schema', () async {

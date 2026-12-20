@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'palette.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
@@ -9,28 +10,30 @@ import 'typography.dart';
 /// is reserved for numbers and accents and lives in [NumberTheme], never in
 /// the [TextTheme].
 abstract final class EisnTheme {
-  static ThemeData dark() => _build(
+  /// The dark theme in the colours of [palette] (coral by default).
+  static ThemeData dark([AccentPalette palette = Palettes.coral]) => _build(
     brightness: Brightness.dark,
     background: EisnColors.darkBackground,
     surface: EisnColors.darkSurface,
     foreground: EisnColors.darkForeground,
     muted: EisnColors.darkMuted,
     dim: EisnColors.darkDim,
-    accent: EisnColors.darkAccent,
-    secondary: EisnColors.darkSecondary,
-    tertiary: EisnColors.darkTertiary,
+    accent: palette.dark.accent,
+    secondary: palette.dark.secondary,
+    tertiary: palette.dark.tertiary,
   );
 
-  static ThemeData light() => _build(
+  /// The light theme in the colours of [palette] (coral by default).
+  static ThemeData light([AccentPalette palette = Palettes.coral]) => _build(
     brightness: Brightness.light,
     background: EisnColors.lightBackground,
     surface: EisnColors.lightSurface,
     foreground: EisnColors.lightForeground,
     muted: EisnColors.lightMuted,
     dim: EisnColors.lightDim,
-    accent: EisnColors.lightAccent,
-    secondary: EisnColors.lightSecondary,
-    tertiary: EisnColors.lightTertiary,
+    accent: palette.light.accent,
+    secondary: palette.light.secondary,
+    tertiary: palette.light.tertiary,
   );
 
   static ThemeData _build({
