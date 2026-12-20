@@ -104,6 +104,37 @@ the longest previous session; 8 is +33 %, 14 is +17 %.
   and the single-session 10 % threshold (+33 %, +50 %). It stays under the
   30 % weekly signal only for total time in the block (+12 %).
 
+## After a skipped run (EIS-66)
+
+The owner can skip a run. The plan then chooses between three options.
+Only two are used.
+
+- **Raise the volume to make up the run: never.** No source supports
+  making up a missed session. It would add a larger session on top of the
+  plan, which is the spike Frandsen 2025 links to overuse injuries, and it
+  would break the +10 % weekly limit (OD-11) on top of that.
+- **Repeat the skipped session on the next run day** (every later run
+  moves back by one run). This is the default. A skipped run was not done,
+  so counting it as done would let the plan jump ahead of what the body
+  has actually carried. This is the "repeat after missed sessions" idea of
+  the plan rules, applied per session. No trial tests it; it is the
+  conservative reading of the sources above.
+- **Carry on unchanged**, only when the next session is at most 10 %
+  longer (run time) than the longest run actually done in the last 30
+  days. This is the single-session threshold of Frandsen 2025 (OD-2),
+  applied to the decision instead of enforced on the whole plan. With no
+  run done in the last 30 days there is nothing to compare with, so the
+  session is repeated.
+
+The 10 % and 30 days are the numbers of Frandsen 2025 (distance in
+experienced runners, here applied to run time in a run/walk restart, an
+extrapolation as in OD-2). Neither OD-1 nor OD-2 is enforced on the plan
+itself: only the decision after a skip uses the threshold. Because the
+reference tables themselves step up by more than 10 % (+33 %, +50 %),
+"carry on" is rare; "repeat" is the usual outcome.
+
+Code: `generateRunWalkPlan(skipped: ...)` in `run_walk_plan.dart`.
+
 ## Agreement with code
 
 | Item | Code | Agrees? |

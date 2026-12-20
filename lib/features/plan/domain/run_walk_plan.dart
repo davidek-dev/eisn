@@ -136,22 +136,55 @@ final class RunWalkSession {
   String toString() => 'RunWalkSession(${kind.name}, $interval)';
 }
 
+/// What the plan does after a skipped run. Never raises the volume: no
+/// source supports making up a missed run, and it would break the single
+/// session limit (OD-2) and the weekly limit (OD-11). See
+/// `docs/sources/weekly-volume.md`, "After a skipped run".
+enum SkipAdaptation {
+  /// The skipped session is repeated on the next run day. Every later run
+  /// moves back by one run.
+  repeat,
+
+  /// The plan carries on unchanged: the skipped session is dropped and the
+  /// next run day gets the session after it. Only when that session is not
+  /// more than [skipCarryOnPercent] % longer than the longest run of the
+  /// last [recentRunDays] days.
+  carryOn,
+}
+
+/// Window for "the longest run of the last 30 days" (Frandsen 2025).
+const int recentRunDays = 30;
+
+/// A session may be at most 10 % longer than the longest recent run
+/// (Frandsen 2025, `docs/sources/weekly-volume.md`).
+const int skipCarryOnPercent = 10;
+
 /// One day of the plan: a run, or a rest day when [session] is null.
 final class RunWalkDay {
-  const RunWalkDay(this.date, [this.session]);
+  const RunWalkDay(this.date, [this.session, this.skip]);
 
   /// The calendar day.
   final PlanDate date;
+
+  /// The run of the day. On a skipped day this is the session that was
+  /// skipped.
   final RunWalkSession? session;
+
+  /// How the plan adapted after this run was skipped, or null when the day
+  /// was not skipped.
+  final SkipAdaptation? skip;
 
   bool get isRestDay => session == null;
 
   @override
   bool operator ==(Object other) =>
-      other is RunWalkDay && other.date == date && other.session == session;
+      other is RunWalkDay &&
+      other.date == date &&
+      other.session == session &&
+      other.skip == skip;
 
   @override
-  int get hashCode => Object.hash(date, session);
+  int get hashCode => Object.hash(date, session, skip);
 
   @override
   String toString() =>
@@ -179,6 +212,13 @@ const Set<int> referenceRunDays = {
 /// break the alternation. Each run takes the next entry of
 /// [mainProgression] or [easyProgression].
 ///
+/// [skipped] holds the run days the owner skipped. A skipped run is not
+/// done, so by default the session is repeated on the next run day
+/// ([SkipAdaptation.repeat]). Only when the next session is at most 10 %
+/// longer (run time) than the longest run done in the last 30 days does the
+/// plan carry on ([SkipAdaptation.carryOn]). Skipped days that are not run
+/// days are ignored. Never raises the volume to make up a skipped run.
+///
 /// [start] and [end] are calendar dates. Build them from the clock with
 /// [PlanDate.fromLocal], which reads the local day even from a UTC time.
 ///
@@ -190,30 +230,53 @@ List<RunWalkDay> generateRunWalkPlan({
   List<RunWalkInterval> mainProgression = mainRunProgression,
   List<RunWalkInterval> easyProgression = easyRunProgression,
   Set<int> runDays = referenceRunDays,
+  Set<PlanDate> skipped = const {},
 }) {
   final days = <RunWalkDay>[];
   var mainIndex = 0;
   var easyIndex = 0;
   var nextIsMain = true;
+  // Run time in seconds of every run done, by date.
+  final done = <(PlanDate, int)>[];
   for (var date = start; !date.isAfter(end); date = date.addDays(1)) {
     if (!runDays.contains(date.weekday)) {
       days.add(RunWalkDay(date));
       continue;
     }
-    final RunWalkSession session;
-    if (nextIsMain) {
-      session = RunWalkSession(
-        kind: RunWalkKind.main,
-        interval: _take(mainProgression, mainIndex++, 'main', date),
-      );
+    final session = nextIsMain
+        ? RunWalkSession(
+            kind: RunWalkKind.main,
+            interval: _take(mainProgression, mainIndex, 'main', date),
+          )
+        : RunWalkSession(
+            kind: RunWalkKind.easy,
+            interval: _take(easyProgression, easyIndex, 'easy', date),
+          );
+    var advance = true;
+    SkipAdaptation? skip;
+    if (skipped.contains(date)) {
+      final next = nextIsMain
+          ? _peek(easyProgression, easyIndex)
+          : _peek(mainProgression, mainIndex);
+      final longest = _longestRecent(done, date);
+      final carryOn =
+          next != null &&
+          next.repeats * next.runSeconds * 100 <=
+              longest * (100 + skipCarryOnPercent);
+      skip = carryOn ? SkipAdaptation.carryOn : SkipAdaptation.repeat;
+      advance = carryOn;
     } else {
-      session = RunWalkSession(
-        kind: RunWalkKind.easy,
-        interval: _take(easyProgression, easyIndex++, 'easy', date),
-      );
+      done.add((date, session.interval.repeats * session.interval.runSeconds));
     }
-    nextIsMain = !nextIsMain;
-    days.add(RunWalkDay(date, session));
+    if (advance) {
+      if (nextIsMain) {
+        mainIndex++;
+      } else {
+        easyIndex++;
+      }
+      nextIsMain = !nextIsMain;
+    }
+    days.add(RunWalkDay(date, session, skip));
   }
   return List.unmodifiable(days);
 }
@@ -232,4 +295,19 @@ RunWalkInterval _take(
     );
   }
   return progression[index];
+}
+
+/// The interval at [index], or null when the table has no such entry.
+RunWalkInterval? _peek(List<RunWalkInterval> progression, int index) =>
+    index < progression.length ? progression[index] : null;
+
+/// Longest run time in seconds among the runs done in the [recentRunDays]
+/// days up to [date], or 0 when there is none.
+int _longestRecent(List<(PlanDate, int)> done, PlanDate date) {
+  final from = date.addDays(-recentRunDays);
+  var longest = 0;
+  for (final (day, seconds) in done) {
+    if (!day.isBefore(from) && seconds > longest) longest = seconds;
+  }
+  return longest;
 }

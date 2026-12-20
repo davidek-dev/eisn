@@ -19,6 +19,7 @@ linked topic files.
 | OD-10 | Missing contraindications in the exercise library |
 | OD-11 | The +10 % weekly safety limit itself |
 | OD-12 | Morning routine days with 5 run days |
+| OD-13 | Adapting the plan after a skipped run |
 
 ## OD-1: week-over-week run volume
 
@@ -204,3 +205,19 @@ linked topic files.
   allow 3)? Should the day before a main run stay free? Should the
   `gen.py` short Saturday activation (`mr_short`) come back?
 - **Impact:** `morningRoutineDays` only.
+
+## OD-13: adapting the plan after a skipped run
+
+- **Current rule (EIS-66):** a skipped run repeats on the next run day,
+  or the plan carries on when the next session is at most 10 % longer
+  than the longest run done in the last 30 days. The plan never raises
+  volume to make up a run.
+- **Evidence:** only the single-session spike (Frandsen 2025). No source
+  on how to resume after missed sessions. A rule that only repeats the
+  session is the most conservative reading.
+  [`weekly-volume.md`](weekly-volume.md)
+- **Open:** how long a break must be before the plan steps back more than
+  one session (for example after a week without runs); whether skipped
+  sessions on a deload week should be handled differently; the strength
+  and morning routine are not adapted. A longer break needs a source.
+- **Impact:** `generateRunWalkPlan` and callers only.

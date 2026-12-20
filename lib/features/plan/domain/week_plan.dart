@@ -91,15 +91,22 @@ final class WeekPlan {
 }
 
 /// The week that contains [day], Monday to Sunday.
-WeekPlan weekPlanFor(PlanDate day, PlanSettings settings) {
+///
+/// [skipped] holds the run days the owner skipped, see `generateRunWalkPlan`.
+WeekPlan weekPlanFor(
+  PlanDate day,
+  PlanSettings settings, {
+  Set<PlanDate> skipped = const {},
+}) {
   final monday = day.addDays(1 - day.weekday);
   return WeekPlan(
     monday: monday,
     weekIndex: planWeekIndex(monday, week1Monday: settings.week1Monday),
-    days: dayPlansForWeek(monday, settings),
+    days: dayPlansForWeek(monday, settings, skipped: skipped),
     previousPlannedMinutes: dayPlansForWeek(
       monday.addDays(-7),
       settings,
+      skipped: skipped,
     ).fold(0, (sum, day) => sum + (day.runWalk?.totalMinutes ?? 0)),
   );
 }
