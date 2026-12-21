@@ -8,6 +8,7 @@ import 'app_database/generated/schema.dart';
 import 'app_database/generated/schema_v2.dart' as v2;
 import 'app_database/generated/schema_v3.dart' as v3;
 import 'app_database/generated/schema_v4.dart' as v4;
+import 'app_database/generated/schema_v5.dart' as v5;
 
 /// Checks the database against the schema snapshots in `drift_schemas/`.
 ///
@@ -97,6 +98,24 @@ void main() {
 
     expect(await db.select(db.trainingSessions).get(), hasLength(1));
     expect(await db.select(db.calendarEvents).get(), isEmpty);
+  });
+
+  test('v5 to v6 adds the run tables and keeps calendar events', () async {
+    final schema = await verifier.schemaAt(5);
+    final oldDb = v5.DatabaseAtV5(schema.newConnection());
+    await oldDb.customStatement(
+      'INSERT INTO calendar_events (key, event_id, calendar_id, content_hash) '
+      "VALUES ('2026-12-20:run', 'e1', 'c1', 'h')",
+    );
+    await oldDb.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+    await verifier.migrateAndValidate(db, 6);
+
+    expect(await db.select(db.calendarEvents).get(), hasLength(1));
+    expect(await db.select(db.runRecords).get(), isEmpty);
+    expect(await db.select(db.runRoutePoints).get(), isEmpty);
   });
 
   test('a fresh install creates the latest schema', () async {

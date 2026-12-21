@@ -231,9 +231,22 @@ class RunSession {
             fix.time.difference(prevJump.time) <= maxJumpGap &&
             _plausible(prevJump, fix);
         final rejects = consistent ? speedRejects + 1 : 1;
+        final giveUp = rejects >= maxSpeedRejects;
+        // The anchor is the outlier: remove it from the route and take its
+        // step out of the distance, so the stored route has no stray fix
+        // (EIS-94).
+        final anchorStep = route.length - 1 > stretchStart
+            ? route[route.length - 2].distanceTo(route.last)
+            : 0.0;
         next = next._copy(
-          speedRejects: rejects >= maxSpeedRejects ? 0 : rejects,
-          newStretch: rejects >= maxSpeedRejects ? true : newStretch,
+          route: giveUp && route.isNotEmpty
+              ? route.sublist(0, route.length - 1)
+              : null,
+          distanceMeters: giveUp
+              ? math.max(0.0, distanceMeters - anchorStep)
+              : null,
+          speedRejects: giveUp ? 0 : rejects,
+          newStretch: giveUp ? true : newStretch,
           lastJump: fix,
         );
       case _Verdict.drop:

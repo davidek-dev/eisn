@@ -266,6 +266,7 @@ void main() {
         s = s.addFix(at(i * 10.0, i * 5), sec(i * 5));
       }
       expect(s.distanceMeters, 0); // 3 jumps rejected, anchor dropped
+      expect(s.route, isEmpty); // and removed from the route (EIS-94)
       s = s.addFix(at(40, 20), sec(20));
       s = s.addFix(at(70, 30), sec(30));
       expect(s.distanceMeters, closeTo(30, 1));
@@ -280,6 +281,27 @@ void main() {
       s = s.addFix(at(330, 245), sec(245));
       s = s.addFix(at(360, 255), sec(255));
       expect(s.distanceMeters, closeTo(60, 1));
+    });
+
+    test('a dropped anchor leaves the route and its step the distance', () {
+      var s = running().addFix(at(0, 0), sec(0));
+      s = s.addFix(at(10, 5), sec(5));
+      s = s.addFix(at(20, 10), sec(10));
+      // 50 m in 5 s is 10 m/s, below the speed limit: accepted as a good
+      // fix although it is an outlier.
+      s = s.addFix(at(70, 15), sec(15));
+      expect(s.route.length, 4);
+      expect(s.distanceMeters, closeTo(70, 1));
+      // The real track continues; three jumps in a row give the anchor up.
+      s = s.addFix(at(25, 16), sec(16));
+      s = s.addFix(at(27, 17), sec(17));
+      s = s.addFix(at(29, 18), sec(18));
+      expect(s.route.map((f) => f.time), [sec(0), sec(5), sec(10)]);
+      expect(s.distanceMeters, closeTo(20, 1));
+      s = s.addFix(at(40, 19), sec(19));
+      s = s.addFix(at(50, 20), sec(20));
+      expect(s.route.length, 5); // the new stretch starts at the 40 m fix
+      expect(s.distanceMeters, closeTo(30, 1));
     });
 
     test('a bad anchor is dropped even with sparse fixes', () {

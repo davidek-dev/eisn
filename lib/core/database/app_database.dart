@@ -110,6 +110,54 @@ class CalendarEvents extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// One finished GPS run (EIS-85). Health data: it stays on the device
+/// (ADR 0001). The summary stays when the route is deleted.
+@DataClassName('RunRecordRow')
+class RunRecords extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// The planned session this run belongs to, if it was started from one.
+  IntColumn get trainingSessionId =>
+      integer().nullable().references(TrainingSessions, #id)();
+
+  DateTimeColumn get startedAt => dateTime()();
+
+  DateTimeColumn get finishedAt => dateTime()();
+
+  /// Time spent moving, pauses excluded.
+  IntColumn get movingSeconds => integer()();
+
+  RealColumn get distanceMeters => real()();
+
+  /// Set when the user deleted the route. Null while the route is kept.
+  DateTimeColumn get routeDeletedAt => dateTime().nullable()();
+}
+
+/// The GPS fixes of one run, in order (EIS-85). Health data, local only.
+/// Deleting a run's route deletes its rows here.
+///
+/// `timeMs` is the fix time in milliseconds since the Unix epoch (UTC), as
+/// the platform reports it. `seq` counts from 0 in recording order.
+@DataClassName('RunRoutePointRow')
+class RunRoutePoints extends Table {
+  IntColumn get runId => integer().references(RunRecords, #id)();
+
+  IntColumn get seq => integer()();
+
+  RealColumn get latitude => real()();
+
+  RealColumn get longitude => real()();
+
+  IntColumn get timeMs => integer()();
+
+  RealColumn get accuracyMeters => real().nullable()();
+
+  RealColumn get altitudeMeters => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {runId, seq};
+}
+
 /// The single on-device database of eisn. (ADR 0001).
 ///
 /// Bump [schemaVersion] for every schema change, then run
@@ -121,6 +169,8 @@ class CalendarEvents extends Table {
     AppSettings,
     TrainingLogs,
     CalendarEvents,
+    RunRecords,
+    RunRoutePoints,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -131,7 +181,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'eisn'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -148,6 +198,10 @@ class AppDatabase extends _$AppDatabase {
       },
       from4To5: (m, schema) async {
         await m.createTable(schema.calendarEvents);
+      },
+      from5To6: (m, schema) async {
+        await m.createTable(schema.runRecords);
+        await m.createTable(schema.runRoutePoints);
       },
     ),
   );
