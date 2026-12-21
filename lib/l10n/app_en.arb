@@ -1994,30 +1994,6 @@
   "@guidedSummaryTitle": {
     "description": "Title of the summary at the end of a guided session."
   },
-  "guidedSummaryDuration": "{minutes} min",
-  "@guidedSummaryDuration": {
-    "description": "Duration of the finished session in minutes.",
-    "placeholders": {
-      "minutes": {
-        "type": "int",
-        "example": "14"
-      }
-    }
-  },
-  "guidedSummarySets": "{done} of {total} sets",
-  "@guidedSummarySets": {
-    "description": "How many sets were done out of all sets of the session.",
-    "placeholders": {
-      "done": {
-        "type": "int",
-        "example": "10"
-      },
-      "total": {
-        "type": "int",
-        "example": "12"
-      }
-    }
-  },
   "guidedSummaryClose": "close without logging",
   "@guidedSummaryClose": {
     "description": "Button on the summary that leaves without saving a log."
@@ -2029,5 +2005,27 @@
   "guidedLoadError": "the session could not be loaded.",
   "@guidedLoadError": {
     "description": "Shown when the guided screen fails to load."
+  },
+  "guidedSummaryDurationLabel": "duration",
+  "@guidedSummaryDurationLabel": {
+    "description": "Summary of a guided session: label of the time the session took."
+  },
+  "guidedSummarySetsLabel": "sets done",
+  "@guidedSummarySetsLabel": {
+    "description": "Summary of a guided session: label of how many sets were done."
+  },
+  "guidedUnitMinutes": "min",
+  "@guidedUnitMinutes": {
+    "description": "Short unit for minutes next to a number."
+  },
+  "guidedUnitOfTotal": "of {total}",
+  "@guidedUnitOfTotal": {
+    "description": "Unit after the number of sets done: out of how many sets in total.",
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
   }
 }

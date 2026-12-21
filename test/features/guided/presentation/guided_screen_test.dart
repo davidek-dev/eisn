@@ -220,8 +220,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('done'), findsWidgets);
-    expect(find.text('2 min'), findsOneWidget);
-    expect(find.text('1 of 28 sets'), findsOneWidget);
+    expect(find.bySemanticsLabel('duration, 2, min'), findsOneWidget);
+    expect(find.bySemanticsLabel('sets done, 1, of 28'), findsOneWidget);
     expect(find.text('how did it go?'), findsOneWidget);
 
     await tester.scrollUntilVisible(

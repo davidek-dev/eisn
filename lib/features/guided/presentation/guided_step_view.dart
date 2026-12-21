@@ -2,15 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/components/components.dart';
 import '../../../core/design/glyphs.dart';
-import '../../../core/design/icons.dart';
 import '../../../core/design/tokens.dart';
-import '../../../core/design/typography.dart';
+import '../../../core/widgets/live/live.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/guided_session.dart';
 import '../domain/guided_step.dart';
 import 'guided_glyphs.dart';
 import 'guided_labels.dart';
-import 'guided_timer_ring.dart';
 import 'guided_view_model.dart';
 
 /// The running step: what to do, the countdown or the reps, what comes
@@ -61,6 +59,8 @@ class GuidedStepView extends StatelessWidget {
         ? session.steps[session.index + 2]
         : null;
     final paused = !session.isRunning;
+    // A rest is named by its ring; the headline would repeat it.
+    final showHeadline = paused || step.kind != GuidedStepKind.rest;
 
     return PopScope(
       canPop: false,
@@ -114,8 +114,8 @@ class GuidedStepView extends StatelessWidget {
                           liveRegion: true,
                           child: Column(
                             children: [
-                              // A rest names itself in the headline.
-                              if (paused || step.kind != GuidedStepKind.rest)
+                              // A timed step names its kind in the ring.
+                              if (paused || !step.isTimed)
                                 Text(
                                   paused
                                       ? l10n.guidedPaused
@@ -123,14 +123,15 @@ class GuidedStepView extends StatelessWidget {
                                   style: text.labelLarge,
                                 ),
                               const SizedBox(height: Space.xs),
-                              Text(
-                                l10n.guidedStepTitle(
-                                  step,
-                                  following: following,
+                              if (showHeadline)
+                                Text(
+                                  l10n.guidedStepTitle(
+                                    step,
+                                    following: following,
+                                  ),
+                                  style: text.headlineMedium,
+                                  textAlign: TextAlign.center,
                                 ),
-                                style: text.headlineMedium,
-                                textAlign: TextAlign.center,
-                              ),
                               if (l10n.guidedStepDetail(step) case final detail?
                                   when detail.isNotEmpty)
                                 Text(
@@ -146,13 +147,19 @@ class GuidedStepView extends StatelessWidget {
                           figure,
                         ],
                         const SizedBox(height: Space.l),
-                        _Hero(state: state, step: step),
-                        const SizedBox(height: Space.l),
-                        Text(
-                          l10n.guidedNextText(following, afterThat),
-                          style: text.bodyMedium,
-                          textAlign: TextAlign.center,
+                        _Hero(
+                          state: state,
+                          step: step,
+                          next: l10n.guidedNextText(following, afterThat),
                         ),
+                        if (step.isTimed == false) ...[
+                          const SizedBox(height: Space.l),
+                          Text(
+                            l10n.guidedNextText(following, afterThat),
+                            style: text.bodyMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                         const SizedBox(height: Space.m),
                       ],
                     ),
@@ -171,60 +178,42 @@ class GuidedStepView extends StatelessWidget {
 
 /// The countdown ring of a timed step, or the reps of a counted set.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.state, required this.step});
+  const _Hero({required this.state, required this.step, required this.next});
 
   final GuidedState state;
   final GuidedStep step;
-
-  /// Largest ring, so it never fills a tablet.
-  static const double _maxRing = Space.xxxl * 3;
+  final String next;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final numbers = NumberTheme.of(context);
     final session = state.session;
     final secondsLeft = state.secondsLeft;
 
     if (secondsLeft == null) {
-      return Column(
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text('${step.reps}', style: numbers.display),
-          ),
-          Text(
-            l10n.guidedRepsText(step),
-            style: Theme.of(context).textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-        ],
+      return LiveNumber(
+        value: '${step.reps}',
+        label: l10n.guidedRepsText(step),
+        size: LiveNumberSize.hero,
+        alignment: CrossAxisAlignment.center,
       );
     }
-
-    final size = MediaQuery.sizeOf(context).width.clamp(0, _maxRing * 1.0);
-    return GuidedTimerRing(
+    return LiveBlockHeader(
+      title: l10n.guidedKind(step.kind),
+      remaining: _clock(secondsLeft),
       progress: session.progress(state.now),
-      remaining: session.remaining(state.now) ?? Duration.zero,
-      running: session.isRunning,
-      restartKey: (session.index, session.stepStart, session.isRunning),
-      reduceMotion: MediaQuery.disableAnimationsOf(context),
-      // Graphics only: work in the accent, rests in the secondary colour.
-      color: step.isWork ? scheme.primary : scheme.secondary,
-      size: size.toDouble() * 0.75,
+      next: next,
       semanticLabel: l10n.guidedSecondsLeft(secondsLeft),
-      child: Padding(
-        padding: const EdgeInsets.all(Space.l),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text('$secondsLeft', style: numbers.display),
-        ),
-      ),
     );
   }
+
+  /// `0:30`, or `1:05`.
+  static String _clock(int seconds) =>
+      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }
 
+/// The main action (done for a counted set, pause or resume for a timed
+/// step) with back and skip one tap below.
 class _Controls extends StatelessWidget {
   const _Controls({required this.session, required this.model});
 
@@ -234,22 +223,21 @@ class _Controls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final counted = !session.current.isTimed;
     final running = session.isRunning;
+    final pauseLabel = running ? l10n.guidedPause : l10n.guidedResume;
+    final pauseIcon = running ? EisnGlyphs.pause : EisnGlyphs.play;
+    final pause = running ? model.pause : model.resume;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (counted)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.m),
-            child: EisnButton(
-              label: l10n.guidedDone,
-              size: EisnButtonSize.large,
-              onPressed: running ? model.done : null,
-            ),
-          ),
+        LiveControls(
+          primaryLabel: counted ? l10n.guidedDone : pauseLabel,
+          primaryIcon: counted ? null : pauseIcon,
+          onPrimary: counted ? (running ? model.done : null) : pause,
+        ),
+        const SizedBox(height: Space.s),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
@@ -258,13 +246,14 @@ class _Controls extends StatelessWidget {
               label: l10n.guidedBack,
               onPressed: model.back,
             ),
-            _RoundButton(
-              icon: running ? GuidedGlyphs.pause : GuidedGlyphs.play,
-              label: running ? l10n.guidedPause : l10n.guidedResume,
-              filled: !counted,
-              color: scheme.onSurface,
-              onPressed: running ? model.pause : model.resume,
-            ),
+            // A counted set has no clock to stop, but the session can
+            // still be paused.
+            if (counted)
+              EisnIconButton(
+                icon: pauseIcon,
+                label: pauseLabel,
+                onPressed: pause,
+              ),
             EisnIconButton(
               icon: GuidedGlyphs.skipNext,
               label: l10n.guidedSkip,
@@ -273,61 +262,6 @@ class _Controls extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// The big pause and play button: a ring around the glyph, accent filled
-/// when it is the main action.
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.icon,
-    required this.label,
-    required this.filled,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final EisnIconData icon;
-  final String label;
-  final bool filled;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onPressed,
-      child: Material(
-        color: filled ? scheme.primary : Colors.transparent,
-        shape: CircleBorder(
-          side: filled
-              ? BorderSide.none
-              : BorderSide(
-                  color: scheme.outlineVariant,
-                  width: Sizes.controlStroke,
-                ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: SizedBox.square(
-            dimension: Space.xxl + Space.s,
-            child: Center(
-              child: EisnIcon(
-                icon,
-                color: filled ? scheme.onPrimary : color,
-                size: Sizes.icon,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

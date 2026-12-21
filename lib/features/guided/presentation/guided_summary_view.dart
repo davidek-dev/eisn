@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/design/components/components.dart';
 import '../../../core/design/glyphs.dart';
 import '../../../core/design/tokens.dart';
-import '../../../core/design/typography.dart';
+import '../../../core/widgets/live/live.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../plan/domain/training_log.dart';
 import '../../plan/presentation/training_log_sheet.dart';
@@ -54,8 +54,6 @@ class _GuidedSummaryViewState extends State<GuidedSummaryView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final numbers = NumberTheme.of(context);
     final session = widget.session;
     final minutes = (session.activeTime(widget.now).inSeconds / 60)
         .round()
@@ -77,32 +75,21 @@ class _GuidedSummaryViewState extends State<GuidedSummaryView> {
               onPressed: widget.onClose,
             ),
           ),
-          Semantics(
-            header: true,
-            child: Text(l10n.guidedSummaryTitle, style: text.headlineMedium),
-          ),
-          Text(widget.title, style: text.bodyMedium),
-          const SizedBox(height: Space.l),
-          EisnCard(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _Figure(
-                    label: l10n.guidedSummaryDuration(minutes),
-                    style: numbers.large,
-                  ),
-                ),
-                Expanded(
-                  child: _Figure(
-                    label: l10n.guidedSummarySets(
-                      doneSets,
-                      session.workStepCount,
-                    ),
-                    style: numbers.large,
-                  ),
-                ),
-              ],
-            ),
+          LiveSummaryCard(
+            title: l10n.guidedSummaryTitle,
+            subtitle: widget.title,
+            stats: [
+              LiveStat(
+                label: l10n.guidedSummaryDurationLabel,
+                value: '$minutes',
+                unit: l10n.guidedUnitMinutes,
+              ),
+              LiveStat(
+                label: l10n.guidedSummarySetsLabel,
+                value: '$doneSets',
+                unit: l10n.guidedUnitOfTotal(session.workStepCount),
+              ),
+            ],
           ),
           const SizedBox(height: Space.l),
           TrainingLogForm(
@@ -114,21 +101,6 @@ class _GuidedSummaryViewState extends State<GuidedSummaryView> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Figure extends StatelessWidget {
-  const _Figure({required this.label, required this.style});
-
-  final String label;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(label, style: style, textAlign: TextAlign.center),
     );
   }
 }
