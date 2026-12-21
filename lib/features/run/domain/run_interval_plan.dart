@@ -74,6 +74,16 @@ class IntervalPlan {
   Duration get totalDuration =>
       segments.fold(Duration.zero, (sum, s) => sum + s.duration);
 
+  /// Active time at which the segment [index] begins.
+  Duration startOf(int index) {
+    RangeError.checkValidIndex(index, segments, 'index');
+    var start = Duration.zero;
+    for (var i = 0; i < index; i++) {
+      start += segments[i].duration;
+    }
+    return start;
+  }
+
   /// Position at [elapsed] active time, or null when the plan is empty or
   /// already finished.
   IntervalPosition? positionAt(Duration elapsed) {
