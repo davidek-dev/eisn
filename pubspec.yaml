@@ -25,6 +25,7 @@ dependencies:
   material_ui: ^1.11.0
   riverpod_annotation: ^4.0.8
   vibration: ^3.3.0
+  wakelock_plus: ^1.8.0
 
 dev_dependencies:
   flutter_test:

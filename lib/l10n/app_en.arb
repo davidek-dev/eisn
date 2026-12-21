@@ -1811,5 +1811,223 @@
   "backupUnreadable": "The file could not be read. Your data is unchanged.",
   "@backupUnreadable": {
     "description": "Toast when the chosen backup file cannot be read or is too large."
+  },
+  "guidedStartRoutine": "start routine",
+  "@guidedStartRoutine": {
+    "description": "Button on the today view that starts the guided morning routine."
+  },
+  "guidedStartStrength": "start strength",
+  "@guidedStartStrength": {
+    "description": "Button on the today view that starts the guided strength exercises after the run."
+  },
+  "guidedTitleRoutine": "morning routine",
+  "@guidedTitleRoutine": {
+    "description": "Title of the guided screen for the morning routine. Lowercase by design."
+  },
+  "guidedTitleStrength": "strength",
+  "@guidedTitleStrength": {
+    "description": "Title of the guided screen for the strength exercises. Lowercase by design."
+  },
+  "guidedReadySets": "{count} sets",
+  "@guidedReadySets": {
+    "description": "Guided start screen: how many sets the session has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "guidedReadyHint": "holds count down by themselves. after a set of reps, tap done.",
+  "@guidedReadyHint": {
+    "description": "Guided start screen: how the session works, in one line."
+  },
+  "guidedBegin": "begin",
+  "@guidedBegin": {
+    "description": "Guided start screen: button that starts the session."
+  },
+  "guidedKindGetReady": "get ready",
+  "@guidedKindGetReady": {
+    "description": "Label of a short lead-in step before a timed exercise."
+  },
+  "guidedKindWork": "work",
+  "@guidedKindWork": {
+    "description": "Label of an exercise step."
+  },
+  "guidedKindRest": "rest",
+  "@guidedKindRest": {
+    "description": "Label of a rest step between two sets."
+  },
+  "guidedSetOf": "set {number} of {count}",
+  "@guidedSetOf": {
+    "description": "Which set of an exercise is shown.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "guidedSideLeft": "left side",
+  "@guidedSideLeft": {
+    "description": "The exercise is done on the left side."
+  },
+  "guidedSideRight": "right side",
+  "@guidedSideRight": {
+    "description": "The exercise is done on the right side."
+  },
+  "guidedReps": "{count} reps",
+  "@guidedReps": {
+    "description": "Big label of a counted set.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "guidedRepsHold": "{count} reps, hold {seconds} s each",
+  "@guidedRepsHold": {
+    "description": "Counted set where every repetition is held for some seconds.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "guidedNext": "next: {name}",
+  "@guidedNext": {
+    "description": "What comes after the current step.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "plank"
+      }
+    }
+  },
+  "guidedNextRest": "next: rest",
+  "@guidedNextRest": {
+    "description": "What comes after the current step when a rest is next."
+  },
+  "guidedNextEnd": "next: finish",
+  "@guidedNextEnd": {
+    "description": "The current step is the last one."
+  },
+  "guidedStepCounter": "{number} of {count}",
+  "@guidedStepCounter": {
+    "description": "Position of the current exercise step in the session.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "guidedSecondsLeft": "{seconds} seconds left",
+  "@guidedSecondsLeft": {
+    "description": "Screen reader label of the countdown.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "guidedDone": "done",
+  "@guidedDone": {
+    "description": "Button that ends a counted set and moves on."
+  },
+  "guidedPause": "pause",
+  "@guidedPause": {
+    "description": "Button that pauses the session."
+  },
+  "guidedResume": "resume",
+  "@guidedResume": {
+    "description": "Button that continues a paused session."
+  },
+  "guidedSkip": "skip",
+  "@guidedSkip": {
+    "description": "Button that skips the current step."
+  },
+  "guidedBack": "back",
+  "@guidedBack": {
+    "description": "Button that restarts the current step or goes to the one before."
+  },
+  "guidedPaused": "paused",
+  "@guidedPaused": {
+    "description": "Shown in place of the step kind while the session is paused."
+  },
+  "guidedClose": "end session",
+  "@guidedClose": {
+    "description": "Button in the corner that asks to end the session."
+  },
+  "guidedLeaveTitle": "end the session?",
+  "@guidedLeaveTitle": {
+    "description": "Title of the dialog that asks whether to end the session."
+  },
+  "guidedLeaveBody": "what you did so far can still go into the log.",
+  "@guidedLeaveBody": {
+    "description": "Body of the dialog that asks whether to end the session."
+  },
+  "guidedLeaveConfirm": "end session",
+  "@guidedLeaveConfirm": {
+    "description": "Confirm button of the end-session dialog."
+  },
+  "guidedLeaveCancel": "keep going",
+  "@guidedLeaveCancel": {
+    "description": "Cancel button of the end-session dialog."
+  },
+  "guidedSummaryTitle": "done",
+  "@guidedSummaryTitle": {
+    "description": "Title of the summary at the end of a guided session."
+  },
+  "guidedSummaryDuration": "{minutes} min",
+  "@guidedSummaryDuration": {
+    "description": "Duration of the finished session in minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "guidedSummarySets": "{done} of {total} sets",
+  "@guidedSummarySets": {
+    "description": "How many sets were done out of all sets of the session.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "example": "10"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "guidedSummaryClose": "close without logging",
+  "@guidedSummaryClose": {
+    "description": "Button on the summary that leaves without saving a log."
+  },
+  "guidedNothing": "there is nothing to guide today.",
+  "@guidedNothing": {
+    "description": "Shown when the guided screen opens on a day without that session."
+  },
+  "guidedLoadError": "the session could not be loaded.",
+  "@guidedLoadError": {
+    "description": "Shown when the guided screen fails to load."
   }
 }

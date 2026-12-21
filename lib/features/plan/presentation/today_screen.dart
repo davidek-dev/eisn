@@ -10,6 +10,8 @@ import '../../../core/design/tokens.dart';
 import '../../../core/design/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../exercises/presentation/exercise_routes.dart';
+import '../../guided/domain/guided_target.dart';
+import '../../guided/presentation/guided_routes.dart';
 import '../domain/day_plan.dart';
 import '../domain/exercise_catalog_id.dart';
 import '../domain/exercise_dose.dart';
@@ -207,6 +209,8 @@ class _TodayContent extends ConsumerWidget {
             adaptation: state.isRunSkipped ? plan.skip : null,
             log: state.runLogEntry,
             onChanged: (done) => model.setRunDone(done: done),
+            onStartStrength: () =>
+                context.push(guidedPath(GuidedTarget.strength)),
             onSkip: () => _saveLog(
               context,
               () => model.saveRunLog(
@@ -231,8 +235,19 @@ class _TodayContent extends ConsumerWidget {
           _RoutineSection(
             routine: routine,
             checked: state.checkedExercises,
+            log: state.routineSession == null
+                ? null
+                : state.logs[state.routineSession!.id],
             onChanged: (exercise, checked) =>
                 model.setExerciseChecked(exercise, checked: checked),
+            onStart: () =>
+                context.push(guidedPath(GuidedTarget.morningRoutine)),
+            onEditLog: () => _logSession(
+              context,
+              initial: state.logs[state.routineSession!.id]!,
+              save: (log) =>
+                  model.saveSessionLog(state.routineSession!.id, log),
+            ),
           ),
         ],
         for (final session in state.otherSessions) ...[
@@ -303,6 +318,7 @@ class _RunCard extends StatelessWidget {
     required this.onChanged,
     required this.onLog,
     required this.onSkip,
+    required this.onStartStrength,
   });
 
   final RunWalkSession run;
@@ -319,6 +335,9 @@ class _RunCard extends StatelessWidget {
 
   /// Opens the log sheet for this run.
   final VoidCallback onLog;
+
+  /// Opens the guided mode for the strength exercises after the run.
+  final VoidCallback onStartStrength;
 
   @override
   Widget build(BuildContext context) {
@@ -387,6 +406,19 @@ class _RunCard extends StatelessWidget {
                     l10n.doseText(dose),
                   ),
                   style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ),
+          if (run.followUpExercises.isNotEmpty)
+            Padding(
+              padding: indent,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: EisnButton(
+                  label: l10n.guidedStartStrength,
+                  variant: EisnButtonVariant.text,
+                  size: EisnButtonSize.small,
+                  onPressed: onStartStrength,
                 ),
               ),
             ),
@@ -480,12 +512,24 @@ class _RoutineSection extends StatelessWidget {
   const _RoutineSection({
     required this.routine,
     required this.checked,
+    required this.log,
     required this.onChanged,
+    required this.onStart,
+    required this.onEditLog,
   });
 
   final MorningRoutine routine;
   final Set<Exercise> checked;
+
+  /// What was logged after the guided routine, if it was done that way.
+  final TrainingLog? log;
   final void Function(Exercise exercise, bool checked) onChanged;
+
+  /// Opens the guided mode for the routine.
+  final VoidCallback onStart;
+
+  /// Opens the log sheet for the logged routine.
+  final VoidCallback onEditLog;
 
   @override
   Widget build(BuildContext context) {
@@ -506,6 +550,27 @@ class _RoutineSection extends StatelessWidget {
             style: text.bodyMedium,
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.m),
+          child: EisnButton(
+            label: l10n.guidedStartRoutine,
+            variant: EisnButtonVariant.tonal,
+            onPressed: onStart,
+          ),
+        ),
+        if (log case final log?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.s),
+            child: _LogSummary(
+              log: log,
+              skipped: false,
+              adaptation: null,
+              canSkip: false,
+              padding: EdgeInsets.zero,
+              onLog: onEditLog,
+              onSkip: () {},
+            ),
+          ),
         EisnCard(
           padding: const EdgeInsets.symmetric(vertical: Space.s),
           child: Column(

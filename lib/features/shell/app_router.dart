@@ -10,6 +10,8 @@ import '../../l10n/app_localizations.dart';
 import '../exercises/presentation/exercise_detail_screen.dart';
 import '../exercises/presentation/exercise_list_screen.dart';
 import '../gallery/presentation/gallery_screen.dart';
+import '../guided/domain/guided_target.dart';
+import '../guided/presentation/guided_screen.dart';
 import '../plan/presentation/plan_setup_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
@@ -77,6 +79,19 @@ GoRouter buildAppRouter({
               ],
             ),
         ],
+      ),
+      // The guided training mode, above the shell so the navigation bar is
+      // hidden while training (EIS-21).
+      GoRoute(
+        path: '/guided/:target',
+        redirect: (context, state) =>
+            GuidedTarget.fromPath(state.pathParameters['target']!) == null
+            ? '/plan'
+            : null,
+        builder: (context, state) => GuidedScreen(
+          target: GuidedTarget.fromPath(state.pathParameters['target']!)!,
+          onClose: context.pop,
+        ),
       ),
       // Every build: the settings, outside the shell.
       GoRoute(

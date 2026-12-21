@@ -63,9 +63,18 @@ final class TodayState {
   bool get isRunSkipped =>
       !isRunDone && runLogEntry?.outcome == LogOutcome.skipped;
 
-  /// Stored sessions other than the planned run.
-  List<TrainingSession> get otherSessions =>
-      sessions.where((s) => s != runLog).toList(growable: false);
+  /// The stored session of a guided morning routine, if one was finished.
+  TrainingSession? get routineSession => sessions
+      .where(
+        (s) => s.kind == SessionKind.mobility && s.title == routineLogTitle,
+      )
+      .firstOrNull;
+
+  /// Stored sessions other than the planned run and the morning routine,
+  /// which show with their own sections.
+  List<TrainingSession> get otherSessions => sessions
+      .where((s) => s != runLog && s != routineSession)
+      .toList(growable: false);
 
   TodayState _copyWith({
     List<TrainingSession>? sessions,
@@ -87,6 +96,13 @@ String runLogTitle(RunWalkKind kind) => switch (kind) {
   RunWalkKind.main => 'main run',
   RunWalkKind.easy => 'easy run',
 };
+
+/// Title stored with a guided morning routine session (EIS-21). The
+/// screen shows the routine in its own section.
+const String routineLogTitle = 'morning routine';
+
+/// Title stored with a guided strength session after a run (EIS-21).
+const String strengthLogTitle = 'runner strength';
 
 /// ViewModel of the today view: the date, the plan for it and what was
 /// done so far.
@@ -279,6 +295,71 @@ class TodayViewModel extends _$TodayViewModel {
     });
   }
 
+  /// Saves a finished guided session (EIS-21): the session row of [kind]
+  /// and [title] for today (created when there is none, so a second run of
+  /// the same session never adds a second row), its [log], and a tick for
+  /// every exercise in [completed]. A done log marks the session done.
+  /// Returns false when a write failed.
+  Future<bool> saveGuidedSession({
+    required SessionKind kind,
+    required String title,
+    required TrainingLog log,
+    int? plannedMinutes,
+    Set<Exercise> completed = const {},
+  }) async {
+    final current = state.value;
+    if (current == null) return true;
+    final at = ref.read(nowProvider);
+    final done = log.isDone;
+    final existing = current.sessions
+        .where((s) => s.kind == kind && s.title == title)
+        .firstOrNull;
+
+    final bool saved;
+    if (existing != null) {
+      _setCompletion(existing.id, done ? at : null);
+      _setLog(existing.id, log);
+      saved = await _enqueueLog(current.date, (repository, saveLog) async {
+        done
+            ? await repository.markCompleted(existing.id, at)
+            : await repository.markOpen(existing.id);
+        await saveLog(existing.id, log);
+      });
+    } else {
+      final placeholder = TrainingSession(
+        id: _guidedPlaceholderId,
+        scheduledAt: current.date,
+        kind: kind,
+        title: title,
+        plannedMinutes: plannedMinutes,
+        completedAt: done ? at : null,
+      );
+      state = AsyncData(
+        current._copyWith(
+          sessions: [...current.sessions, placeholder],
+          logs: {...current.logs, _guidedPlaceholderId: log},
+        ),
+      );
+      saved = await _enqueueLog(current.date, (repository, saveLog) async {
+        final id = await repository.add(
+          scheduledAt: current.date,
+          kind: kind,
+          title: title,
+          plannedMinutes: plannedMinutes,
+          completedAt: placeholder.completedAt,
+        );
+        _replaceId(_guidedPlaceholderId, id);
+        await saveLog(id, log);
+      });
+    }
+    for (final exercise in completed) {
+      if (!(state.value?.checkedExercises.contains(exercise) ?? false)) {
+        await setExerciseChecked(exercise, checked: true);
+      }
+    }
+    return saved;
+  }
+
   /// Marks a stored session other than the planned run as done or open.
   Future<void> setSessionDone(int id, {required bool done}) async {
     final current = state.value;
@@ -333,6 +414,7 @@ class TodayViewModel extends _$TodayViewModel {
   }
 
   static const _placeholderId = -1;
+  static const _guidedPlaceholderId = -2;
 
   int? _runLogId(DateTime date) {
     final current = state.value;
