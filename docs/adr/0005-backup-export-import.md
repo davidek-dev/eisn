@@ -16,7 +16,9 @@ export file is therefore the only backup path.
   storage permission, no network, nothing leaves the phone by itself.
 - Its own format version (`formatVersion`, now 1), independent from the
   Drift schema version. Adding a field keeps the version, readers ignore
-  unknown fields. Changing or removing a field raises it and needs a
+  unknown fields. A new value of a stored name (session kind, outcome,
+  pain level) is a change: an older reader refuses the file, so the
+  version is raised when such a value is added. Changing or removing a field raises it and needs a
   reader for the old version. A file with a higher version is refused with
   a message to update the app.
 - Content: training sessions, training logs, morning routine checks,

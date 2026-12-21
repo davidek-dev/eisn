@@ -8,6 +8,10 @@ enum BackupProblem {
   /// Written by a newer version of eisn. than this one.
   newerVersion,
 
+  /// The file could not be read from storage, or is too large to be a
+  /// backup.
+  unreadable,
+
   /// A backup, but its content is incomplete or inconsistent.
   damaged,
 }

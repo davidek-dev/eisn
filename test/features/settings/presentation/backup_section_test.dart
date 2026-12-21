@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 class _FakeGateway implements BackupFileGateway {
   Uint8List? toPick;
   bool tooLarge = false;
+  bool broken = false;
   String? savedName;
   Uint8List? saved;
 
@@ -33,6 +34,7 @@ class _FakeGateway implements BackupFileGateway {
   @override
   Future<Uint8List?> pick() async {
     if (tooLarge) throw const BackupFileTooLarge();
+    if (broken) throw StateError('offline');
     return toPick;
   }
 }
@@ -210,6 +212,16 @@ void main() {
     await tester.tap(find.text('import data'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('not an eisn. backup'), findsOneWidget);
+    expect(find.textContaining('could not be read'), findsOneWidget);
+  });
+
+  testWidgets('a file that fails to load shows a message', (tester) async {
+    gateway.broken = true;
+    await pump(tester);
+
+    await tester.tap(find.text('import data'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('could not be read'), findsOneWidget);
   });
 }

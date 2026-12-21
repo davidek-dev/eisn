@@ -60,6 +60,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           BackupProblem.notABackup => l10n.backupNotABackup,
           BackupProblem.newerVersion => l10n.backupNewerVersion,
           BackupProblem.damaged => l10n.backupDamaged,
+          BackupProblem.unreadable => l10n.backupUnreadable,
         },
       );
       return;

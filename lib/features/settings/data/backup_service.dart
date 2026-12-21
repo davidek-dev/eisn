@@ -5,6 +5,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../../plan/domain/training_log.dart';
+import '../../plan/domain/training_session.dart';
 import '../domain/backup_document.dart';
 
 part 'backup_service.g.dart';
@@ -163,6 +165,7 @@ class BackupService {
         pointsTable,
         (j) => RunRoutePointRow.fromJson(j, serializer: _serializer),
       );
+      _checkNames(sessions, logs);
       _checkReferences(sessions, logs, checks, settings, runs, points);
       return PreparedBackup._(
         preview: BackupPreview(
@@ -183,6 +186,26 @@ class BackupService {
       rethrow;
     } on Object catch (error) {
       throw BackupException(BackupProblem.damaged, '${error.runtimeType}');
+    }
+  }
+
+  /// The repositories parse these stored names and throw on one they do not
+  /// know, for example a session kind of a newer app. Refuse such a file
+  /// now instead of after it replaced the data.
+  void _checkNames(
+    List<TrainingSessionRow> sessions,
+    List<TrainingLogRow> logs,
+  ) {
+    try {
+      for (final s in sessions) {
+        SessionKind.parse(s.kind);
+      }
+      for (final l in logs) {
+        LogOutcome.parse(l.outcome);
+        if (l.pain != null) PainLevel.parse(l.pain!);
+      }
+    } on Object {
+      throw const BackupException(BackupProblem.damaged, 'unknown name');
     }
   }
 

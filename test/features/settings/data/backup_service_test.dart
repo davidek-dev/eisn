@@ -262,6 +262,23 @@ void main() {
       ),
     );
 
+    test(
+      'a session kind this build does not know',
+      () => expectRefused(
+        file({
+          'training_sessions': [
+            {
+              'id': 1,
+              'scheduledAt': '2026-12-22T07:00:00.000',
+              'kind': 'unknownkind',
+              'title': 'a',
+            },
+          ],
+        }),
+        BackupProblem.damaged,
+      ),
+    );
+
     test('not text at all', () async {
       await _seed(db);
       expect(

@@ -1807,5 +1807,9 @@
   "backupDamaged": "This backup file is damaged. Your data is unchanged.",
   "@backupDamaged": {
     "description": "Toast when the backup file is incomplete or inconsistent."
+  },
+  "backupUnreadable": "The file could not be read. Your data is unchanged.",
+  "@backupUnreadable": {
+    "description": "Toast when the chosen backup file cannot be read or is too large."
   }
 }

@@ -62,8 +62,11 @@ class BackupViewModel extends _$BackupViewModel {
       final bytes = await ref.read(backupFileGatewayProvider).pick();
       if (bytes == null) return null;
       return ref.read(backupServiceProvider).prepare(bytes);
-    } on BackupFileTooLarge {
-      throw const BackupException(BackupProblem.notABackup, 'too large');
+    } on BackupException {
+      rethrow;
+    } on Object {
+      // Too large, or the file could not be read (offline cloud file, I/O).
+      throw const BackupException(BackupProblem.unreadable);
     } finally {
       state = false;
     }
