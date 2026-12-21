@@ -215,7 +215,7 @@ class GuidedSession {
       index: target,
       stepStart: active,
       completed: {...completed}..removeWhere((i) => i >= target),
-      events: target == index ? const [] : [_changed(target)],
+      events: target == index || !isRunning ? const [] : [_changed(target)],
     );
   }
 

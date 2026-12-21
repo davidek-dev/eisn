@@ -415,7 +415,9 @@ class _RunCard extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: EisnButton(
-                  label: l10n.guidedStartStrength,
+                  label: run.followUp == FollowUpKind.stretching
+                      ? l10n.guidedStartStretching
+                      : l10n.guidedStartStrength,
                   variant: EisnButtonVariant.text,
                   size: EisnButtonSize.small,
                   onPressed: onStartStrength,

@@ -37,6 +37,20 @@ class GuidedSummaryView extends StatefulWidget {
 class _GuidedSummaryViewState extends State<GuidedSummaryView> {
   bool _saving = false;
 
+  /// Leaving drops the log, so it is asked for first.
+  Future<void> _confirmDiscard() async {
+    final l10n = AppLocalizations.of(context);
+    final discard = await showEisnDialog(
+      context: context,
+      title: l10n.guidedDiscardTitle,
+      body: l10n.guidedDiscardBody,
+      confirmLabel: l10n.guidedDiscardConfirm,
+      cancelLabel: l10n.guidedDiscardCancel,
+      destructive: true,
+    );
+    if ((discard ?? false) && mounted) widget.onClose();
+  }
+
   Future<void> _save(TrainingLog log) async {
     if (_saving) return;
     setState(() => _saving = true);
@@ -62,44 +76,50 @@ class _GuidedSummaryViewState extends State<GuidedSummaryView> {
         .where((i) => session.steps[i].isWork)
         .length;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(Space.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: EisnIconButton(
-              icon: EisnGlyphs.close,
-              label: l10n.guidedSummaryClose,
-              onPressed: widget.onClose,
-            ),
-          ),
-          LiveSummaryCard(
-            title: l10n.guidedSummaryTitle,
-            subtitle: widget.title,
-            stats: [
-              LiveStat(
-                label: l10n.guidedSummaryDurationLabel,
-                value: '$minutes',
-                unit: l10n.guidedUnitMinutes,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(Space.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: EisnIconButton(
+                icon: EisnGlyphs.close,
+                label: l10n.guidedSummaryClose,
+                onPressed: _confirmDiscard,
               ),
-              LiveStat(
-                label: l10n.guidedSummarySetsLabel,
-                value: '$doneSets',
-                unit: l10n.guidedUnitOfTotal(session.workStepCount),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.l),
-          TrainingLogForm(
-            initial: TrainingLog(
-              outcome: doneSets > 0 ? LogOutcome.done : LogOutcome.skipped,
-              durationMinutes: doneSets > 0 ? minutes : null,
             ),
-            onSave: _save,
-          ),
-        ],
+            LiveSummaryCard(
+              title: l10n.guidedSummaryTitle,
+              subtitle: widget.title,
+              stats: [
+                LiveStat(
+                  label: l10n.guidedSummaryDurationLabel,
+                  value: '$minutes',
+                  unit: l10n.guidedUnitMinutes,
+                ),
+                LiveStat(
+                  label: l10n.guidedSummarySetsLabel,
+                  value: '$doneSets',
+                  unit: l10n.guidedUnitOfTotal(session.workStepCount),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.l),
+            TrainingLogForm(
+              initial: TrainingLog(
+                outcome: doneSets > 0 ? LogOutcome.done : LogOutcome.skipped,
+                durationMinutes: doneSets > 0 ? minutes : null,
+              ),
+              onSave: _save,
+            ),
+          ],
+        ),
       ),
     );
   }

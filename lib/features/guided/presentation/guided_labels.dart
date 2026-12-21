@@ -1,15 +1,20 @@
 import '../../../l10n/app_localizations.dart';
 import '../../plan/domain/exercise_dose.dart';
+import '../../plan/domain/run_walk_plan.dart';
 import '../../plan/presentation/exercise_labels.dart';
 import '../domain/guided_step.dart';
 import '../domain/guided_target.dart';
 
 /// Localized texts of the guided mode. The domain only knows identifiers.
 extension GuidedLabels on AppLocalizations {
-  String guidedTargetTitle(GuidedTarget target) => switch (target) {
-    GuidedTarget.morningRoutine => guidedTitleRoutine,
-    GuidedTarget.strength => guidedTitleStrength,
-  };
+  String guidedTargetTitle(GuidedTarget target, {FollowUpKind? followUp}) =>
+      switch (target) {
+        GuidedTarget.morningRoutine => guidedTitleRoutine,
+        GuidedTarget.strength =>
+          followUp == FollowUpKind.stretching
+              ? guidedTitleStretching
+              : guidedTitleStrength,
+      };
 
   String guidedKind(GuidedStepKind kind) => switch (kind) {
     GuidedStepKind.getReady => guidedKindGetReady,

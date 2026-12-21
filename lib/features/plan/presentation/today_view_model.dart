@@ -101,6 +101,9 @@ String runLogTitle(RunWalkKind kind) => switch (kind) {
 /// screen shows the routine in its own section.
 const String routineLogTitle = 'morning routine';
 
+/// Title stored with a guided stretching session after a main run.
+const String stretchingLogTitle = 'stretching';
+
 /// Title stored with a guided strength session after a run (EIS-21).
 const String strengthLogTitle = 'runner strength';
 

@@ -2027,5 +2027,29 @@
         "example": "12"
       }
     }
+  },
+  "guidedTitleStretching": "stretching",
+  "@guidedTitleStretching": {
+    "description": "Title of the guided screen for the stretches after a main run. Lowercase by design."
+  },
+  "guidedStartStretching": "start stretching",
+  "@guidedStartStretching": {
+    "description": "Button on the today view that starts the guided stretches after the run."
+  },
+  "guidedDiscardTitle": "discard the log?",
+  "@guidedDiscardTitle": {
+    "description": "Title of the dialog when leaving the summary without saving."
+  },
+  "guidedDiscardBody": "nothing from this session will be saved.",
+  "@guidedDiscardBody": {
+    "description": "Body of the dialog when leaving the summary without saving."
+  },
+  "guidedDiscardConfirm": "discard",
+  "@guidedDiscardConfirm": {
+    "description": "Confirm button of the discard dialog."
+  },
+  "guidedDiscardCancel": "keep editing",
+  "@guidedDiscardCancel": {
+    "description": "Cancel button of the discard dialog."
   }
 }

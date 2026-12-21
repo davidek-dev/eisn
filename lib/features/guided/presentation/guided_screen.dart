@@ -36,7 +36,7 @@ class GuidedScreen extends ConsumerWidget {
         child: switch (guided) {
           AsyncValue(:final value?) => switch (value.session.state) {
             GuidedSessionState.ready => GuidedReadyView(
-              title: l10n.guidedTargetTitle(target),
+              title: l10n.guidedTargetTitle(target, followUp: value.followUp),
               session: value.session,
               onBegin: model.start,
               onClose: onClose,
@@ -48,7 +48,7 @@ class GuidedScreen extends ConsumerWidget {
               onEnd: model.finishEarly,
             ),
             GuidedSessionState.finished => GuidedSummaryView(
-              title: l10n.guidedTargetTitle(target),
+              title: l10n.guidedTargetTitle(target, followUp: value.followUp),
               session: value.session,
               now: value.now,
               onSave: model.saveLog,

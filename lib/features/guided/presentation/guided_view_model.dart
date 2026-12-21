@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../cues/data/cue_providers.dart';
 import '../../cues/domain/cue.dart';
 import '../../cues/presentation/cue_settings_view_model.dart';
+import '../../plan/domain/run_walk_plan.dart';
 import '../../plan/domain/training_log.dart';
 import '../../plan/domain/training_session.dart';
 import '../../plan/presentation/today_view_model.dart';
@@ -17,7 +18,11 @@ part 'guided_view_model.g.dart';
 
 /// What the guided screen shows: the session and the time it was read at.
 final class GuidedState {
-  const GuidedState({required this.session, required this.now});
+  const GuidedState({required this.session, required this.now, this.followUp});
+
+  /// For the strength target: what follows today's run. Stretching is
+  /// stored and named as such, not as strength.
+  final FollowUpKind? followUp;
 
   final GuidedSession session;
 
@@ -45,6 +50,7 @@ class NothingToGuide implements Exception {
 @riverpod
 class GuidedViewModel extends _$GuidedViewModel {
   Timer? _timer;
+  FollowUpKind? _followUp;
 
   static const _tickEvery = Duration(milliseconds: 250);
 
@@ -59,6 +65,9 @@ class GuidedViewModel extends _$GuidedViewModel {
       GuidedTarget.strength => today.plan.runWalk?.followUpExercises,
     };
     if (doses == null || doses.isEmpty) throw const NothingToGuide();
+    if (target == GuidedTarget.strength) {
+      _followUp = today.plan.runWalk?.followUp;
+    }
     // The cue settings are needed at the first switch; load them now.
     unawaited(
       ref
@@ -74,6 +83,7 @@ class GuidedViewModel extends _$GuidedViewModel {
     return GuidedState(
       session: GuidedSession.ready(guidedStepsFor(doses)),
       now: ref.read(guidedClockProvider)(),
+      followUp: _followUp,
     );
   }
 
@@ -88,6 +98,22 @@ class GuidedViewModel extends _$GuidedViewModel {
   void back() => _run((s, now) => s.back(now));
   void finishEarly() => _run((s, now) => s.finish(now));
 
+  SessionKind get _kind => switch (target) {
+    GuidedTarget.morningRoutine => SessionKind.mobility,
+    GuidedTarget.strength =>
+      _followUp == FollowUpKind.stretching
+          ? SessionKind.mobility
+          : SessionKind.strength,
+  };
+
+  String get _title => switch (target) {
+    GuidedTarget.morningRoutine => routineLogTitle,
+    GuidedTarget.strength =>
+      _followUp == FollowUpKind.stretching
+          ? stretchingLogTitle
+          : strengthLogTitle,
+  };
+
   /// Stores the finished session in the training log: the session row for
   /// today, [log] and a tick for each exercise that was done. Returns
   /// false when it could not be stored.
@@ -96,17 +122,15 @@ class GuidedViewModel extends _$GuidedViewModel {
     final today = ref.read(todayViewModelProvider.notifier);
     if (session == null) return true;
     return today.saveGuidedSession(
-      kind: switch (target) {
-        GuidedTarget.morningRoutine => SessionKind.mobility,
-        GuidedTarget.strength => SessionKind.strength,
-      },
-      title: switch (target) {
-        GuidedTarget.morningRoutine => routineLogTitle,
-        GuidedTarget.strength => strengthLogTitle,
-      },
+      kind: _kind,
+      title: _title,
       log: log,
       plannedMinutes: _minutes(session.activeTime(_now)),
-      completed: session.completedExercises,
+      // Only the morning routine has a checklist; the strength exercises
+      // overlap with it and must not tick it.
+      completed: target == GuidedTarget.morningRoutine
+          ? session.completedExercises
+          : const {},
     );
   }
 
@@ -125,7 +149,7 @@ class GuidedViewModel extends _$GuidedViewModel {
     final now = _now;
     final next = session.tick(now);
     final before = state.value!;
-    final after = GuidedState(session: next, now: now);
+    final after = GuidedState(session: next, now: now, followUp: _followUp);
     // Only a new second, a switch or an end changes what is on screen.
     if (next.events.isNotEmpty ||
         next.index != session.index ||
@@ -137,7 +161,7 @@ class GuidedViewModel extends _$GuidedViewModel {
   void _apply(GuidedSession next, {DateTime? now}) {
     final at = now ?? _now;
     final previous = _session;
-    state = AsyncData(GuidedState(session: next, now: at));
+    state = AsyncData(GuidedState(session: next, now: at, followUp: _followUp));
     for (final event in next.events) {
       final cue = cueForRunEvent(event);
       if (cue != null) unawaited(_play(cue));
