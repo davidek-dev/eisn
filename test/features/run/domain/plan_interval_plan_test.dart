@@ -47,10 +47,31 @@ void main() {
     expect(plan.segments.first.phase, RunPhase.walk);
     expect(plan.segments.first.duration, const Duration(minutes: 5));
     expect(plan.segments.last.phase, RunPhase.walk);
-    expect(plan.segments.last.duration, const Duration(minutes: 5));
+    expect(
+      plan.segments.last.duration,
+      const Duration(minutes: 5, seconds: 120),
+    );
     expect(
       plan.totalDuration,
       Duration(minutes: session.totalMinutes - session.followUpMinutes),
     );
+  });
+
+  test('no two walk segments follow each other', () {
+    for (final kind in RunWalkKind.values) {
+      for (final interval in [...mainRunProgression, ...easyRunProgression]) {
+        final segments = RunWalkSession(
+          kind: kind,
+          interval: interval,
+        ).toIntervalPlan().segments;
+        for (var i = 1; i < segments.length; i++) {
+          expect(
+            segments[i].phase == segments[i - 1].phase,
+            isFalse,
+            reason: '$interval at $i',
+          );
+        }
+      }
+    }
   });
 }
