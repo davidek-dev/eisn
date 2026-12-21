@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:eisn/core/database/app_database.dart';
 import 'package:eisn/core/design/palette.dart';
+import 'package:eisn/features/cues/domain/cue.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,5 +56,23 @@ void main() {
     await repository.savePalette(Palettes.laelia);
 
     expect(await SettingsRepository(db).loadPalette(), Palettes.laelia);
+  });
+
+  test('cues are on before anything is stored', () async {
+    expect(await repository.loadCueSettings(), const CueSettings());
+  });
+
+  test('stores the cue settings and reads them back', () async {
+    const off = CueSettings(sound: false);
+    await repository.saveCueSettings(off);
+
+    expect(await repository.loadCueSettings(), off);
+
+    await repository.saveCueSettings(const CueSettings(haptics: false));
+
+    expect(
+      await repository.loadCueSettings(),
+      const CueSettings(haptics: false),
+    );
   });
 }

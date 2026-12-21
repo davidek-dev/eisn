@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/design/palette.dart';
+import '../../cues/domain/cue.dart';
 
 part 'settings_repository.g.dart';
 
@@ -15,6 +16,10 @@ class SettingsRepository {
 
   /// Key of the chosen colour theme. The value is an [AccentPalette.id].
   static const String paletteKey = 'theme.palette';
+
+  /// Keys of the cue settings (EIS-86). The value is `true` or `false`.
+  static const String cueSoundKey = 'cues.sound';
+  static const String cueHapticsKey = 'cues.haptics';
 
   /// The stored colour theme. [Palettes.defaultPalette] when nothing is
   /// stored, or when the stored id is not on offer any more.
@@ -31,6 +36,35 @@ class SettingsRepository {
       .insertOnConflictUpdate(
         AppSettingsCompanion.insert(key: paletteKey, value: palette.id),
       );
+
+  Future<String?> _read(String key) async {
+    final row = await (_db.select(
+      _db.appSettings,
+    )..where((s) => s.key.equals(key))).getSingleOrNull();
+    return row?.value;
+  }
+
+  /// The stored cue settings. Sound and haptics are on until switched off.
+  Future<CueSettings> loadCueSettings() async => CueSettings(
+    sound: await _read(cueSoundKey) != 'false',
+    haptics: await _read(cueHapticsKey) != 'false',
+  );
+
+  /// Stores [settings] for the cues.
+  Future<void> saveCueSettings(CueSettings settings) async {
+    await _db.batch((batch) {
+      batch.insertAllOnConflictUpdate(_db.appSettings, [
+        AppSettingsCompanion.insert(
+          key: cueSoundKey,
+          value: '${settings.sound}',
+        ),
+        AppSettingsCompanion.insert(
+          key: cueHapticsKey,
+          value: '${settings.haptics}',
+        ),
+      ]);
+    });
+  }
 }
 
 @riverpod
