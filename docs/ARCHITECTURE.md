@@ -163,6 +163,8 @@ rule engine and needs a confirmation by the user.
 ## Privacy
 
 - All data lives in the app's private storage.
+- The database (health data, GPS routes) is excluded from Android Auto Backup
+  and device transfer; export/import is the backup path (ADR 0005).
 - Progress photos are encrypted at rest and excluded from Android backup,
   exports and the MCP server.
 - No analytics, no crash reporting with personal data.
