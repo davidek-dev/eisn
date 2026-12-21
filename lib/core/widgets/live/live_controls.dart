@@ -17,7 +17,7 @@ class LiveControls extends StatelessWidget {
     required this.onPrimary,
     this.primaryIcon,
     this.secondaryLabel,
-    this.onSecondary,
+    this.onSecondaryTap,
     this.secondaryIcon,
     super.key,
   });
@@ -28,7 +28,7 @@ class LiveControls extends StatelessWidget {
 
   /// Hidden when null.
   final String? secondaryLabel;
-  final VoidCallback? onSecondary;
+  final VoidCallback? onSecondaryTap;
   final EisnIconData? secondaryIcon;
 
   @override
@@ -41,7 +41,7 @@ class LiveControls extends StatelessWidget {
             child: EisnButton(
               label: secondary,
               icon: secondaryIcon,
-              onPressed: onSecondary,
+              onPressed: onSecondaryTap,
               variant: EisnButtonVariant.outlined,
               size: EisnButtonSize.large,
             ),

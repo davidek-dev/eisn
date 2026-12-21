@@ -168,7 +168,7 @@ void main() {
             onPrimary: () => primary++,
             secondaryLabel: 'finish',
             secondaryIcon: EisnGlyphs.stop,
-            onSecondary: () => secondary++,
+            onSecondaryTap: () => secondary++,
           ),
         ),
       );

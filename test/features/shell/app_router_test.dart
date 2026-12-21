@@ -6,12 +6,14 @@ import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/exercises/presentation/exercise_detail_screen.dart';
 import 'package:eisn/features/exercises/presentation/exercise_list_screen.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
+import 'package:eisn/features/guided/presentation/guided_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/presentation/plan_setup_screen.dart';
+import 'package:eisn/features/plan/presentation/today_screen.dart';
 import 'package:eisn/features/plan/presentation/week_screen.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:eisn/features/settings/presentation/settings_screen.dart';
@@ -320,6 +322,27 @@ void main() {
       expect(_location, '/plan');
     });
 
+    testWidgets('start routine opens the guided mode above the shell', (
+      tester,
+    ) async {
+      await _pump(tester, now: DateTime(2026, 12, 18, 9));
+
+      final start = find.text('start routine');
+      await tester.ensureVisible(start);
+      await tester.pumpAndSettle();
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+
+      expect(_location, '/guided/morning-routine');
+      expect(find.byType(GuidedScreen), findsOneWidget);
+      // The navigation bar is hidden while training.
+      expect(_icon(Section.run.icon), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('close without logging'));
+      await tester.pumpAndSettle();
+      expect(_location, '/plan');
+    });
+
     testWidgets('a routine row links to its exercise and back returns', (
       tester,
     ) async {
@@ -327,11 +350,12 @@ void main() {
       await _pump(tester, now: DateTime(2026, 12, 18, 9));
       expect(_location, '/plan');
 
-      await tester.tap(
-        find.byWidgetPredicate(
-          (w) => w is EisnIconButton && w.label == 'show cat-cow',
-        ),
+      final info = find.byWidgetPredicate(
+        (w) => w is EisnIconButton && w.label == 'show cat-cow',
       );
+      await tester.ensureVisible(info);
+      await tester.pumpAndSettle();
+      await tester.tap(info);
       await tester.pumpAndSettle();
       expect(_location, '/strength/cat_cow');
       expect(find.byType(ExerciseDetailScreen), findsOneWidget);
@@ -339,7 +363,7 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(_location, '/plan');
-      expect(find.text('today'), findsOneWidget);
+      expect(find.byType(TodayScreen), findsOneWidget);
     });
   });
 
