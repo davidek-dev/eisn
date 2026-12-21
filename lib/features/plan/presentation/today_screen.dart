@@ -10,6 +10,7 @@ import '../../../core/design/tokens.dart';
 import '../../../core/design/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../exercises/presentation/exercise_routes.dart';
+import '../../run/presentation/run_routes.dart';
 import '../domain/day_plan.dart';
 import '../domain/exercise_catalog_id.dart';
 import '../domain/exercise_dose.dart';
@@ -392,6 +393,18 @@ class _RunCard extends StatelessWidget {
             ),
           const SizedBox(height: Space.xs),
           step(l10n.planRunHint, style: theme.textTheme.labelSmall),
+          if (!done && !skipped)
+            Padding(
+              padding: indent.copyWith(top: Space.s),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: EisnButton(
+                  label: l10n.runLiveOpen,
+                  icon: EisnGlyphs.play,
+                  onPressed: () => context.push(runPath),
+                ),
+              ),
+            ),
           _LogSummary(
             log: log,
             skipped: skipped,

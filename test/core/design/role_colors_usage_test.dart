@@ -21,6 +21,8 @@ void main() {
     // Dots with a caption beside them, no text on the fill.
     'lib/features/settings/presentation/palette_swatches.dart',
     'lib/features/settings/presentation/theme_preview.dart',
+    // Thin progress bars of the finished blocks, no text on them.
+    'lib/core/widgets/live/live_timing_ring.dart',
   };
 
   final roleColor = RegExp(

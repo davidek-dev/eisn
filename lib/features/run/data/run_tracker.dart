@@ -41,6 +41,10 @@ class RunTracker {
 
   RunSession get session => _session;
 
+  /// The tracker's wall clock. The live screen reads it for every display
+  /// update, so the screen and the session never use two clocks.
+  DateTime get now => _clock();
+
   /// Emits the session after every change, including events of the last
   /// transition in [RunSession.events].
   Stream<RunSession> get sessions => _controller.stream;
