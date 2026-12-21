@@ -22,7 +22,8 @@ enum PlanPhase {
   /// The day is inside the plan. It has a run, or it is a rest day.
   active,
 
-  /// The progression tables are used up. The reference never extends them.
+  /// The progression tables are used up and the plan has no goal to go on
+  /// to, or the goal date has passed.
   ended,
 }
 
@@ -88,9 +89,11 @@ DayPlan dayPlanFor(
       end: date,
       runDays: settings.runDays,
       skipped: skipped,
+      extension: settings.extension,
     ).last;
   } on StateError {
-    // The progression tables hold 12 runs and are not extended.
+    // The tables hold 12 runs; only a goal extends them, and only up to its
+    // end date.
     return DayPlan(date: date, phase: PlanPhase.ended, morningRoutine: routine);
   }
   return DayPlan(
@@ -127,6 +130,7 @@ List<DayPlan> dayPlansForWeek(
           end: sunday,
           runDays: settings.runDays,
           skipped: skipped,
+          extension: settings.extension,
         ))
           day.date: day,
       };

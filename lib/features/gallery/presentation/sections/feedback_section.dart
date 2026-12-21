@@ -97,6 +97,8 @@ class FeedbackSection extends StatelessWidget {
             children: [
               const EisnLinearProgress(value: 0.6),
               const SizedBox(height: Space.m),
+              const EisnLinearProgress(value: 0.6, dottedRemainder: true),
+              const SizedBox(height: Space.m),
               const EisnDottedProgress(value: 0.6),
               const SizedBox(height: Space.m),
               Row(

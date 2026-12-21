@@ -6,6 +6,7 @@ import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/plan_setup_store.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_setup.dart';
+import 'package:eisn/features/plan/domain/running_goal.dart';
 import 'package:eisn/features/plan/presentation/plan_setup_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,6 +94,7 @@ void main() {
       PlanSetup(
         runDays: {DateTime.monday, DateTime.thursday},
         runWalkStart: PlanDate(2026, 12, 21),
+        endDate: c.read(planSetupViewModelProvider).endDate,
       ),
     );
     // The plan settings of the whole app follow.
@@ -150,6 +152,93 @@ void main() {
     gate.complete();
     expect(await started, isTrue);
     expect(slow.saves, 1);
+  });
+
+  group('length and distance', () {
+    test('starts with 5 km and the shortest plan', () async {
+      final state = (await container()).read(planSetupViewModelProvider);
+
+      expect(state.distance, RaceDistance.fiveKm);
+      expect(state.mode, PlanEndMode.weeks);
+      expect(state.weeks, state.limits.minWeeks);
+      expect(state.limits.minWeeks, 25);
+      expect(state.endDate, state.limits.endOfWeeks(state.start, 25));
+    });
+
+    test('a longer distance raises the minimum and the weeks follow', () async {
+      final c = await container();
+      final model = c.read(planSetupViewModelProvider.notifier);
+      model.setWeeks(20);
+      model.selectDistance(RaceDistance.tenKm);
+
+      final state = c.read(planSetupViewModelProvider);
+      expect(state.limits.minWeeks, greaterThan(25));
+      expect(state.weeks, greaterThanOrEqualTo(state.limits.minWeeks));
+    });
+
+    test('weeks stay within the suggested range', () async {
+      final c = await container();
+      final model = c.read(planSetupViewModelProvider.notifier);
+      final limits = c.read(planSetupViewModelProvider).limits;
+
+      model.setWeeks(1);
+      expect(c.read(planSetupViewModelProvider).weeks, limits.minWeeks);
+      model.setWeeks(500);
+      expect(c.read(planSetupViewModelProvider).weeks, limits.maxWeeks);
+    });
+
+    test('a target date that is too close cannot be started', () async {
+      final c = await container();
+      final model = c.read(planSetupViewModelProvider.notifier);
+      model.selectMode(PlanEndMode.date);
+      expect(c.read(planSetupViewModelProvider).canStart, isFalse);
+
+      model.setTargetDate(PlanDate(2027, 2, 1));
+      final state = c.read(planSetupViewModelProvider);
+      expect(state.dateTooEarly, isTrue);
+      expect(state.canStart, isFalse);
+      expect(state.earliestDate, state.limits.earliestEnd(state.start));
+      expect(await model.start(), isFalse);
+      expect(repository.stored, isNull);
+    });
+
+    test('a target date that is long enough starts the plan to it', () async {
+      final c = await container();
+      final model = c.read(planSetupViewModelProvider.notifier);
+      model.selectDistance(RaceDistance.halfMarathon);
+      model.selectMode(PlanEndMode.date);
+      model.setTargetDate(PlanDate(2028, 1, 9));
+
+      expect(await model.start(), isTrue);
+
+      expect(
+        repository.stored,
+        PlanSetup(
+          runDays: interimPlanSettings.runDays,
+          runWalkStart: PlanDate(2026, 12, 21),
+          distance: RaceDistance.halfMarathon,
+          endDate: PlanDate(2028, 1, 9),
+        ),
+      );
+      final settings = c.read(planSettingsProvider);
+      expect(settings.goalDistance, RaceDistance.halfMarathon);
+      expect(settings.endDate, PlanDate(2028, 1, 9));
+    });
+
+    test('the run days change the minimum', () async {
+      final c = await container();
+      final model = c.read(planSetupViewModelProvider.notifier);
+      final before = c.read(planSetupViewModelProvider).limits.minWeeks;
+      for (final day in interimPlanSettings.runDays.skip(1)) {
+        model.toggle(day);
+      }
+
+      // One run day a week needs more weeks for the 12 reference runs.
+      expect(
+        c.read(planSetupViewModelProvider).limits.minWeeks,
+        greaterThan(before),
+      );
+    });
   });
 }
 

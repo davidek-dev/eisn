@@ -8,6 +8,9 @@ import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/domain/exercise_dose.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
+import 'package:eisn/features/plan/domain/plan_settings.dart';
+import 'package:eisn/features/plan/domain/run_walk_plan.dart';
+import 'package:eisn/features/plan/domain/running_goal.dart';
 import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
 import 'package:eisn/features/plan/presentation/today_screen.dart';
@@ -26,11 +29,12 @@ Widget _app(
   DateTime Function()? clock,
   MorningRoutineRepository? routine,
   TrainingLogRepository? logs,
+  PlanSettings? settings,
 }) {
   return ProviderScope(
     retry: (_, _) => null,
     overrides: [
-      planSettingsProvider.overrideWithValue(testPlanSettings),
+      planSettingsProvider.overrideWithValue(settings ?? testPlanSettings),
       trainingSessionRepositoryProvider.overrideWithValue(repository),
       trainingLogRepositoryProvider.overrideWithValue(
         logs ?? FakeTrainingLogRepository(),
@@ -64,6 +68,37 @@ void main() {
   final friday = DateTime(2026, 12, 18, 9);
 
   group('a run day', () {
+    testWidgets('a long run without walk breaks reads as minutes', (
+      tester,
+    ) async {
+      final settings = testPlanSettings.withGoal(
+        RaceDistance.fiveKm,
+        testPlanSettings
+            .lengthLimits(RaceDistance.fiveKm)
+            .shortestEnd(testPlanSettings.runWalkStart),
+      );
+      final day = generateRunWalkPlan(
+        start: settings.runWalkStart,
+        end: settings.endDate!,
+        runDays: settings.runDays,
+        extension: settings.extension,
+      ).firstWhere((d) => d.session?.interval.walkSeconds == 0);
+      final interval = day.session!.interval;
+      final minutes = (interval.repeats * interval.runSeconds / 60).round();
+
+      await tester.pumpWidget(
+        _app(
+          FakeTrainingSessionRepository(),
+          day.date.toLocalDateTime(hour: 9),
+          settings: settings,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('$minutes min run without a break'), findsOneWidget);
+      expect(find.textContaining('s walk'), findsNothing);
+    });
+
     testWidgets('shows the run with exact intervals and its steps', (
       tester,
     ) async {

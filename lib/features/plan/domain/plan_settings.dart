@@ -1,8 +1,12 @@
+import 'pace_model.dart';
 import 'plan_date.dart';
+import 'plan_length.dart';
 import 'plan_setup.dart';
+import 'run_walk_extension.dart';
+import 'running_goal.dart';
 
 /// The choices that shape a plan: where it starts, which weekdays have a
-/// run and how fast the runner is today.
+/// run, how fast the runner is today and where the plan is going.
 ///
 /// Immutable. The plan engine reads these and never changes them. Where
 /// they come from (plan creation, stored settings) is not decided here.
@@ -14,6 +18,8 @@ final class PlanSettings {
     required this.runWalkStart,
     required Set<int> runDays,
     required this.fiveKmTime,
+    this.goalDistance,
+    this.endDate,
   }) : runDays = Set.unmodifiable(runDays) {
     if (week1Monday.weekday != DateTime.monday) {
       throw ArgumentError.value(week1Monday, 'week1Monday', 'not a Monday');
@@ -44,12 +50,59 @@ final class PlanSettings {
   /// Current 5 km time, the input of the pace model.
   final Duration fiveKmTime;
 
+  /// The distance the plan trains for, or null for the reference tables
+  /// only: the plan then ends after their 12 runs.
+  final RaceDistance? goalDistance;
+
+  /// Last day of the plan (a race, for example), set together with
+  /// [goalDistance].
+  final PlanDate? endDate;
+
+  /// The progression after the reference tables, or null without a goal.
+  RunWalkExtension? get extension {
+    final distance = goalDistance;
+    final end = endDate;
+    if (distance == null || end == null) return null;
+    return RunWalkExtension(endDate: end, peakSeconds: _peakSeconds(distance));
+  }
+
+  int _peakSeconds(RaceDistance distance) =>
+      peakLongRunSeconds(distance, RunPaces.fromFiveKm(fiveKmTime));
+
+  /// The shortest and longest suggested plan for [distance], starting on
+  /// [runWalkStart] with these [runDays].
+  PlanLengthLimits lengthLimits(RaceDistance distance) => planLengthLimits(
+    start: runWalkStart,
+    runDays: runDays,
+    peakSeconds: _peakSeconds(distance),
+  );
+
+  /// These settings with the goal [distance] and the last day [end].
+  PlanSettings withGoal(RaceDistance distance, PlanDate end) => PlanSettings(
+    week1Monday: week1Monday,
+    runWalkStart: runWalkStart,
+    runDays: runDays,
+    fiveKmTime: fiveKmTime,
+    goalDistance: distance,
+    endDate: end,
+  );
+
   /// These settings with the run days and the start of the progression of
   /// [setup], which is what the owner chooses when a plan is created.
-  PlanSettings withSetup(PlanSetup setup) => PlanSettings(
-    week1Monday: week1Monday,
-    runWalkStart: setup.runWalkStart,
-    runDays: setup.runDays,
-    fiveKmTime: fiveKmTime,
-  );
+  ///
+  /// A setup without a last day plans the shortest plan that is long enough
+  /// for its distance.
+  PlanSettings withSetup(PlanSetup setup) {
+    final base = PlanSettings(
+      week1Monday: week1Monday,
+      runWalkStart: setup.runWalkStart,
+      runDays: setup.runDays,
+      fiveKmTime: fiveKmTime,
+    );
+    return base.withGoal(
+      setup.distance,
+      setup.endDate ??
+          base.lengthLimits(setup.distance).shortestEnd(setup.runWalkStart),
+    );
+  }
 }
