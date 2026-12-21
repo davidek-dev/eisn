@@ -304,7 +304,11 @@ class RunSession {
     final pos = s.plan.positionAt(moving);
     final out = <RunEvent>[];
     var last = s.lastSegmentIndex;
-    if (pos != null && pos.segmentIndex != last) {
+    // Only forward: a fix that arrives late carries an older timestamp and
+    // must not bring an earlier block (and its cue) back (EIS-102).
+    if (pos != null &&
+        last != _completed &&
+        (last == null || pos.segmentIndex > last)) {
       out.add(PhaseChanged(segmentIndex: pos.segmentIndex, phase: pos.phase));
       last = pos.segmentIndex;
     }

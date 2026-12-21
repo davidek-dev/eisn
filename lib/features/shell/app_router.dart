@@ -13,6 +13,8 @@ import '../gallery/presentation/gallery_screen.dart';
 import '../plan/presentation/plan_setup_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
+import '../run/presentation/live_run_screen.dart';
+import '../run/presentation/run_routes.dart';
 import '../settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
 import 'section.dart';
@@ -84,6 +86,8 @@ GoRouter buildAppRouter({
         builder: (context, _) =>
             SettingsScreen(onOpenPlan: () => context.push(planSetupPath)),
       ),
+      // The live run: above the shell, nothing but the run in reach.
+      GoRoute(path: runPath, builder: (context, _) => const LiveRunScreen()),
       GoRoute(
         path: planSetupPath,
         builder: (context, _) => PlanSetupScreen(onDone: context.pop),

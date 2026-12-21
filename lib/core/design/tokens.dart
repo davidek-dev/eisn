@@ -109,6 +109,12 @@ abstract final class Sizes {
   static const double ringSize = Space.xxl;
   static const double ringStroke = Space.xs;
 
+  /// Live training widgets (`lib/core/widgets/live/`): outer size and
+  /// stroke of the timing ring, and the thin bars of the block strip.
+  static const double liveRing = 233;
+  static const double liveRingStroke = Space.m;
+  static const double liveStrip = Space.s;
+
   /// Avatar and empty-state icon.
   static const double avatar = Space.xl + Space.s;
   static const double emptyIcon = Space.xxl;

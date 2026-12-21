@@ -32,6 +32,10 @@ abstract final class Motion {
   /// the pace of an easy run (draft 13).
   static const Duration startupLoaderPeriod = Duration(milliseconds: 1400);
 
+  /// One clock tick of a live training screen. The timing ring sweeps over
+  /// this time so it moves smoothly between two updates.
+  static const Duration tick = Duration(seconds: 1);
+
   /// How long a toast stays before it hides itself.
   static const Duration toast = Duration(seconds: 4);
 

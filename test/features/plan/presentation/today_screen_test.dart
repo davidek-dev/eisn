@@ -123,6 +123,32 @@ void main() {
       expect(find.text('morning routine'), findsNothing);
     });
 
+    testWidgets('offers to start the run until it is done', (tester) async {
+      await tester.pumpWidget(_app(FakeTrainingSessionRepository(), thursday));
+      await tester.pumpAndSettle();
+      expect(find.text('start run'), findsOneWidget);
+
+      await tester.pumpWidget(
+        _app(
+          FakeTrainingSessionRepository(
+            sessions: [
+              TrainingSession(
+                id: 1,
+                scheduledAt: DateTime(2026, 12, 17),
+                kind: SessionKind.run,
+                title: 'main run',
+                plannedMinutes: 39,
+                completedAt: thursday,
+              ),
+            ],
+          ),
+          thursday,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('start run'), findsNothing);
+    });
+
     testWidgets('an easy run ends with runner strength', (tester) async {
       await tester.pumpWidget(
         _app(FakeTrainingSessionRepository(), DateTime(2026, 12, 19, 9)),

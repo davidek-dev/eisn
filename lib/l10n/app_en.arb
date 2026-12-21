@@ -1811,5 +1811,159 @@
   "backupUnreadable": "The file could not be read. Your data is unchanged.",
   "@backupUnreadable": {
     "description": "Toast when the chosen backup file cannot be read or is too large."
+  },
+  "runLiveTitle": "run",
+  "@runLiveTitle": {
+    "description": "Title of the live run screen."
+  },
+  "runLiveFreeRun": "free run, no intervals",
+  "@runLiveFreeRun": {
+    "description": "Shown on the ready screen when the run has no interval plan."
+  },
+  "runLiveReadyHint": "Keep eisn. open when you start. Once the run is going you can lock the screen: tracking, sound and vibration go on.",
+  "@runLiveReadyHint": {
+    "description": "Hint on the ready screen of the live run, before the start button."
+  },
+  "runLiveStart": "start",
+  "@runLiveStart": {
+    "description": "Button that starts the run."
+  },
+  "runLivePause": "pause",
+  "@runLivePause": {
+    "description": "Button that pauses the run."
+  },
+  "runLiveResume": "resume",
+  "@runLiveResume": {
+    "description": "Button that continues a paused run."
+  },
+  "runLiveFinish": "finish",
+  "@runLiveFinish": {
+    "description": "Button that ends the run."
+  },
+  "runLiveFinishConfirmTitle": "finish the run?",
+  "@runLiveFinishConfirmTitle": {
+    "description": "Title of the confirmation before a run ends."
+  },
+  "runLiveFinishConfirmBody": "The run is saved and counts in your log.",
+  "@runLiveFinishConfirmBody": {
+    "description": "Body of the confirmation before a run ends."
+  },
+  "runLiveKeepGoing": "keep going",
+  "@runLiveKeepGoing": {
+    "description": "Button that closes the finish confirmation and continues the run."
+  },
+  "runLivePhaseRun": "run",
+  "@runLivePhaseRun": {
+    "description": "Name of a running block on the live run screen."
+  },
+  "runLivePhaseWalk": "walk",
+  "@runLivePhaseWalk": {
+    "description": "Name of a walking block on the live run screen."
+  },
+  "runLiveNext": "next: {phase} {time}",
+  "@runLiveNext": {
+    "description": "Line under the timing ring: the next block and how long it lasts.",
+    "placeholders": {
+      "phase": {
+        "type": "String",
+        "example": "walk"
+      },
+      "time": {
+        "type": "String",
+        "example": "2:00"
+      }
+    }
+  },
+  "runLivePlanDone": "plan done",
+  "@runLivePlanDone": {
+    "description": "Shown in the timing ring when all blocks of the plan are over."
+  },
+  "runLivePlanDoneHint": "Well done. Keep going if you like, or finish.",
+  "@runLivePlanDoneHint": {
+    "description": "Line under the timing ring when the plan is over."
+  },
+  "runLiveMovingTime": "moving time",
+  "@runLiveMovingTime": {
+    "description": "Label of the time without pauses on the live run screen."
+  },
+  "runLiveDistance": "distance",
+  "@runLiveDistance": {
+    "description": "Label of the distance on the live run screen."
+  },
+  "runLivePace": "pace",
+  "@runLivePace": {
+    "description": "Label of the current pace on the live run screen."
+  },
+  "runLiveAvgPace": "average pace",
+  "@runLiveAvgPace": {
+    "description": "Label of the average pace on the live run screen."
+  },
+  "runLiveUnitKm": "km",
+  "@runLiveUnitKm": {
+    "description": "Short unit for kilometres."
+  },
+  "runLiveUnitPerKm": "/km",
+  "@runLiveUnitPerKm": {
+    "description": "Short unit for minutes per kilometre."
+  },
+  "runLiveDistanceSpoken": "{distance} kilometres",
+  "@runLiveDistanceSpoken": {
+    "description": "Spoken distance for screen readers.",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "3.42"
+      }
+    }
+  },
+  "runLivePaceSpoken": "{pace} per kilometre",
+  "@runLivePaceSpoken": {
+    "description": "Spoken pace for screen readers.",
+    "placeholders": {
+      "pace": {
+        "type": "String",
+        "example": "5:42"
+      }
+    }
+  },
+  "runLivePaused": "paused",
+  "@runLivePaused": {
+    "description": "Banner on the live run screen while the run is paused."
+  },
+  "runLiveGpsLost": "No location signal. The distance stops counting until it is back.",
+  "@runLiveGpsLost": {
+    "description": "Warning on the live run screen when the location stream failed."
+  },
+  "runLiveFinishFirst": "Finish the run before you leave this screen.",
+  "@runLiveFinishFirst": {
+    "description": "Toast when the user tries to leave a run that is going."
+  },
+  "runLiveSummaryTitle": "run done",
+  "@runLiveSummaryTitle": {
+    "description": "Title of the summary after a run."
+  },
+  "runLiveSummarySubtitle": "Saved to your log.",
+  "@runLiveSummarySubtitle": {
+    "description": "Subtitle of the summary after a run."
+  },
+  "runLiveSaveFailed": "The run could not be saved.",
+  "@runLiveSaveFailed": {
+    "description": "Warning on the summary when storing the run failed."
+  },
+  "runLiveRetrySave": "try again",
+  "@runLiveRetrySave": {
+    "description": "Button that tries to store the run again."
+  },
+  "runLiveDone": "done",
+  "@runLiveDone": {
+    "description": "Button that closes the summary."
+  },
+  "runLiveDuration": "time",
+  "@runLiveDuration": {
+    "description": "Label of the moving time in the run summary."
+  },
+  "runLiveOpen": "start run",
+  "@runLiveOpen": {
+    "description": "Button under today's run on the today view that opens the live run screen."
   }
 }

@@ -32,6 +32,24 @@ abstract final class EisnGlyphs {
     style: EisnIconStyle.stroke,
     strokeWidth: 1.5,
   );
+  static const EisnIconData play = EisnIconData(
+    'play',
+    ['M8 5L19 12L8 19Z'],
+    style: EisnIconStyle.stroke,
+    strokeWidth: 1.5,
+  );
+  static const EisnIconData pause = EisnIconData(
+    'pause',
+    ['M9 5L9 19M15 5L15 19'],
+    style: EisnIconStyle.stroke,
+    strokeWidth: 1.5,
+  );
+  static const EisnIconData stop = EisnIconData(
+    'stop',
+    ['M6.5 6.5L17.5 6.5L17.5 17.5L6.5 17.5Z'],
+    style: EisnIconStyle.stroke,
+    strokeWidth: 1.5,
+  );
   static const EisnIconData chevronRight = EisnIconData(
     'chevronRight',
     ['M9 5L16 12L9 19'],
