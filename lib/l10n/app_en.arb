@@ -1705,5 +1705,107 @@
   "cuesTestFinish": "finish",
   "@cuesTestFinish": {
     "description": "Button that plays the cue for the end of a session."
+  },
+  "backupTitle": "backup",
+  "@backupTitle": {
+    "description": "Heading of the backup section on the settings screen."
+  },
+  "backupHint": "Save your plan, training log and settings in one file, or restore them from one. The file only goes where you save it. eisn. never uploads it.",
+  "@backupHint": {
+    "description": "Explains the export and import of app data on the settings screen."
+  },
+  "backupRoutesOption": "include GPS routes",
+  "@backupRoutesOption": {
+    "description": "Label of the checkbox that adds the GPS routes of runs to the export."
+  },
+  "backupRoutesHint": "Routes make the file larger. Without them your run summaries stay, only the maps are missing.",
+  "@backupRoutesHint": {
+    "description": "Explains the include-routes checkbox of the export."
+  },
+  "backupExport": "export data",
+  "@backupExport": {
+    "description": "Button that starts the export of the app data to a file."
+  },
+  "backupImport": "import data",
+  "@backupImport": {
+    "description": "Button that starts the restore of the app data from a file."
+  },
+  "backupExportWarnTitle": "this file holds health data",
+  "@backupExportWarnTitle": {
+    "description": "Title of the dialog that warns before the backup file is saved."
+  },
+  "backupExportWarnBody": "The backup contains your training log, pain notes and sleep hours, and your GPS routes if ticked. Keep it somewhere private and share it only with people you trust.",
+  "@backupExportWarnBody": {
+    "description": "Body of the dialog that warns that the backup file contains health data."
+  },
+  "backupExportWarnConfirm": "choose where to save",
+  "@backupExportWarnConfirm": {
+    "description": "Confirm button of the export warning dialog; opens the system dialog to pick a place."
+  },
+  "backupCancel": "cancel",
+  "@backupCancel": {
+    "description": "Cancel button of the backup dialogs."
+  },
+  "backupExported": "Backup saved.",
+  "@backupExported": {
+    "description": "Toast after the backup file was written."
+  },
+  "backupExportFailed": "The backup could not be saved.",
+  "@backupExportFailed": {
+    "description": "Toast when writing the backup file failed."
+  },
+  "backupImportTitle": "replace your data?",
+  "@backupImportTitle": {
+    "description": "Title of the confirmation dialog before a backup is restored."
+  },
+  "backupImportBody": "This replaces the plan, training log and settings on this phone with the backup from {date}: {sessions, plural, =1{1 session} other{{sessions} sessions}}, {logs, plural, =1{1 log entry} other{{logs} log entries}}, {runs, plural, =1{1 run} other{{runs} runs}}. This cannot be undone, so export first if you are unsure.",
+  "@backupImportBody": {
+    "description": "Body of the confirmation dialog before a backup is restored. Shows what the file holds.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 21, 2026"
+      },
+      "sessions": {
+        "type": "int",
+        "example": "42"
+      },
+      "logs": {
+        "type": "int",
+        "example": "30"
+      },
+      "runs": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "backupImportNoRoutes": "This backup has no GPS routes. Routes now on this phone will be gone.",
+  "@backupImportNoRoutes": {
+    "description": "Extra line in the restore confirmation when the backup file has no GPS routes."
+  },
+  "backupImportConfirm": "replace my data",
+  "@backupImportConfirm": {
+    "description": "Confirm button of the restore dialog."
+  },
+  "backupImported": "Backup restored.",
+  "@backupImported": {
+    "description": "Toast after the backup was restored."
+  },
+  "backupImportFailed": "The backup could not be restored. Your data is unchanged.",
+  "@backupImportFailed": {
+    "description": "Toast when the restore failed and nothing was changed."
+  },
+  "backupNotABackup": "This is not an eisn. backup. Your data is unchanged.",
+  "@backupNotABackup": {
+    "description": "Toast when the chosen file is not a backup file of the app."
+  },
+  "backupNewerVersion": "This backup comes from a newer version of eisn. Update the app first. Your data is unchanged.",
+  "@backupNewerVersion": {
+    "description": "Toast when the backup file was written by a newer app version."
+  },
+  "backupDamaged": "This backup file is damaged. Your data is unchanged.",
+  "@backupDamaged": {
+    "description": "Toast when the backup file is incomplete or inconsistent."
   }
 }

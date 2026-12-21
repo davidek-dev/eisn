@@ -138,6 +138,9 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const ValueKey('swatches-apricot')));
     await tester.pumpAndSettle();
+    // The row sits under the glass app bar after the scroll; move it clear.
+    await tester.drag(find.byType(ListView), const Offset(0, 200));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('swatches-apricot')));
     await tester.pumpAndSettle();
 
