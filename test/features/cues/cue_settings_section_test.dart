@@ -69,4 +69,17 @@ void main() {
       (Cue.finish, const CueSettings(haptics: false)),
     ]);
   });
+
+  testWidgets('a failed save puts the switch back', (tester) async {
+    await pump(tester);
+    repository.failSaving = true;
+
+    await tester.tap(find.text('bell sound'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widgetList<EisnSwitch>(find.byType(EisnSwitch)).first.value,
+      isTrue,
+    );
+  });
 }

@@ -101,6 +101,12 @@ void main() {
   });
 
   group('assets and patterns', () {
+    test('the audio context passes the plugin asserts', () {
+      // Asserts are on in tests, so an invalid combination throws here
+      // instead of silently muting the bell in debug builds.
+      expect(AudioCueSound.context.android.audioFocus, isNotNull);
+    });
+
     test('every cue has a bundled sound file', () {
       for (final cue in Cue.values) {
         expect(

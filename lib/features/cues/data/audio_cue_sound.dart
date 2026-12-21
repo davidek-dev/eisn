@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 import '../domain/cue.dart';
 import 'cue_service.dart';
@@ -11,16 +12,17 @@ import 'cue_service.dart';
 /// not treated as media and works with the screen off while the run's
 /// foreground service keeps the app alive.
 class AudioCueSound implements CueSound {
-  AudioPlayer? _player;
+  Future<AudioPlayer>? _player;
 
-  static final AudioContext _context = AudioContext(
+  @visibleForTesting
+  static final AudioContext context = AudioContext(
     android: const AudioContextAndroid(
       contentType: AndroidContentType.sonification,
       usageType: AndroidUsageType.assistanceSonification,
       audioFocus: AndroidAudioFocus.gainTransientMayDuck,
     ),
     iOS: AudioContextIOS(
-      category: AVAudioSessionCategory.ambient,
+      category: AVAudioSessionCategory.playback,
       options: const {AVAudioSessionOptions.duckOthers},
     ),
   );
@@ -32,15 +34,16 @@ class AudioCueSound implements CueSound {
   };
 
   // Created on first use, so starting the app never touches the plugin.
-  Future<AudioPlayer> _ready() async {
-    final existing = _player;
-    if (existing != null) return existing;
+  // The future is cached, so quick taps share one player.
+  Future<AudioPlayer> _ready() => _player ??= _create();
+
+  Future<AudioPlayer> _create() async {
     final player = AudioPlayer();
-    await player.setAudioContext(_context);
+    await player.setAudioContext(context);
     // Releasing at the end gives the audio focus back, so music is
     // restored to full volume.
     await player.setReleaseMode(ReleaseMode.release);
-    return _player = player;
+    return player;
   }
 
   @override
@@ -53,6 +56,6 @@ class AudioCueSound implements CueSound {
   Future<void> dispose() async {
     final player = _player;
     _player = null;
-    await player?.dispose();
+    await (await player)?.dispose();
   }
 }

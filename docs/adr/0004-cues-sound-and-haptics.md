@@ -23,7 +23,8 @@ pocket, without stopping music or podcasts.
   stay alive with the screen off.
 - **Haptics: `vibration`.** Flutter's `HapticFeedback` goes through the
   view and does nothing with the screen off. `vibration` uses the phone's
-  vibrator with timed patterns (run two short, walk one long, finish
+  vibrator (always the alarm usage, so it also buzzes in silent and Do Not
+  Disturb mode, which suits a cue in a pocket) with timed patterns (run two short, walk one long, finish
   three rising).
 - **Sounds are synthesised** by `tool/sounds/generate_cues.py` (sine
   partials with a soft attack and exponential decay, same two notes in
