@@ -44,8 +44,12 @@ Widget _app({DateTime? now, AccentPalette palette = Palettes.coral}) =>
       child: const EisnApp(),
     );
 
-Finder _icon(EisnIconData icon) =>
-    find.byWidgetPredicate((w) => w is EisnIcon && w.icon == icon);
+/// Section icons live in the navigation bar. Scoped to it, because content
+/// such as a rest-day row legitimately reuses an icon (the sleep icon).
+Finder _icon(EisnIconData icon) => find.descendant(
+  of: find.byType(EisnNavigationBar),
+  matching: find.byWidgetPredicate((w) => w is EisnIcon && w.icon == icon),
+);
 
 void main() {
   testWidgets('starts on the today view', (tester) async {
