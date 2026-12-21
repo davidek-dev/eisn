@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../calendar/presentation/calendar_sync_section.dart';
 import '../../cues/presentation/cue_settings_section.dart';
 import '../../health/presentation/health_connect_section.dart';
+import 'backup_section.dart';
 import 'palette_labels.dart';
 import 'palette_swatches.dart';
 import 'theme_preview.dart';
@@ -73,6 +74,7 @@ class SettingsScreen extends ConsumerWidget {
             const HealthConnectSection(),
             const CueSettingsSection(),
             const CalendarSyncSection(),
+            const BackupSection(),
           ],
         ),
       ),
