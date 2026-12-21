@@ -1284,6 +1284,116 @@
       }
     }
   },
+  "planRunContinuous": "{minutes} min run without a break",
+  "@planRunContinuous": {
+    "description": "A run without walk breaks, for example 30 min run without a break.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "planSetupDistanceTitle": "distance",
+  "@planSetupDistanceTitle": {
+    "description": "Heading of the distance choice on the plan setup screen."
+  },
+  "planSetupDistanceHint": "The distance the plan builds up to. A longer distance needs a longer plan.",
+  "@planSetupDistanceHint": {
+    "description": "Explains the distance choice on the plan setup screen."
+  },
+  "planSetupDistanceLabel": "distance",
+  "@planSetupDistanceLabel": {
+    "description": "Spoken label of the group of distance chips on the plan setup screen."
+  },
+  "planDistance5k": "5 km",
+  "@planDistance5k": {
+    "description": "Race distance 5 km."
+  },
+  "planDistance10k": "10 km",
+  "@planDistance10k": {
+    "description": "Race distance 10 km."
+  },
+  "planDistanceHalf": "half marathon",
+  "@planDistanceHalf": {
+    "description": "Race distance half marathon."
+  },
+  "planDistanceMarathon": "marathon",
+  "@planDistanceMarathon": {
+    "description": "Race distance marathon."
+  },
+  "planSetupLengthTitle": "plan length",
+  "@planSetupLengthTitle": {
+    "description": "Heading of the plan length choice on the plan setup screen."
+  },
+  "planSetupModeWeeks": "weeks",
+  "@planSetupModeWeeks": {
+    "description": "Option on the plan setup screen to choose the plan length in weeks."
+  },
+  "planSetupModeDate": "target date",
+  "@planSetupModeDate": {
+    "description": "Option on the plan setup screen to choose a target date such as a race."
+  },
+  "planSetupWeeksValue": "{weeks} weeks",
+  "@planSetupWeeksValue": {
+    "description": "Plan length in weeks on the plan setup screen.",
+    "placeholders": {
+      "weeks": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "planSetupWeeksHint": "Suggested {min} to {max} weeks for this distance. The plan grows slowly to keep injuries away, so it cannot be shorter.",
+  "@planSetupWeeksHint": {
+    "description": "Explains the suggested plan length on the plan setup screen.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "15"
+      },
+      "max": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "planSetupWeeksLabel": "plan length in weeks",
+  "@planSetupWeeksLabel": {
+    "description": "Spoken label of the plan length stepper on the plan setup screen."
+  },
+  "planSetupDateHint": "Pick the day of your race or goal. The plan builds up to it and eases off in the last two weeks.",
+  "@planSetupDateHint": {
+    "description": "Explains the target date choice on the plan setup screen."
+  },
+  "planSetupPickDate": "choose date",
+  "@planSetupPickDate": {
+    "description": "Button on the plan setup screen that opens the date picker for the target date."
+  },
+  "planSetupDateTooEarly": "That date is too close. For this distance the plan needs at least {weeks} weeks, so the earliest date is {date}. Choose a later date or a shorter distance.",
+  "@planSetupDateTooEarly": {
+    "description": "Shown when the target date is before the minimum plan length.",
+    "placeholders": {
+      "weeks": {
+        "type": "int",
+        "example": "15"
+      },
+      "date": {
+        "type": "String",
+        "example": "Mon, 22 Mar 2027"
+      }
+    }
+  },
+  "planSetupEnds": "The plan ends on {date}.",
+  "@planSetupEnds": {
+    "description": "Last day of the plan on the plan setup screen.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sun, 28 Mar 2027"
+      }
+    }
+  },
   "planSetupStartNote": "The run/walk plan starts today with the first main run.",
   "@planSetupStartNote": {
     "description": "Tells what the start button on the plan setup screen does."

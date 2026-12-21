@@ -28,7 +28,8 @@ Widget _app({DateTime? now, AccentPalette palette = Palettes.coral}) =>
           FakeSettingsRepository(palette),
         ),
         planSettingsProvider.overrideWithValue(testPlanSettings),
-        if (now != null) nowProvider.overrideWithValue(now),
+        // A fixed day, so the tests do not depend on the weekday they run on.
+        nowProvider.overrideWithValue(now ?? DateTime(2026, 12, 23, 9)),
         morningRoutineRepositoryProvider.overrideWithValue(
           FakeMorningRoutineRepository(),
         ),

@@ -19,8 +19,11 @@ library;
 
 import 'day_plan.dart';
 import 'plan_date.dart';
+import 'plan_length.dart';
 import 'plan_settings.dart';
 import 'plan_week.dart';
+import 'run_walk_extension.dart';
+import 'run_walk_plan.dart';
 
 /// What a week is mainly about. Derived, never stored.
 enum WeekFocus {
@@ -43,6 +46,9 @@ final class WeekPlan {
     required this.weekIndex,
     required List<DayPlan> days,
     this.previousPlannedMinutes = 0,
+    this.referenceWeekRules = true,
+    this.isTaperWeek = false,
+    this.isExtensionDeloadWeek = false,
   }) : days = List.unmodifiable(days) {
     if (days.length != 7) {
       throw ArgumentError.value(days.length, 'days', 'a week has 7 days');
@@ -59,6 +65,22 @@ final class WeekPlan {
 
   /// [plannedMinutes] of the week before, the baseline for "lighter".
   final int previousPlannedMinutes;
+
+  /// Whether the deload and taper weeks of `gen.py` ([isDeloadWeek],
+  /// [isReducedWeek]) apply. They do not in a plan that has a goal: its
+  /// progression has its own deload weeks ([isExtensionDeloadWeek]) and
+  /// tapers by its end date.
+  final bool referenceWeekRules;
+
+  /// Whether the week is one of the last [taperWeeks] weeks of a plan with
+  /// a goal. Taper weeks are lighter by design, so unlike a deload week
+  /// they are labelled even when the plan ends inside them.
+  final bool isTaperWeek;
+
+  /// Whether the week is a deload week of the progression after run 12
+  /// ([deloadEvery]th plan week). Marked only when the planned run time is
+  /// really lighter than the week before.
+  final bool isExtensionDeloadWeek;
 
   /// Minutes of all planned runs, warm-up, cool-down and follow-up
   /// included.
@@ -79,11 +101,17 @@ final class WeekPlan {
   /// Whether this is a deload week: scheduled by [isDeloadWeek] and really
   /// lighter than the week before. The current plan (`mk.py`) has no
   /// deload week, so a scheduled week that is not lighter is not marked.
-  bool get isDeload => isDeloadWeek(weekIndex) && isLighterThanPrevious;
+  bool get isDeload =>
+      !isTaperWeek &&
+      ((referenceWeekRules && isDeloadWeek(weekIndex)) ||
+          isExtensionDeloadWeek) &&
+      isLighterThanPrevious;
 
   /// Whether the week is reduced by [isReducedWeek] and really lighter
   /// than the week before: a deload week, taper or race week.
-  bool get isReduced => isReducedWeek(weekIndex) && isLighterThanPrevious;
+  bool get isReduced =>
+      (isTaperWeek && _hasRuns) ||
+      (referenceWeekRules && isReducedWeek(weekIndex) && isLighterThanPrevious);
 
   /// The focus of the week, or null when it has no run (before the start
   /// or after the end of the progression).
@@ -104,7 +132,19 @@ WeekPlan weekPlanFor(
   Set<PlanDate> skipped = const {},
 }) {
   final monday = day.addDays(1 - day.weekday);
+  final end = settings.endDate;
+  // Plan week numbers count from the week of the plan start.
+  final weekNumber = weeksBetween(settings.runWalkStart, monday);
+  final taperFrom = end == null
+      ? null
+      : mondayOf(end).addDays(-7 * (taperWeeks - 1));
   return WeekPlan(
+    referenceWeekRules: settings.extension == null,
+    isExtensionDeloadWeek: _isExtensionDeload(monday, weekNumber, settings),
+    isTaperWeek:
+        taperFrom != null &&
+        !monday.isBefore(taperFrom) &&
+        !monday.isAfter(end!),
     monday: monday,
     weekIndex: planWeekIndex(monday, week1Monday: settings.week1Monday),
     days: dayPlansForWeek(monday, settings, skipped: skipped),
@@ -113,5 +153,32 @@ WeekPlan weekPlanFor(
       settings,
       skipped: skipped,
     ).fold(0, (sum, day) => sum + (day.runWalk?.totalMinutes ?? 0)),
+  );
+}
+
+/// Whether the week of [monday] is a deload week of the progression after
+/// run 12, by the same rule as the generator ([isDeloadExtensionWeek]):
+/// never a reference week, the handover week or the last loading week.
+bool _isExtensionDeload(
+  PlanDate monday,
+  int weekNumber,
+  PlanSettings settings,
+) {
+  final extension = settings.extension;
+  if (extension == null) return false;
+  final first = mondayOf(
+    nthRunDay(
+      settings.runWalkStart,
+      settings.runDays,
+      mainRunProgression.length + easyRunProgression.length + 1,
+    ),
+  );
+  if (monday.isBefore(first)) return false;
+  final firstNumber = weeksBetween(settings.runWalkStart, first);
+  final loading = weeksBetween(first, extension.endDate) - taperWeeks;
+  return isDeloadExtensionWeek(
+    weeksBetween(first, monday) - 1,
+    loading,
+    firstNumber,
   );
 }

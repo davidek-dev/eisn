@@ -1,8 +1,10 @@
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/plan_setup_store.dart';
+import 'package:eisn/features/plan/domain/day_plan.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
 import 'package:eisn/features/plan/domain/plan_setup.dart';
+import 'package:eisn/features/plan/domain/running_goal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,5 +70,39 @@ void main() {
 
     expect(c.read(planSetupStoreProvider).value, isNull);
     expect(c.read(planSettingsProvider), interimPlanSettings);
+  });
+
+  test('the interim plan trains for 5 km and goes on after 31.12.', () {
+    expect(interimPlanSettings.extension, isNotNull);
+    expect(
+      dayPlanFor(PlanDate(2027, 1, 20), interimPlanSettings).phase,
+      PlanPhase.active,
+    );
+    expect(
+      dayPlanFor(
+        interimPlanSettings.endDate!.addDays(1),
+        interimPlanSettings,
+      ).phase,
+      PlanPhase.ended,
+    );
+  });
+
+  test('a stored plan without a last day gets the shortest plan', () async {
+    final c = containerWith(
+      FakePlanSetupRepository(
+        PlanSetup(runDays: {2, 4, 7}, runWalkStart: PlanDate(2026, 12, 15)),
+      ),
+    );
+    await c.read(planSetupStoreProvider.future);
+
+    final settings = c.read(planSettingsProvider);
+
+    expect(settings.goalDistance, RaceDistance.fiveKm);
+    expect(
+      settings.endDate,
+      settings
+          .lengthLimits(RaceDistance.fiveKm)
+          .shortestEnd(settings.runWalkStart),
+    );
   });
 }

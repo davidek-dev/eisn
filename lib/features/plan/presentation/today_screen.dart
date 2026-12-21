@@ -354,11 +354,17 @@ class _RunCard extends StatelessWidget {
           const SizedBox(height: Space.xs),
           step(l10n.planStepWarmUp(run.warmUpWalkMinutes)),
           step(
-            l10n.planRunIntervals(
-              interval.repeats,
-              interval.runSeconds,
-              interval.walkSeconds,
-            ),
+            // A run without walk breaks, from the extension of the plan
+            // (EIS-64), reads as minutes, not as "1 x 1800 s run / 0 s walk".
+            interval.walkSeconds == 0
+                ? l10n.planRunContinuous(
+                    (interval.repeats * interval.runSeconds / 60).round(),
+                  )
+                : l10n.planRunIntervals(
+                    interval.repeats,
+                    interval.runSeconds,
+                    interval.walkSeconds,
+                  ),
             style: theme.textTheme.titleMedium,
           ),
           step(l10n.planStepCoolDown(run.coolDownWalkMinutes)),

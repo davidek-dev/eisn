@@ -1,6 +1,9 @@
 import 'package:eisn/features/plan/domain/day_plan.dart';
 import 'package:eisn/features/plan/domain/plan_date.dart';
+import 'package:eisn/features/plan/domain/plan_length.dart';
 import 'package:eisn/features/plan/domain/plan_settings.dart';
+import 'package:eisn/features/plan/domain/run_walk_extension.dart';
+import 'package:eisn/features/plan/domain/running_goal.dart';
 import 'package:eisn/features/plan/domain/week_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -192,6 +195,106 @@ void main() {
         previousPlannedMinutes: 1000,
       );
       expect(ended.focus, isNull);
+    });
+  });
+
+  group('a plan with a goal', () {
+    // The shortest 5 km plan from 15.12.2026.
+    final goalSettings = settings.withGoal(
+      RaceDistance.fiveKm,
+      settings
+          .lengthLimits(RaceDistance.fiveKm)
+          .shortestEnd(settings.runWalkStart),
+    );
+    final end = goalSettings.endDate!;
+
+    test('the last two weeks are taper weeks, the weeks before are build', () {
+      final last = weekPlanFor(end, goalSettings);
+      final beforeLast = weekPlanFor(end.addDays(-7), goalSettings);
+      final third = weekPlanFor(end.addDays(-14), goalSettings);
+
+      expect(last.focus, WeekFocus.taper);
+      expect(beforeLast.focus, WeekFocus.taper);
+      expect(third.focus, WeekFocus.build);
+    });
+
+    test('a taper week is labelled even when the plan ends inside it', () {
+      final midWeek = settings.withGoal(RaceDistance.fiveKm, end.addDays(-3));
+
+      expect(weekPlanFor(midWeek.endDate!, midWeek).focus, WeekFocus.taper);
+    });
+
+    test('every 4th plan week of the extension is a deload week', () {
+      final deloads = <int>[];
+      var monday = PlanDate(2027, 1, 4);
+      while (!monday.isAfter(end)) {
+        final week = weekPlanFor(monday, goalSettings);
+        final number = weeksBetween(goalSettings.runWalkStart, monday);
+        if (week.focus == WeekFocus.deload) {
+          deloads.add(number);
+          expect(number % 4, 0, reason: '$monday');
+          expect(week.isLighterThanPrevious, isTrue, reason: '$monday');
+        } else if (number % 4 != 0) {
+          expect(week.isDeload, isFalse, reason: '$monday');
+        }
+        monday = monday.addDays(7);
+      }
+      expect(deloads, isNotEmpty);
+    });
+
+    test('only weeks of the extension are deload weeks, for any run days', () {
+      for (final days in [
+        const {3, 7},
+        const {7},
+        const {1, 3, 5, 7},
+        const {1, 2, 3, 4},
+      ]) {
+        final base = PlanSettings(
+          week1Monday: goalSettings.week1Monday,
+          runWalkStart: goalSettings.runWalkStart,
+          runDays: days,
+          fiveKmTime: goalSettings.fiveKmTime,
+        );
+        final limits = base.lengthLimits(RaceDistance.fiveKm);
+        final settings = base.withGoal(
+          RaceDistance.fiveKm,
+          limits.endOfWeeks(base.runWalkStart, limits.minWeeks),
+        );
+        final first = mondayOf(nthRunDay(settings.runWalkStart, days, 13));
+        final lastLoading = mondayOf(
+          settings.endDate!,
+        ).addDays(-7 * taperWeeks);
+        var monday = mondayOf(settings.runWalkStart);
+        var deloads = 0;
+        while (!monday.isAfter(settings.endDate!)) {
+          final week = weekPlanFor(monday, settings);
+          if (week.focus == WeekFocus.deload) {
+            deloads++;
+            expect(monday.isAfter(first), isTrue, reason: '$days $monday');
+            expect(
+              monday.isBefore(lastLoading),
+              isTrue,
+              reason: '$days $monday',
+            );
+          }
+          monday = monday.addDays(7);
+        }
+        expect(deloads, greaterThan(0), reason: '$days');
+      }
+    });
+
+    test('the weeks of the gen.py index are not marked', () {
+      // Week 4 of gen.py (22.12.2026) is plan week 2 here: no deload.
+      expect(
+        weekPlanFor(PlanDate(2026, 12, 21), goalSettings).isDeload,
+        isFalse,
+      );
+    });
+
+    test('a plan without a goal keeps the gen.py week rules', () {
+      // Week 4 (22.12.) is a scheduled deload week; it is only marked when
+      // lighter than the week before, which mk.py is not.
+      expect(weekPlanFor(PlanDate(2026, 12, 22), settings).isDeload, isFalse);
     });
   });
 }

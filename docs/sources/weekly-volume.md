@@ -153,6 +153,16 @@ carrying on easier than the log supports (OD-15).
 
 Code: `generateRunWalkPlan(skipped: ...)` in `run_walk_plan.dart`.
 
+## After run 12 (EIS-64)
+
+The progression after the 12 runs of `mk.py` keeps both limits: the long run
+grows by at most 10 % a week, no run is more than 10 % over the longest run
+of the last 30 days, and every 7 days up to a run are at most 10 % over the
+most done in any 7 days of the last 30. See `plan-length.md` and OD-1, OD-2, OD-11
+in `open-decisions.md`. The skip rules above apply to the 12 reference runs;
+in the extension a skipped run is not made up and not counted as done, and
+later runs are held to 10 % over the longest run done.
+
 ## Agreement with code
 
 | Item | Code | Agrees? |
