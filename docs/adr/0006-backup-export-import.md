@@ -1,13 +1,13 @@
-# 0005 Backup: export and import of app data
+# 0006 Backup: export and import of app data
 
 Status: accepted (EIS-104), routes default open for the owner to confirm
 
 ## Context
 
 All data lives only on the phone (ADR 0001). A reinstall with another
-signing key or a new phone wipes it. EIS-111 also excludes the database
-from Android Auto Backup, because it holds health data and GPS routes. The
-export file is therefore the only backup path.
+signing key or a new phone wipes it. The database is excluded from Android Auto Backup
+(ADR 0005, EIS-111), because it holds health data and GPS routes. This
+export is therefore the only backup path.
 
 ## Decision
 
