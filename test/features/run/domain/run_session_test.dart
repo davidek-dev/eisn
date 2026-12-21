@@ -367,6 +367,27 @@ void main() {
       expect(e.segmentIndex, 0);
     });
 
+    test('a late fix never brings an earlier block back', () {
+      var s = RunSession.idle(plan: plan).start(sec(0));
+      s = s.tick(sec(61));
+      expect((s.events.single as PhaseChanged).phase, RunPhase.walk);
+      // A fix stamped before the boundary arrives after it.
+      s = s.addFix(at(0, 59), sec(59));
+      expect(s.events, isEmpty);
+      s = s.tick(sec(62));
+      expect(s.events, isEmpty);
+    });
+
+    test('a late fix after the plan ended repeats nothing', () {
+      var s = RunSession.idle(plan: plan).start(sec(0));
+      s = s.tick(sec(300));
+      s = s.tick(sec(301));
+      s = s.addFix(at(0, 290), sec(290));
+      expect(s.events, isEmpty);
+      s = s.tick(sec(302));
+      expect(s.events, isEmpty);
+    });
+
     test('tick emits each switch exactly once', () {
       var s = RunSession.idle(plan: plan).start(sec(0));
       s = s.tick(sec(30));

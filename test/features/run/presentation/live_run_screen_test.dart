@@ -271,6 +271,25 @@ void main() {
     expect(find.text('log how it went'), findsOneWidget);
   });
 
+  testWidgets('a run without distance is stored but not logged as done', (
+    tester,
+  ) async {
+    await pump(tester);
+    await start(tester);
+    await run(tester, 2);
+
+    await tester.tap(find.text('finish'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('finish')),
+    );
+    await settleSave(tester);
+
+    expect(runs.saved, hasLength(1));
+    expect(runs.saved.single.$2, isNull);
+    expect(sessions.sessions, isEmpty);
+  });
+
   testWidgets('a failed save offers a retry and keeps the run', (tester) async {
     await pump(tester);
     await start(tester);

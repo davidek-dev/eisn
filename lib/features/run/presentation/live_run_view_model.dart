@@ -114,6 +114,11 @@ class LiveRunState {
 /// stopped and the location service ends when the view model is disposed.
 @riverpod
 class LiveRunViewModel extends _$LiveRunViewModel {
+  /// Below this distance a finished run is stored but does not count as
+  /// today's planned run: it was most likely started by accident. Same
+  /// 10 m the session uses before it reports an average pace.
+  static const minLoggedMeters = 10.0;
+
   RunTracker? _tracker;
   StreamSubscription<RunSession>? _subscription;
   RunSession? _handled;
@@ -164,8 +169,15 @@ class LiveRunViewModel extends _$LiveRunViewModel {
     final tracker = _tracker;
     if (tracker == null || state.stage != LiveRunStage.active) return;
     state = state.copyWith(stage: LiveRunStage.saving);
-    if (!_finishCuePlayed) _playCue(Cue.finish);
-    _trainingSessionId = await _logInTrainingLog();
+    if (!_finishCuePlayed) {
+      _finishCuePlayed = true;
+      _playCue(Cue.finish);
+    }
+    // A start by accident (no distance) is stored but does not mark the
+    // planned run done.
+    if (state.session.distanceMeters >= minLoggedMeters) {
+      _trainingSessionId = await _logInTrainingLog();
+    }
     try {
       final id = await tracker.finish(trainingSessionId: _trainingSessionId);
       if (!ref.mounted) return;
