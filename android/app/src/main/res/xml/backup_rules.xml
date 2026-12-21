@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older (android:fullBackupContent). eisn. keeps health
+     data and GPS routes in the drift database. They stay out of the Google
+     backup. The in-app export (EIS-104) is the backup path. See ADR 0005.
+     The database file is app_flutter/eisn.sqlite (drift_flutter default,
+     getApplicationDocumentsDirectory), which lives in the "root" domain. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter"/>
+    <exclude domain="database" path="."/>
+    <exclude domain="file" path="."/>
+    <exclude domain="sharedpref" path="."/>
+</full-backup-content>
