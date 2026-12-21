@@ -1,0 +1,5 @@
+cue_run.m4a, cue_walk.m4a, cue_finish.m4a
+
+Synthesised from sine waves by tool/sounds/generate_cues.py in this
+repository (EIS-86). No samples, no third-party material. They are part of
+eisn. and fall under the licence of the repository (see LICENSE).

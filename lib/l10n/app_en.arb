@@ -1673,5 +1673,37 @@
   "runNotificationChannel": "run tracking",
   "@runNotificationChannel": {
     "description": "Name of the notification channel for the run tracking notification, shown in the system settings."
+  },
+  "cuesTitle": "cues",
+  "@cuesTitle": {
+    "description": "Heading of the cue settings: the sound and vibration that tell you to run, walk or stop."
+  },
+  "cuesHint": "A soft bell and a buzz tell you when to switch, also with the screen off. Music keeps playing, a little quieter for a moment.",
+  "@cuesHint": {
+    "description": "Explains the cue settings."
+  },
+  "cuesSound": "bell sound",
+  "@cuesSound": {
+    "description": "Label of the switch for the cue sound."
+  },
+  "cuesHaptics": "vibration",
+  "@cuesHaptics": {
+    "description": "Label of the switch for vibration on a cue."
+  },
+  "cuesTestTitle": "try a cue",
+  "@cuesTestTitle": {
+    "description": "Label above the buttons that play a cue."
+  },
+  "cuesTestRun": "run",
+  "@cuesTestRun": {
+    "description": "Button that plays the cue for switching to running."
+  },
+  "cuesTestWalk": "walk",
+  "@cuesTestWalk": {
+    "description": "Button that plays the cue for switching to walking."
+  },
+  "cuesTestFinish": "finish",
+  "@cuesTestFinish": {
+    "description": "Button that plays the cue for the end of a session."
   }
 }

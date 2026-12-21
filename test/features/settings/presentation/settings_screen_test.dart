@@ -114,8 +114,10 @@ void main() {
   ) async {
     final repository = await _pump(tester);
     expect(_primary(tester), Palettes.coral.light.accent);
-
-    await tester.ensureVisible(find.text('olympic'));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('olympic')),
+      alignment: 0.5,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('olympic'));
     await tester.pumpAndSettle();

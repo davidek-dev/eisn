@@ -8,6 +8,7 @@ environment:
   flutter: ">=3.50.2"
 
 dependencies:
+  audioplayers: ^6.8.1
   device_calendar_plus: ^0.12.0
   drift: ^2.36.0
   drift_flutter: ^0.3.1
@@ -22,6 +23,7 @@ dependencies:
   intl: any
   material_ui: ^1.11.0
   riverpod_annotation: ^4.0.8
+  vibration: ^3.3.0
 
 dev_dependencies:
   flutter_test:
@@ -53,6 +55,7 @@ flutter:
     - assets/icons/phosphor/LICENSE
     - assets/icons/hugeicons/LICENSE
     - assets/icons/material_symbols/LICENSE
+    - assets/sounds/
 
   # Dot-matrix face for numbers and accents only. SIL OFL 1.1, see
   # assets/fonts/doto/OFL.txt.
