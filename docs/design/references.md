@@ -36,10 +36,18 @@ them; never change the round 5 page.
 - Home: the week on top (tap a day), one big picture to swipe (today's ring,
   every run with pace, twelve weeks), a big start button that always stays
   above the navigation, more tiles below when scrolling.
-- Black means looking, a full colour means it is recording. Walking breaks
-  are dark, a pause goes back to black. One colour per sport: run coral,
-  stretching and routine green, strength sand, later bike ochre and swim
-  blue. Always with the name as text, never colour alone.
+- Black means looking, a full colour means it is recording: run coral,
+  walking breaks dark red, stretching and routine green, strength sand,
+  later bike ochre and swim blue. A pause goes back to black. These screens
+  and the big-number view (tap the ring) are the owner's favourites: build
+  them exactly as drawn.
+- Colour per sport stays on the recording screens. Using it on the home
+  screen as well was tried in round 6 and did not convince him; home keeps
+  the colours of round 5.
+- "How was it?" and the routine summary in greens (round 6) are approved.
+- He finds the screens slightly overloaded. Round 7 is the calmer proposal
+  for every page: smaller type, fewer faint dots, fewer cards. Not approved
+  yet.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
