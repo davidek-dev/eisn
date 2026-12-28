@@ -25,6 +25,23 @@ the repo. Rebuild ideas in Flutter with our own tokens.
 - Owner's brand brief for the app icon, wordmark and startup animation:
   `docs/design/brand/design-brief.md`.
 
+## Direction for the redesign: "A, night map" (owner, 2026-12-28)
+
+Design canvas (private): https://claude.ai/artifact/UGmp4SQc6FRJQQsuLXup8Q
+
+The owner found the app too much tiny text and too few design elements. Of
+two directions he picked A: dark, big numbers, charts made of dots, the run
+on a stylised map.
+
+- Liked most: the dot ring after a training, the map, the week of rings.
+- A graphic first, then one number, then at most one or two words. No
+  explaining sentences on main screens. No text below 15.
+- Dot-matrix numbers for results. What to do next (for example 8 x 1 min)
+  in thin plain type, because it has to be read quickly.
+- History everywhere: weight, body fat, sleep, running pace and feel in
+  **body**, one view that lines them up by week, statistics and routes in
+  **run**.
+
 ## Scrolltide set (tweet by @himanshubuildss, 2026-12-18)
 
 Source: https://x.com/himanshubuildss/status/2133933169007071652
