@@ -10,11 +10,12 @@ import '../domain/day_plan.dart';
 import '../domain/plan_date.dart';
 import '../domain/run_walk_plan.dart';
 import '../domain/week_plan.dart';
+import 'selected_day.dart';
 import 'week_view_model.dart';
 
 /// Seven days at a glance: planned and done minutes, the focus of the week
-/// and a marker on deload weeks. Read only; sessions are logged on the
-/// today view. [onBack] returns to it.
+/// and a marker on deload weeks. A tap on a day shows it on the plan tab,
+/// where it can be logged. [onBack] returns there.
 class WeekScreen extends ConsumerStatefulWidget {
   const WeekScreen({super.key, this.onBack});
 
@@ -31,6 +32,11 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
   /// The last week that loaded, shown while the next one loads so the
   /// screen does not blank on every tap.
   WeekState? _last;
+
+  void _openDay(PlanDate day) {
+    ref.read(selectedDayProvider.notifier).select(day);
+    widget.onBack?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +64,10 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
               label: l10n.planWeekBack,
               variant: EisnButtonVariant.text,
               size: EisnButtonSize.small,
-              onPressed: onBack,
+              onPressed: () {
+                ref.read(selectedDayProvider.notifier).showToday();
+                onBack();
+              },
             ),
           ),
         // Always shown, so a failed week can be left again.
@@ -85,10 +94,12 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
           Semantics(
             liveRegion: true,
             label: l10n.planWeekLoading,
-            child: ExcludeSemantics(child: _WeekContent(state: shown)),
+            child: ExcludeSemantics(
+              child: _WeekContent(state: shown, onOpenDay: null),
+            ),
           )
         else if (shown != null)
-          _WeekContent(state: shown)
+          _WeekContent(state: shown, onOpenDay: _openDay)
         else if (failed)
           Padding(
             padding: const EdgeInsets.only(top: Space.xl),
@@ -128,9 +139,12 @@ class _WeekSkeleton extends StatelessWidget {
 }
 
 class _WeekContent extends StatelessWidget {
-  const _WeekContent({required this.state});
+  const _WeekContent({required this.state, required this.onOpenDay});
 
   final WeekState state;
+
+  /// Shows a day on the plan tab. Null while the next week loads.
+  final ValueChanged<PlanDate>? onOpenDay;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +202,14 @@ class _WeekContent extends StatelessWidget {
           child: Column(
             children: [
               for (final day in week.days) ...[
-                _DayRow(state: state, day: day),
+                _DayRow(
+                  state: state,
+                  day: day,
+                  onOpen: switch (onOpenDay) {
+                    null => null,
+                    final open => () => open(day.date),
+                  },
+                ),
                 CalendarConflictHint(monday: week.monday, day: day.date),
               ],
             ],
@@ -201,10 +222,15 @@ class _WeekContent extends StatelessWidget {
 
 /// One day: weekday and date, what is planned and whether it is done.
 class _DayRow extends StatelessWidget {
-  const _DayRow({required this.state, required this.day});
+  const _DayRow({
+    required this.state,
+    required this.day,
+    required this.onOpen,
+  });
 
   final WeekState state;
   final DayPlan day;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -240,6 +266,10 @@ class _DayRow extends StatelessWidget {
         ? EisnSessionState.rest
         : allDone
         ? EisnSessionState.done
+        : run != null &&
+              !state.isRunDone(date) &&
+              state.skipped.contains(date)
+        ? EisnSessionState.skipped
         : EisnSessionState.planned;
 
     return EisnSessionRow(
@@ -247,6 +277,7 @@ class _DayRow extends StatelessWidget {
       subtitle: planned.join(l10n.planWeekDaySeparator),
       state: rowState,
       onChanged: null,
+      onOpen: onOpen,
       trailing: date == state.today
           ? EisnBadge(label: l10n.planWeekToday, accent: true)
           : null,

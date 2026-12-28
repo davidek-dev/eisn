@@ -10,6 +10,8 @@ import '../../../core/design/tokens.dart';
 import '../../../core/design/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../exercises/presentation/exercise_routes.dart';
+import '../../guided/domain/guided_source.dart';
+import '../../guided/presentation/guided_routes.dart';
 import '../../run/presentation/run_routes.dart';
 import '../domain/day_plan.dart';
 import '../domain/exercise_catalog_id.dart';
@@ -18,11 +20,15 @@ import '../domain/morning_routine.dart';
 import '../domain/run_walk_plan.dart';
 import '../domain/training_log.dart';
 import 'exercise_labels.dart';
+import 'selected_day.dart';
 import 'today_view_model.dart';
 import 'training_log_sheet.dart';
+import 'week_strip.dart';
 
-/// First screen of the app: today's run with exact intervals, the morning
-/// routine as a checklist, or the rest day.
+/// First screen of the app: the week as a strip, and below it one day with
+/// its run and exact intervals, the morning routine as a checklist, or the
+/// rest day. It opens on today. Past days can be logged, ticked and skipped
+/// like today; coming days are there to look at.
 ///
 /// Scrolls, and pads its end by the height of the floating navigation bar
 /// (reported by the scaffold as bottom padding) so the last row is never
@@ -34,6 +40,7 @@ class TodayScreen extends ConsumerStatefulWidget {
     this.footer,
     this.headerAction,
     this.onOpenWeek,
+    this.onOpenMonth,
   });
 
   final Widget? footer;
@@ -42,12 +49,19 @@ class TodayScreen extends ConsumerStatefulWidget {
   /// Opens the week view. The entry point is hidden when null.
   final VoidCallback? onOpenWeek;
 
+  /// Opens the month view. The entry point is hidden when null.
+  final VoidCallback? onOpenMonth;
+
   @override
   ConsumerState<TodayScreen> createState() => _TodayScreenState();
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   late final AppLifecycleListener _lifecycle;
+
+  /// The last day that loaded, shown while the next one loads so the screen
+  /// does not flicker on every tap in the calendar.
+  DayState? _last;
 
   @override
   void initState() {
@@ -69,7 +83,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final today = ref.watch(todayViewModelProvider);
+    final selected = ref.watch(selectedDayProvider);
+    final provider = dayViewModelProvider(selected);
+    final day = ref.watch(provider);
+    // Today stays loaded while another day is shown.
+    if (selected != null) ref.listen(todayViewModelProvider, (_, _) {});
+    if (day.value case final value?) _last = value;
+    final shown = day.value ?? _last;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -80,8 +100,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
       children: [
         Row(children: [const Wordmark(), const Spacer(), ?widget.headerAction]),
-        const SizedBox(height: Space.xxl),
-        Text(l10n.todayTitle, style: text.headlineMedium),
+        const SizedBox(height: Space.l),
+        WeekStrip(
+          onOpenWeek: widget.onOpenWeek,
+          onOpenMonth: widget.onOpenMonth,
+        ),
+        const SizedBox(height: Space.l),
+        Text(
+          selected == null
+              ? l10n.todayTitle
+              : DateFormat.EEEE()
+                    .format(selected.toLocalDateTime())
+                    .toLowerCase(),
+          style: text.headlineMedium,
+        ),
         // A reload keeps the previous content on screen, so the list never
         // blanks. Only the first load shows placeholders.
         AnimatedSwitcher(
@@ -92,16 +124,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             alignment: Alignment.topLeft,
             children: [...previous, ?current],
           ),
-          child: switch (today) {
+          child: switch (day) {
             // A failed reload shows the error rather than stale content.
             AsyncError() || AsyncValue(value: null, hasError: true) => _Message(
               key: const ValueKey('error'),
               text: l10n.planLoadError,
             ),
-            AsyncValue(:final value?) => _TodayContent(
+            _ when shown != null => IgnorePointer(
               key: const ValueKey('content'),
-              state: value,
-              onOpenWeek: widget.onOpenWeek,
+              ignoring: !day.hasValue,
+              child: _TodayContent(
+                state: shown,
+                model: ref.read(provider.notifier),
+              ),
             ),
             _ => const _TodaySkeleton(key: ValueKey('loading')),
           },
@@ -155,17 +190,18 @@ class _TodaySkeleton extends StatelessWidget {
 }
 
 class _TodayContent extends ConsumerWidget {
-  const _TodayContent({required this.state, this.onOpenWeek, super.key});
+  const _TodayContent({required this.state, required this.model});
 
-  final TodayState state;
-  final VoidCallback? onOpenWeek;
+  final DayState state;
+  final DayViewModel model;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final plan = state.plan;
-    final model = ref.read(todayViewModelProvider.notifier);
+    final upcoming = state.relation == DayRelation.upcoming;
+    final isToday = state.relation == DayRelation.today;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,23 +211,29 @@ class _TodayContent extends ConsumerWidget {
           DateFormat.MMMMEEEEd().format(state.date).toLowerCase(),
           style: text.bodyMedium,
         ),
-        if (onOpenWeek case final onOpenWeek?)
+        if (!isToday) ...[
+          const SizedBox(height: Space.xs),
+          Text(
+            upcoming ? l10n.planDayUpcomingHint : l10n.planDayPastHint,
+            style: text.bodySmall,
+          ),
           Align(
             alignment: Alignment.centerLeft,
             child: EisnButton(
-              label: l10n.planWeekOpen,
+              label: l10n.planWeekBack,
               variant: EisnButtonVariant.text,
               size: EisnButtonSize.small,
-              onPressed: onOpenWeek,
+              onPressed: ref.read(selectedDayProvider.notifier).showToday,
             ),
           ),
+        ],
         const SizedBox(height: Space.l),
         if (plan.isRestDay)
           EisnCard(
             padding: const EdgeInsets.all(Space.s),
             child: EisnSessionRow(
               title: l10n.restDay,
-              subtitle: l10n.planRestDayBody,
+              subtitle: isToday ? l10n.planRestDayBody : null,
               state: EisnSessionState.rest,
               onChanged: null,
             ),
@@ -203,6 +245,7 @@ class _TodayContent extends ConsumerWidget {
           EisnSectionHeader(title: l10n.planSectionRun),
           _RunCard(
             run: run,
+            relation: state.relation,
             done: state.isRunDone,
             skipped: state.isRunSkipped,
             adaptation: state.isRunSkipped ? plan.skip : null,
@@ -232,8 +275,13 @@ class _TodayContent extends ConsumerWidget {
           _RoutineSection(
             routine: routine,
             checked: state.checkedExercises,
-            onChanged: (exercise, checked) =>
-                model.setExerciseChecked(exercise, checked: checked),
+            onStart: isToday
+                ? () => context.push(guidedPath(GuidedSource.routine))
+                : null,
+            onChanged: upcoming
+                ? null
+                : (exercise, checked) =>
+                      model.setExerciseChecked(exercise, checked: checked),
           ),
         ],
         for (final session in state.otherSessions) ...[
@@ -244,27 +292,30 @@ class _TodayContent extends ConsumerWidget {
                 ? null
                 : l10n.planSessionMinutes(session.plannedMinutes!),
             checked: session.isCompleted,
-            onChanged: (done) => model.setSessionDone(session.id, done: done),
+            onChanged: upcoming
+                ? null
+                : (done) => model.setSessionDone(session.id, done: done),
           ),
-          _LogSummary(
-            log: state.logs[session.id],
-            skipped:
-                !session.isCompleted &&
-                state.logs[session.id]?.outcome == LogOutcome.skipped,
-            adaptation: null,
-            canSkip: false,
-            padding: const EdgeInsets.only(
-              left: Space.s + Sizes.checkbox + Space.m,
+          if (!upcoming)
+            _LogSummary(
+              log: state.logs[session.id],
+              skipped:
+                  !session.isCompleted &&
+                  state.logs[session.id]?.outcome == LogOutcome.skipped,
+              adaptation: null,
+              canSkip: false,
+              padding: const EdgeInsets.only(
+                left: Space.s + Sizes.checkbox + Space.m,
+              ),
+              onLog: () => _logSession(
+                context,
+                initial:
+                    state.logs[session.id] ??
+                    const TrainingLog(outcome: LogOutcome.done),
+                save: (log) => model.saveSessionLog(session.id, log),
+              ),
+              onSkip: () {},
             ),
-            onLog: () => _logSession(
-              context,
-              initial:
-                  state.logs[session.id] ??
-                  const TrainingLog(outcome: LogOutcome.done),
-              save: (log) => model.saveSessionLog(session.id, log),
-            ),
-            onSkip: () {},
-          ),
         ],
       ],
     );
@@ -297,6 +348,7 @@ Future<void> _saveLog(
 class _RunCard extends StatelessWidget {
   const _RunCard({
     required this.run,
+    required this.relation,
     required this.done,
     required this.skipped,
     required this.adaptation,
@@ -307,6 +359,9 @@ class _RunCard extends StatelessWidget {
   });
 
   final RunWalkSession run;
+
+  /// Only today's run can be started, and an upcoming one not logged.
+  final DayRelation relation;
   final bool done;
   final bool skipped;
 
@@ -350,7 +405,7 @@ class _RunCard extends StatelessWidget {
             },
             subtitle: l10n.planRunSubtitle(run.totalMinutes),
             checked: done,
-            onChanged: onChanged,
+            onChanged: relation == DayRelation.upcoming ? null : onChanged,
           ),
           const SizedBox(height: Space.xs),
           step(l10n.planStepWarmUp(run.warmUpWalkMinutes)),
@@ -391,9 +446,25 @@ class _RunCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (relation == DayRelation.today)
+            Padding(
+              padding: indent,
+              child: EisnButton(
+                label: switch (run.followUp) {
+                  FollowUpKind.stretching => l10n.guidedStartStretching,
+                  FollowUpKind.runnerStrength => l10n.guidedStartStrength,
+                },
+                icon: EisnGlyphs.play,
+                variant: EisnButtonVariant.outlined,
+                size: EisnButtonSize.small,
+                onPressed: () => context.push(
+                  guidedPath(GuidedSource.followUp),
+                ),
+              ),
+            ),
           const SizedBox(height: Space.xs),
           step(l10n.planRunHint, style: theme.textTheme.labelSmall),
-          if (!done && !skipped)
+          if (relation == DayRelation.today && !done && !skipped)
             Padding(
               padding: indent.copyWith(top: Space.s),
               child: Align(
@@ -405,15 +476,16 @@ class _RunCard extends StatelessWidget {
                 ),
               ),
             ),
-          _LogSummary(
-            log: log,
-            skipped: skipped,
-            adaptation: adaptation,
-            canSkip: !done && !skipped && log == null,
-            padding: indent,
-            onLog: onLog,
-            onSkip: onSkip,
-          ),
+          if (relation != DayRelation.upcoming)
+            _LogSummary(
+              log: log,
+              skipped: skipped,
+              adaptation: adaptation,
+              canSkip: !done && !skipped && log == null,
+              padding: indent,
+              onLog: onLog,
+              onSkip: onSkip,
+            ),
         ],
       ),
     );
@@ -494,11 +566,16 @@ class _RoutineSection extends StatelessWidget {
     required this.routine,
     required this.checked,
     required this.onChanged,
+    required this.onStart,
   });
 
   final MorningRoutine routine;
   final Set<Exercise> checked;
-  final void Function(Exercise exercise, bool checked) onChanged;
+  /// Null on a day that has not come yet.
+  final void Function(Exercise exercise, bool checked)? onChanged;
+
+  /// Starts the guided training. Null on other days than today.
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -519,6 +596,15 @@ class _RoutineSection extends StatelessWidget {
             style: text.bodyMedium,
           ),
         ),
+        if (onStart case final onStart?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.m),
+            child: EisnButton(
+              label: l10n.guidedStartRoutine,
+              icon: EisnGlyphs.play,
+              onPressed: onStart,
+            ),
+          ),
         EisnCard(
           padding: const EdgeInsets.symmetric(vertical: Space.s),
           child: Column(
@@ -528,7 +614,10 @@ class _RoutineSection extends StatelessWidget {
                   title: l10n.exerciseTitle(dose),
                   subtitle: l10n.doseText(dose),
                   checked: checked.contains(dose.exercise),
-                  onChanged: (value) => onChanged(dose.exercise, value),
+                  onChanged: switch (onChanged) {
+                    null => null,
+                    final change => (value) => change(dose.exercise, value),
+                  },
                   trailing: EisnIconButton(
                     icon: EisnGlyphs.info,
                     label: l10n.strengthOpenExercise(l10n.exerciseTitle(dose)),

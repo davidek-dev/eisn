@@ -3,14 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/components/components.dart';
+import '../../../core/design/glyphs.dart';
+import '../../../core/design/icons.dart';
 import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../guided/domain/guided_source.dart';
+import '../../guided/presentation/guided_routes.dart';
 import '../domain/exercise.dart';
 import 'catalog_labels.dart';
 import 'exercise_list_view_model.dart';
 import 'exercise_routes.dart';
 
-/// The exercise library: a category filter and one row per exercise. A row
+/// The strength section: the two trainings that can be started at any time,
+/// and below them the exercise library with a category filter and one row per exercise. A row
 /// opens the detail screen.
 ///
 /// Scrolls, and pads its end by the height of the floating navigation bar
@@ -39,6 +44,8 @@ class ExerciseListScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: Space.m),
+        const _StartCard(),
+        const SizedBox(height: Space.l),
         _CategoryFilter(selected: state.value?.selected),
         const SizedBox(height: Space.m),
         switch (state) {
@@ -54,6 +61,44 @@ class ExerciseListScreen extends ConsumerWidget {
           _ => const _ListSkeleton(),
         },
       ],
+    );
+  }
+}
+
+/// Starts a guided training that is not tied to a day of the plan.
+class _StartCard extends StatelessWidget {
+  const _StartCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return EisnCard(
+      padding: const EdgeInsets.symmetric(vertical: Space.s),
+      child: Column(
+        children: [
+          for (final (source, title, body) in [
+            (
+              GuidedSource.strength,
+              l10n.guidedTitleStrength,
+              l10n.guidedStrengthBody,
+            ),
+            (
+              GuidedSource.routine,
+              l10n.planSectionMorningRoutine,
+              l10n.guidedRoutineBody,
+            ),
+          ])
+            EisnListTile(
+              leading: EisnIcon(
+                EisnGlyphs.play,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+              title: title,
+              subtitle: body,
+              onTap: () => context.push(guidedPath(source)),
+            ),
+        ],
+      ),
     );
   }
 }

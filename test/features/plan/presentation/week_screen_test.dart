@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
@@ -37,6 +38,9 @@ Widget _app(
       trainingSessionRepositoryProvider.overrideWithValue(repository),
       trainingLogRepositoryProvider.overrideWithValue(
         logs ?? FakeTrainingLogRepository(),
+      ),
+      morningRoutineRepositoryProvider.overrideWithValue(
+        FakeMorningRoutineRepository(),
       ),
       nowProvider.overrideWithValue(now ?? DateTime(2026, 12, 17, 9)),
       ...overrides,

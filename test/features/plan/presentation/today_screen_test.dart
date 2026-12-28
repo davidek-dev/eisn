@@ -64,6 +64,16 @@ bool _checked(WidgetTester tester, String title) {
 }
 
 void main() {
+  // Tall enough for the week strip and the whole day.
+  setUp(() {
+    TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
+      ..physicalSize = const Size(2400, 4800)
+      ..devicePixelRatio = 3;
+  });
+  tearDown(
+    TestWidgetsFlutterBinding.instance.platformDispatcher.views.first.reset,
+  );
+
   final thursday = DateTime(2026, 12, 17, 9);
   final friday = DateTime(2026, 12, 18, 9);
 
@@ -779,7 +789,7 @@ void main() {
 
       expect(
         container.read(todayViewModelProvider),
-        isA<AsyncLoading<TodayState>>(),
+        isA<AsyncLoading<DayState>>(),
       );
       // The old day stays up, with no placeholders in between.
       expect(find.text('thursday, december 17'), findsOneWidget);

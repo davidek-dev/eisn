@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../domain/exercise_dose.dart';
+import '../domain/plan_date.dart';
 
 part 'morning_routine_repository.g.dart';
 
@@ -24,6 +25,29 @@ class MorningRoutineRepository {
         // Names of exercises removed from the plan are skipped, not fatal.
         ?_exerciseByName[row.exercise],
     };
+  }
+
+  /// The exercises ticked from [start] (inclusive) to [end] (exclusive), by
+  /// calendar day. Days without a tick are missing from the result.
+  Future<Map<PlanDate, Set<Exercise>>> checkedBetween(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final t = _db.morningRoutineChecks;
+    final rows =
+        await (_db.select(t)..where(
+              (c) =>
+                  c.day.isBiggerOrEqualValue(_midnight(start)) &
+                  c.day.isSmallerThanValue(_midnight(end)),
+            ))
+            .get();
+    final result = <PlanDate, Set<Exercise>>{};
+    for (final row in rows) {
+      final exercise = _exerciseByName[row.exercise];
+      if (exercise == null) continue;
+      (result[PlanDate.fromLocal(row.day)] ??= {}).add(exercise);
+    }
+    return result;
   }
 
   /// Ticks or unticks [exercise] on the calendar day of [day].

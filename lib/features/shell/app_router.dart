@@ -10,6 +10,10 @@ import '../../l10n/app_localizations.dart';
 import '../exercises/presentation/exercise_detail_screen.dart';
 import '../exercises/presentation/exercise_list_screen.dart';
 import '../gallery/presentation/gallery_screen.dart';
+import '../guided/domain/guided_source.dart';
+import '../guided/presentation/guided_routes.dart';
+import '../guided/presentation/guided_screen.dart';
+import '../plan/presentation/month_screen.dart';
 import '../plan/presentation/plan_setup_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
@@ -25,6 +29,9 @@ part 'app_router.g.dart';
 
 /// Path of the week view below the plan section.
 const weekPath = 'week';
+
+/// Path of the month view below the plan section.
+const monthPath = 'month';
 
 /// The app router. One branch per [Section], so every tab keeps its own
 /// navigation stack and state while another tab is shown.
@@ -69,12 +76,18 @@ GoRouter buildAppRouter({
                           id: state.pathParameters['id']!,
                         ),
                       ),
-                    if (section == Section.plan)
+                    if (section == Section.plan) ...[
                       GoRoute(
                         path: weekPath,
                         builder: (context, state) =>
                             WeekScreen(onBack: context.pop),
                       ),
+                      GoRoute(
+                        path: monthPath,
+                        builder: (context, state) =>
+                            MonthScreen(onBack: context.pop),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -89,6 +102,13 @@ GoRouter buildAppRouter({
       ),
       // The live run: above the shell, nothing but the run in reach.
       GoRoute(path: runPath, builder: (context, _) => const LiveRunScreen()),
+      // A guided training: above the shell, like the live run.
+      GoRoute(
+        path: guidedRoute,
+        builder: (context, state) => GuidedScreen(
+          source: GuidedSource.fromKey(state.pathParameters['key']!),
+        ),
+      ),
       GoRoute(
         path: planSetupPath,
         builder: (context, _) => PlanSetupScreen(onDone: context.pop),
@@ -109,6 +129,7 @@ Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
         onPressed: () => context.push(settingsPath),
       ),
       onOpenWeek: () => context.push('${Section.plan.path}/$weekPath'),
+      onOpenMonth: () => context.push('${Section.plan.path}/$monthPath'),
       // Debug builds only: the way into the component gallery.
       footer: showGallery
           ? Padding(

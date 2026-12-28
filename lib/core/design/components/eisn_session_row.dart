@@ -37,6 +37,7 @@ class EisnSessionRow extends StatelessWidget {
     this.state,
     this.subtitle,
     this.trailing,
+    this.onOpen,
     super.key,
   });
 
@@ -52,6 +53,10 @@ class EisnSessionRow extends StatelessWidget {
   /// a rest day.
   final ValueChanged<bool>? onChanged;
 
+  /// Makes the whole row open something instead of toggling, for lists that
+  /// are read only. Works in every state. [onChanged] is then ignored.
+  final VoidCallback? onOpen;
+
   EisnSessionState get _state =>
       state ?? (checked ? EisnSessionState.done : EisnSessionState.planned);
 
@@ -62,7 +67,8 @@ class EisnSessionRow extends StatelessWidget {
     final subtitle = this.subtitle;
     final state = _state;
     final rest = state == EisnSessionState.rest;
-    final enabled = onChanged != null && !rest;
+    final onOpen = this.onOpen;
+    final enabled = onOpen == null && onChanged != null && !rest;
     final quiet = state != EisnSessionState.planned;
     final l10n = AppLocalizations.of(context);
     final spoken = [
@@ -97,12 +103,20 @@ class EisnSessionRow extends StatelessWidget {
       container: true,
       checked: state == EisnSessionState.done,
       mixed: state == EisnSessionState.skipped,
-      enabled: enabled,
+      button: onOpen != null,
+      enabled: enabled || onOpen != null,
       label: spoken,
       excludeSemantics: true,
-      onTap: enabled ? () => onChanged!(state != EisnSessionState.done) : null,
+      onTap:
+          onOpen ??
+          (enabled ? () => onChanged!(state != EisnSessionState.done) : null),
       child: InkWell(
-        onTap: enabled
+        onTap: onOpen != null
+            ? () {
+                HapticFeedback.lightImpact();
+                onOpen();
+              }
+            : enabled
             ? () {
                 HapticFeedback.lightImpact();
                 onChanged!(state != EisnSessionState.done);

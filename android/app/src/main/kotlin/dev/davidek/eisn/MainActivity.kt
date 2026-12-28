@@ -3,6 +3,7 @@ package dev.davidek.eisn
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -25,6 +26,17 @@ class MainActivity : FlutterFragmentActivity() {
     // the user can see that tracking is on (EIS-85).
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Keeps the screen on during a guided training (EIS-21).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.davidek.eisn/screen")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "keepOn") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if (call.arguments == true) window.addFlags(flag) else window.clearFlags(flag)
+                result.success(null)
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.davidek.eisn/notifications")
             .setMethodCallHandler { call, result ->
                 if (call.method != "request") {

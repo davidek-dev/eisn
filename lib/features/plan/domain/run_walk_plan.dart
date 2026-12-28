@@ -86,7 +86,9 @@ const _stretching = [
   ),
 ];
 
-const _runnerStrength = [
+/// The runner strength block after an easy run. The strength section also
+/// offers it on its own.
+const runnerStrengthExercises = [
   ExerciseDose(exercise: Exercise.calfRaise, sets: 2, reps: 15),
   ExerciseDose(exercise: Exercise.gluteBridge, sets: 2, reps: 12),
   ExerciseDose(
@@ -115,7 +117,7 @@ final class RunWalkSession {
 
   List<ExerciseDose> get followUpExercises => switch (followUp) {
     FollowUpKind.stretching => _stretching,
-    FollowUpKind.runnerStrength => _runnerStrength,
+    FollowUpKind.runnerStrength => runnerStrengthExercises,
   };
 
   /// Planned duration. The interval block is floored to whole minutes

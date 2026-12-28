@@ -50,6 +50,25 @@ abstract final class EisnGlyphs {
     style: EisnIconStyle.stroke,
     strokeWidth: 1.5,
   );
+  static const EisnIconData chevronLeft = EisnIconData(
+    'chevronLeft',
+    ['M15 5L8 12L15 19'],
+    style: EisnIconStyle.stroke,
+    strokeWidth: 1.5,
+    matchTextDirection: true,
+  );
+  static const EisnIconData stepBack = EisnIconData(
+    'stepBack',
+    ['M18 5L9 12L18 19Z', 'M6 5L6 19'],
+    style: EisnIconStyle.stroke,
+    strokeWidth: 1.5,
+  );
+  static const EisnIconData stepForward = EisnIconData(
+    'stepForward',
+    ['M6 5L15 12L6 19Z', 'M18 5L18 19'],
+    style: EisnIconStyle.stroke,
+    strokeWidth: 1.5,
+  );
   static const EisnIconData chevronRight = EisnIconData(
     'chevronRight',
     ['M9 5L16 12L9 19'],

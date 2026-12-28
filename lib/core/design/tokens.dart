@@ -115,6 +115,11 @@ abstract final class Sizes {
   static const double liveRingStroke = Space.m;
   static const double liveStrip = Space.s;
 
+  /// Marks under a day in the calendar: tick and dash, and the dot or ring
+  /// of something planned.
+  static const double calendarMark = Space.m;
+  static const double calendarDot = Space.s;
+
   /// Avatar and empty-state icon.
   static const double avatar = Space.xl + Space.s;
   static const double emptyIcon = Space.xxl;

@@ -1995,5 +1995,306 @@
         "example": "7:18"
       }
     }
+  },
+  "planDayPastHint": "You can still log, tick or skip this day.",
+  "@planDayPastHint": {
+    "description": "Shown under the date of a past day"
+  },
+  "planDayUpcomingHint": "This is what is planned. You can log it when the day comes.",
+  "@planDayUpcomingHint": {
+    "description": "Shown under the date of a day that has not come yet"
+  },
+  "planMonthOpen": "month",
+  "@planMonthOpen": {
+    "description": "Button on the plan tab that opens the month view"
+  },
+  "planMonthPrevious": "previous month",
+  "@planMonthPrevious": {
+    "description": "Button that shows the month before"
+  },
+  "planMonthNext": "next month",
+  "@planMonthNext": {
+    "description": "Button that shows the month after"
+  },
+  "planCalendarWeekFocus": "{week}, {focus}",
+  "@planCalendarWeekFocus": {
+    "description": "Week number with the kind of a lighter week, for example week 8, deload",
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "planCalendarTaper": "taper",
+  "@planCalendarTaper": {
+    "description": "Marks a lighter week towards the goal"
+  },
+  "planCalendarGoalDay": "goal day",
+  "@planCalendarGoalDay": {
+    "description": "Screen reader text for the last day of the plan, for example a race"
+  },
+  "planCalendarMark": "{what} {status}",
+  "@planCalendarMark": {
+    "description": "Screen reader text for a mark in the calendar, for example run done",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "planCalendarRun": "run",
+  "@planCalendarRun": {
+    "description": "Calendar mark: the planned run"
+  },
+  "planCalendarOther": "other training",
+  "@planCalendarOther": {
+    "description": "Calendar mark: a session other than the planned run"
+  },
+  "planCalendarLegendOther": "routine or other training",
+  "@planCalendarLegendOther": {
+    "description": "Legend of the ring in the calendar"
+  },
+  "planCalendarPlanned": "planned",
+  "@planCalendarPlanned": {
+    "description": "Calendar mark status: still to come"
+  },
+  "planCalendarOpen": "not logged",
+  "@planCalendarOpen": {
+    "description": "Calendar mark status: a past day that was neither done nor skipped"
+  },
+  "planCalendarDone": "done",
+  "@planCalendarDone": {
+    "description": "Calendar mark status"
+  },
+  "planCalendarSkipped": "skipped",
+  "@planCalendarSkipped": {
+    "description": "Calendar mark status"
+  },
+  "guidedStartRoutine": "start routine",
+  "@guidedStartRoutine": {
+    "description": "Button that starts the guided morning routine"
+  },
+  "guidedStartStretching": "start stretching",
+  "@guidedStartStretching": {
+    "description": "Button that starts the guided stretching after a run"
+  },
+  "guidedStartStrength": "start runner strength",
+  "@guidedStartStrength": {
+    "description": "Button that starts the guided strength block after a run"
+  },
+  "guidedStartExercise": "start exercise",
+  "@guidedStartExercise": {
+    "description": "Button that starts one exercise with a timer"
+  },
+  "guidedTitleStrength": "runner strength",
+  "@guidedTitleStrength": {
+    "description": "Title of the guided strength block"
+  },
+  "guidedTitleFollowUp": "after the run",
+  "@guidedTitleFollowUp": {
+    "description": "Title of the guided stretching or strength after a run"
+  },
+  "guidedStrengthBody": "calves, glutes and balance",
+  "@guidedStrengthBody": {
+    "description": "What the runner strength block trains"
+  },
+  "guidedRoutineBody": "core and mobility, at the level of your plan week",
+  "@guidedRoutineBody": {
+    "description": "What the morning routine trains"
+  },
+  "guidedLoadError": "there is nothing to train here",
+  "@guidedLoadError": {
+    "description": "Shown when a guided training has no exercises or could not load"
+  },
+  "guidedMinutesUnit": "min",
+  "@guidedMinutesUnit": {
+    "description": "Unit of the length of a guided training"
+  },
+  "guidedDurationLabel": "with breaks",
+  "@guidedDurationLabel": {
+    "description": "Label under the length of a guided training"
+  },
+  "guidedOverviewDose": "{sets} x {what}",
+  "@guidedOverviewDose": {
+    "description": "Sets of an exercise on the overview, for example 2 x 12 reps, hold 2 s",
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "guidedPerSide": "per side",
+  "@guidedPerSide": {
+    "description": "Added to a dose that is done on the left and on the right"
+  },
+  "guidedHint": "The screen stays on and a bell tells you when to switch. The pace of repetitions is a guide: skip ahead when you are done, pause when you need longer.",
+  "@guidedHint": {
+    "description": "Explains the guided training before the start"
+  },
+  "guidedReps": "{reps} reps",
+  "@guidedReps": {
+    "description": "Repetitions of one set",
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "guidedRepsEachSide": "{reps} reps each side, taking turns",
+  "@guidedRepsEachSide": {
+    "description": "Repetitions of one set of an exercise that alternates sides",
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "guidedRepsWithHold": "{reps}, hold {seconds} s",
+  "@guidedRepsWithHold": {
+    "description": "Repetitions with a hold, for example 12 reps, hold 2 s",
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "guidedHold": "hold {seconds} s",
+  "@guidedHold": {
+    "description": "A timed hold",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "guidedSetOf": "set {set} of {sets}",
+  "@guidedSetOf": {
+    "description": "Which set is running",
+    "placeholders": {
+      "set": {
+        "type": "int"
+      },
+      "sets": {
+        "type": "int"
+      }
+    }
+  },
+  "guidedSideLeft": "left side",
+  "@guidedSideLeft": {
+    "description": "The left side of the body works"
+  },
+  "guidedSideRight": "right side",
+  "@guidedSideRight": {
+    "description": "The right side of the body works"
+  },
+  "guidedStepReady": "get ready",
+  "@guidedStepReady": {
+    "description": "Countdown before the first exercise"
+  },
+  "guidedStepRest": "rest",
+  "@guidedStepRest": {
+    "description": "Break between sets or exercises"
+  },
+  "guidedStepSwitch": "switch sides",
+  "@guidedStepSwitch": {
+    "description": "Short break to change from left to right"
+  },
+  "guidedStepHold": "hold",
+  "@guidedStepHold": {
+    "description": "A timed hold is running"
+  },
+  "guidedStepReps": "go",
+  "@guidedStepReps": {
+    "description": "Repetitions are running"
+  },
+  "guidedNext": "next: {what}",
+  "@guidedNext": {
+    "description": "What comes after the current step",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "guidedNextNothing": "last one",
+  "@guidedNextNothing": {
+    "description": "Shown during the last step instead of what comes next"
+  },
+  "guidedProgress": "exercise {number} of {total}",
+  "@guidedProgress": {
+    "description": "Screen reader text of the progress strip",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guidedBack": "back",
+  "@guidedBack": {
+    "description": "Button that restarts the step or goes to the one before"
+  },
+  "guidedSkip": "skip",
+  "@guidedSkip": {
+    "description": "Button that moves on to the next step"
+  },
+  "guidedFinishConfirmTitle": "finish the training?",
+  "@guidedFinishConfirmTitle": {
+    "description": "Question when leaving a running training"
+  },
+  "guidedFinishConfirmBody": "Exercises you finished still count.",
+  "@guidedFinishConfirmBody": {
+    "description": "Explains what happens when leaving a running training"
+  },
+  "guidedDoneTitle": "training done",
+  "@guidedDoneTitle": {
+    "description": "Title of the summary when every exercise was done"
+  },
+  "guidedEndedTitle": "training ended",
+  "@guidedEndedTitle": {
+    "description": "Title of the summary when some exercises were skipped"
+  },
+  "guidedDoneTicked": "Finished exercises are ticked in your plan.",
+  "@guidedDoneTicked": {
+    "description": "Summary: where the morning routine was stored"
+  },
+  "guidedDoneSaved": "Saved to today.",
+  "@guidedDoneSaved": {
+    "description": "Summary: the training was stored as a session"
+  },
+  "guidedExercisesLabel": "exercises done",
+  "@guidedExercisesLabel": {
+    "description": "Label under the number of finished exercises"
+  },
+  "guidedOf": "of {total}",
+  "@guidedOf": {
+    "description": "Total after the number of finished exercises",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guidedLog": "log",
+  "@guidedLog": {
+    "description": "Button on the summary that opens the log"
+  },
+  "guidedSaveFailed": "The training could not be saved.",
+  "@guidedSaveFailed": {
+    "description": "Shown when storing a finished training failed"
   }
 }

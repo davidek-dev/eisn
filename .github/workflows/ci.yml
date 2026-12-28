@@ -65,3 +65,11 @@ jobs:
             exit 1
           fi
           echo "no sqlite3 download"
+
+      # TEMPORARY: remove before merge
+      - name: Renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renders
+          path: renders/
