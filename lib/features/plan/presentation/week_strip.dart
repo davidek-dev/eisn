@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/design/components/components.dart';
 import '../../../core/design/glyphs.dart';
 import '../../../core/design/motion.dart';
-import '../../../core/design/tokens.dart';
 import '../../../core/time/clock.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/plan_settings_provider.dart';

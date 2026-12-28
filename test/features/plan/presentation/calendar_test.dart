@@ -25,8 +25,6 @@ import '../test_plan_settings.dart';
 
 /// Like the database: every day has its own sessions.
 class _Sessions extends FakeTrainingSessionRepository {
-  _Sessions({super.sessions});
-
   @override
   Future<List<TrainingSession>> sessionsOn(DateTime day) => sessionsBetween(
     DateTime(day.year, day.month, day.day),
