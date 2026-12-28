@@ -2120,22 +2120,6 @@
   "@guidedDurationLabel": {
     "description": "Label under the length of a guided training"
   },
-  "guidedOverviewDose": "{sets} x {what}",
-  "@guidedOverviewDose": {
-    "description": "Sets of an exercise on the overview, for example 2 x 12 reps, hold 2 s",
-    "placeholders": {
-      "sets": {
-        "type": "int"
-      },
-      "what": {
-        "type": "String"
-      }
-    }
-  },
-  "guidedPerSide": "per side",
-  "@guidedPerSide": {
-    "description": "Added to a dose that is done on the left and on the right"
-  },
   "guidedHint": "The screen stays on and a bell tells you when to switch. The pace of repetitions is a guide: skip ahead when you are done, pause when you need longer.",
   "@guidedHint": {
     "description": "Explains the guided training before the start"

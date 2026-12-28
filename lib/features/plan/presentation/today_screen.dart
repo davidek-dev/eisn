@@ -220,14 +220,17 @@ class _TodayContent extends ConsumerWidget {
       children: [
         const SizedBox(height: Space.xs),
         Text(
-          DateFormat.MMMMEEEEd().format(state.date).toLowerCase(),
+          // The title already names the weekday of any other day.
+          (isToday ? DateFormat.MMMMEEEEd() : DateFormat.MMMMd())
+              .format(state.date)
+              .toLowerCase(),
           style: text.bodyMedium,
         ),
         if (!isToday) ...[
           const SizedBox(height: Space.xs),
           Text(
             upcoming ? l10n.planDayUpcomingHint : l10n.planDayPastHint,
-            style: text.bodySmall,
+            style: text.labelSmall,
           ),
           Align(
             alignment: Alignment.centerLeft,

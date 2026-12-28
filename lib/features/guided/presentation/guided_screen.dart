@@ -6,6 +6,7 @@ import '../../../core/design/glyphs.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/live/live.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../exercises/presentation/catalog_labels.dart';
 import '../../plan/domain/training_log.dart';
 import '../../plan/presentation/exercise_labels.dart';
 import '../../plan/presentation/training_log_sheet.dart';
@@ -144,6 +145,16 @@ extension on AppLocalizations {
         null => state.catalog.byId(exercise.catalogId)?.name ?? '',
       };
 
+  /// Sets and repetitions or hold, as everywhere else in the app.
+  String guidedDose(GuidedState state, GuidedExercise exercise) =>
+      switch (exercise.dose) {
+        final dose? => doseText(dose),
+        null => switch (state.catalog.byId(exercise.catalogId)?.dosage) {
+          final dosage? => dosageText(dosage),
+          null => '',
+        },
+      };
+
   /// What one set asks for, for example `12 reps, hold 2 s`.
   String guidedSetText(GuidedExercise exercise) {
     final reps = exercise.reps;
@@ -171,9 +182,8 @@ class _Frame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final top =
-        MediaQuery.paddingOf(context).top +
-        const EisnGlassAppBar(title: '').preferredSize.height;
+    // Below an extended app bar the scaffold reports its height as padding.
+    final top = MediaQuery.paddingOf(context).top;
     return Column(
       children: [
         Expanded(
@@ -237,16 +247,7 @@ class _Overview extends StatelessWidget {
                   l10n.guidedName(state, exercise),
                   style: text.bodyLarge,
                 ),
-                Text(
-                  l10n.guidedOverviewDose(
-                    exercise.sets,
-                    [
-                      l10n.guidedSetText(exercise),
-                      if (exercise.splitsSides) l10n.guidedPerSide,
-                    ].join(', '),
-                  ),
-                  style: text.labelSmall,
-                ),
+                Text(l10n.guidedDose(state, exercise), style: text.labelSmall),
               ],
             ],
           ),

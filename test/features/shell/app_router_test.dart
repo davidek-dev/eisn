@@ -434,7 +434,7 @@ void main() {
 
     expect(_location, '/plan');
     expect(find.text('saturday'), findsOneWidget);
-    expect(find.text('saturday, december 26'), findsOneWidget);
+    expect(find.text('december 26'), findsOneWidget);
   });
 
   testWidgets('the routine starts as a guided training above the shell', (

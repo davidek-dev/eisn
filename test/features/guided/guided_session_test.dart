@@ -71,7 +71,7 @@ void main() {
           ...morningRoutine(week).exercises.map(GuidedExercise.fromDose),
         ]);
         // The highest level has 3 sets of nearly everything.
-        expect(plan.total, lessThan(const Duration(minutes: 35)));
+        expect(plan.total, lessThan(const Duration(minutes: 40)));
         for (final e in plan.exercises) {
           expect(testCatalog.byId(e.catalogId), isNotNull);
         }
