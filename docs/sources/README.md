@@ -26,6 +26,7 @@ Rules for this folder:
 | Daniels VDOT check | [daniels-vdot.md](daniels-vdot.md): equations and fractions checked | `pace_model.dart` |
 | Morning routine | [morning-routine.md](morning-routine.md): ACSM 2009, Garber 2011, Lauersen 2014, McGuine 2006, Harøy 2019 | `morning_routine.dart` |
 | Pain traffic light | [pain-traffic-light.md](pain-traffic-light.md): Silbernagel 2007 | pain check |
+| Pacing of the guided training | [guided-training.md](guided-training.md): ACSM 2009 for the lifting speed, the rest is our choice | `guided_plan.dart` |
 | Exercise library | [exercises.md](exercises.md): dose, cue and target check | `assets/exercises/exercises.json` |
 | Open decisions | [open-decisions.md](open-decisions.md): where code and sources differ | owner |
 

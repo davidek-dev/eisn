@@ -1,4 +1,5 @@
 import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
@@ -27,6 +28,9 @@ void main() {
         trainingSessionRepositoryProvider.overrideWithValue(repository),
         trainingLogRepositoryProvider.overrideWithValue(
           logs ?? FakeTrainingLogRepository(),
+        ),
+        morningRoutineRepositoryProvider.overrideWithValue(
+          FakeMorningRoutineRepository(),
         ),
         nowProvider.overrideWithValue(thursday),
       ],

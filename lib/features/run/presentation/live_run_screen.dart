@@ -113,9 +113,8 @@ class LiveRunScreen extends ConsumerWidget {
 /// above the controls.
 EdgeInsets _contentPadding(BuildContext context) => EdgeInsets.fromLTRB(
   Space.l,
-  MediaQuery.paddingOf(context).top +
-      const EisnGlassAppBar(title: '').preferredSize.height +
-      Space.m,
+  // Below an extended app bar the scaffold reports its height as padding.
+  MediaQuery.paddingOf(context).top + Space.m,
   Space.l,
   Space.l,
 );

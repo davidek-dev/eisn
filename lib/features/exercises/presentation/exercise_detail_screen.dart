@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/components/components.dart';
 import '../../../core/design/glyphs.dart';
 import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../guided/domain/guided_source.dart';
+import '../../guided/presentation/guided_routes.dart';
 import '../domain/exercise.dart';
 import 'catalog_labels.dart';
 import 'exercise_detail_view_model.dart';
@@ -102,6 +105,17 @@ class _Content extends StatelessWidget {
             child: Text(
               l10n.dosageText(exercise.dosage),
               style: text.titleLarge,
+            ),
+          ),
+        ),
+        const SizedBox(height: Space.m),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: EisnButton(
+            label: l10n.guidedStartExercise,
+            icon: EisnGlyphs.play,
+            onPressed: () => context.push(
+              guidedPath(GuidedSource.exercise(exercise.id)),
             ),
           ),
         ),

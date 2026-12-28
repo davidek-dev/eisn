@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/time/clock.dart';
+import '../data/morning_routine_repository.dart';
 import '../data/plan_settings_provider.dart';
 import '../data/training_log_repository.dart';
 import '../data/training_session_repository.dart';
+import '../domain/day_mark.dart';
+import '../domain/exercise_dose.dart';
 import '../domain/plan_date.dart';
 import '../domain/training_session.dart';
 import '../domain/week_plan.dart';
@@ -19,6 +22,8 @@ final class WeekState {
     required this.today,
     required this.week,
     required this.sessions,
+    this.skipped = const {},
+    this.checked = const {},
   });
 
   /// The calendar day the view was built for.
@@ -29,6 +34,12 @@ final class WeekState {
 
   /// Stored sessions scheduled in the shown week.
   final List<TrainingSession> sessions;
+
+  /// The days whose planned run was logged as skipped, of the whole plan.
+  final Set<PlanDate> skipped;
+
+  /// The ticked exercises of the morning routine by day.
+  final Map<PlanDate, Set<Exercise>> checked;
 
   /// Stored sessions of [day], earliest first.
   List<TrainingSession> sessionsOn(PlanDate day) => [
@@ -60,6 +71,20 @@ final class WeekState {
     ];
   }
 
+  /// The calendar marks of [day], empty for a day outside the week.
+  List<DayMark> marksOn(PlanDate day) {
+    final plan = week.days.where((d) => d.date == day).firstOrNull;
+    if (plan == null) return const [];
+    return dayMarks(
+      day: plan,
+      today: today,
+      run: runLogOn(day),
+      others: otherSessionsOn(day),
+      checked: checked[day] ?? const {},
+      skipped: skipped.contains(day),
+    );
+  }
+
   /// Minutes planned for the week: the planned runs plus the planned
   /// minutes of every stored session that does not log a planned run.
   int get plannedMinutes =>
@@ -82,7 +107,8 @@ final class WeekState {
 /// current one (0 is this week, -1 the one before).
 ///
 /// Reloads when the calendar day or the plan settings change. Read only:
-/// sessions are logged on the today view.
+/// sessions are logged on the day view, which
+/// invalidates this provider after a write.
 @riverpod
 class WeekViewModel extends _$WeekViewModel {
   @override
@@ -104,13 +130,20 @@ class WeekViewModel extends _$WeekViewModel {
       settings,
       skipped: skipped,
     );
+    final start = week.monday.toLocalDateTime();
+    final end = week.monday.addDays(7).toLocalDateTime();
+    final routine = ref.watch(morningRoutineRepositoryProvider);
     final sessions = await ref
         .watch(trainingSessionRepositoryProvider)
-        .sessionsBetween(
-          week.monday.toLocalDateTime(),
-          week.monday.addDays(7).toLocalDateTime(),
-        );
-    return WeekState(today: today, week: week, sessions: sessions);
+        .sessionsBetween(start, end);
+    final checked = await routine.checkedBetween(start, end);
+    return WeekState(
+      today: today,
+      week: week,
+      sessions: sessions,
+      skipped: skipped,
+      checked: checked,
+    );
   }
 
   /// Reads the clock and the database again.

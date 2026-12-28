@@ -123,6 +123,16 @@ class FakeMorningRoutineRepository implements MorningRoutineRepository {
   @override
   Future<Set<Exercise>> checkedOn(DateTime day) async => {...checked};
 
+  /// The fake keeps one set of ticks for every day, so it reports none by
+  /// day unless a test sets them.
+  Map<PlanDate, Set<Exercise>> checkedByDay = const {};
+
+  @override
+  Future<Map<PlanDate, Set<Exercise>>> checkedBetween(
+    DateTime start,
+    DateTime end,
+  ) async => checkedByDay;
+
   @override
   Future<void> setChecked(
     DateTime day,

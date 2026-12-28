@@ -23,6 +23,9 @@ void main() {
     'lib/features/settings/presentation/theme_preview.dart',
     // Thin progress bars of the finished blocks, no text on them.
     'lib/core/widgets/live/live_timing_ring.dart',
+    // Dots, rings and ticks under a calendar day. The shape carries the
+    // meaning and screen readers get it as text.
+    'lib/features/plan/presentation/week_days_row.dart',
   };
 
   final roleColor = RegExp(

@@ -6,6 +6,7 @@ import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/exercises/presentation/exercise_detail_screen.dart';
 import 'package:eisn/features/exercises/presentation/exercise_list_screen.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
+import 'package:eisn/features/guided/presentation/guided_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/plan_setup_repository.dart';
@@ -46,6 +47,11 @@ Future<void> _pump(
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  // Tall enough for the week strip and the day below it.
+  tester.view
+    ..physicalSize = const Size(2400, 4800)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
   _router = buildAppRouter(initialLocation: location, showGallery: showGallery);
   addTearDown(_router.dispose);
   await tester.pumpWidget(
@@ -411,5 +417,36 @@ void main() {
 
     expect(_location, '/plan');
     expect(find.byType(WeekScreen), findsNothing);
+  });
+
+  testWidgets('a day picked in the month view shows on the plan tab', (
+    tester,
+  ) async {
+    await _pump(tester, now: DateTime(2026, 12, 17, 9));
+
+    await tester.tap(find.text('month'));
+    await tester.pumpAndSettle();
+    expect(_location, '/plan/month');
+    expect(find.text('december 2026'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel(RegExp('^saturday, december 26')));
+    await tester.pumpAndSettle();
+
+    expect(_location, '/plan');
+    expect(find.text('saturday'), findsOneWidget);
+    expect(find.text('december 26'), findsOneWidget);
+  });
+
+  testWidgets('the routine starts as a guided training above the shell', (
+    tester,
+  ) async {
+    await _pump(tester, now: DateTime(2026, 12, 18, 9));
+
+    await tester.tap(find.text('start routine'));
+    await tester.pumpAndSettle();
+
+    expect(_location, '/guided/routine');
+    expect(find.byType(GuidedScreen), findsOneWidget);
+    expect(find.byType(EisnNavigationBar), findsNothing);
   });
 }

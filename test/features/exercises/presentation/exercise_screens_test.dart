@@ -31,8 +31,10 @@ void main() {
       await tester.pumpWidget(_app(const Scaffold(body: ExerciseListScreen())));
       await tester.pumpAndSettle();
 
+      // The two trainings to start sit above the library.
+      const starts = 2;
       expect(find.text('strength'), findsWidgets);
-      expect(find.byType(EisnListTile), findsNWidgets(testCatalog.all.length));
+      expect(find.byType(EisnListTile), findsNWidgets(testCatalog.all.length + starts));
       expect(find.text('Plank'), findsOneWidget);
       expect(find.textContaining('2 x 20 s'), findsWidgets);
 
@@ -42,13 +44,13 @@ void main() {
       final mobility = testCatalog.all
           .where((e) => e.category.name == 'mobility')
           .length;
-      expect(find.byType(EisnListTile), findsNWidgets(mobility));
+      expect(find.byType(EisnListTile), findsNWidgets(mobility + starts));
       expect(find.text('Plank'), findsNothing);
 
       // The selected chip again, or "all", shows everything.
       await tester.tap(find.text('all'));
       await tester.pumpAndSettle();
-      expect(find.byType(EisnListTile), findsNWidgets(testCatalog.all.length));
+      expect(find.byType(EisnListTile), findsNWidgets(testCatalog.all.length + starts));
     });
 
     testWidgets('shows a skeleton while loading and a message on error', (
