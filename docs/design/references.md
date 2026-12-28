@@ -51,10 +51,10 @@ them; never change the pages of round 5 and 7.
 - Calm beats complete: small type steps, no faint dots without meaning,
   few cards (round 7).
 - Graphs nobody else has, drawn from his own data, are what excites him most.
-- Still open after round 8: the month calendar (needed, not good enough yet),
-  sharing a run (idea: a clay-like isometric 3D city built from the real map
-  with the route through it), the lock screen during a run, and tiers for
-  milestones by how big the goal is.
+- Round 9 (proposals, not approved yet): the run as a turnable clay city
+  (`tool/reference/clay_city/`), milestones in five metals (kupfr., bronz.,
+  silbr., gold., eisn.), a lock screen with the whole training as dots around
+  the edge, and two calendars (every day its own ring, or a skyline).
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
