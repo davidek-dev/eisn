@@ -30,7 +30,10 @@ the repo. Rebuild ideas in Flutter with our own tokens.
 Design canvas (private): https://claude.ai/artifact/UGmp4SQc6FRJQQsuLXup8Q
 
 **Page "Round 7, calmer" is the approved design (2026-12-28): build this.**
-Round 5 stays as the fallback. Later rounds are proposals until he approves
+Round 5 stays as the fallback. From **round 8** these screens are approved
+too (2026-12-28): run tab, strength tab, the way, all runs (rings), easier
+(pulse over pace), best hour, widgets, countdown, "first 4 km" and
+"where does it hurt" (his strongest favourite). Later rounds are proposals until he approves
 them; never change the pages of round 5 and 7.
 
 - Home: the week on top (tap a day), one big picture to swipe (today's ring,
@@ -47,6 +50,11 @@ them; never change the pages of round 5 and 7.
 - "How was it?" and the routine summary in greens (round 6) are approved.
 - Calm beats complete: small type steps, no faint dots without meaning,
   few cards (round 7).
+- Graphs nobody else has, drawn from his own data, are what excites him most.
+- Still open after round 8: the month calendar (needed, not good enough yet),
+  sharing a run (idea: a clay-like isometric 3D city built from the real map
+  with the route through it), the lock screen during a run, and tiers for
+  milestones by how big the goal is.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
