@@ -29,9 +29,9 @@ the repo. Rebuild ideas in Flutter with our own tokens.
 
 Design canvas (private): https://claude.ai/artifact/UGmp4SQc6FRJQQsuLXup8Q
 
-**Page "Round 5, one home" is the approved fallback.** The owner called it
-the cleanest round by far. Later rounds are proposals until he approves
-them; never change the round 5 page.
+**Page "Round 7, calmer" is the approved design (2026-12-28): build this.**
+Round 5 stays as the fallback. Later rounds are proposals until he approves
+them; never change the pages of round 5 and 7.
 
 - Home: the week on top (tap a day), one big picture to swipe (today's ring,
   every run with pace, twelve weeks), a big start button that always stays
@@ -45,9 +45,8 @@ them; never change the round 5 page.
   screen as well was tried in round 6 and did not convince him; home keeps
   the colours of round 5.
 - "How was it?" and the routine summary in greens (round 6) are approved.
-- He finds the screens slightly overloaded. Round 7 is the calmer proposal
-  for every page: smaller type, fewer faint dots, fewer cards. Not approved
-  yet.
+- Calm beats complete: small type steps, no faint dots without meaning,
+  few cards (round 7).
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
