@@ -13,7 +13,7 @@ of the app.
    shift.
 4. `look.py` colours one render as night, clay or coral.
 
-Known limits: a third to a half of the buildings have no height in
+Known limits: about half of the test buildings (306 of 572) have no height in
 OpenStreetMap and get a guessed one, the bay was drawn by hand, extra trees
 are scattered on parks. One large picture takes minutes on two CPU cores, so
 the app needs a simpler GPU version. Every shared picture must show
