@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -43,11 +44,13 @@ class Sessions extends FakeTrainingSessionRepository {
 Future<void> shot(WidgetTester tester, String name) async {
   final b = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await tester.runAsync(() async {
-    final image = await b.toImage(pixelRatio: 2);
+    final image = await b.toImage(pixelRatio: 1.5);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    File('renders/$name.png')
-      ..createSync(recursive: true)
-      ..writeAsBytesSync(data!.buffer.asUint8List());
+    final b64 = base64Encode(data!.buffer.asUint8List());
+    for (var i = 0; i < b64.length; i += 4000) {
+      final end = i + 4000 < b64.length ? i + 4000 : b64.length;
+      stdout.writeln('IMG|$name|${b64.substring(i, end)}');
+    }
   });
 }
 

@@ -99,7 +99,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Space.l + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
-        Row(children: [const Wordmark(), const Spacer(), ?widget.headerAction]),
+        Row(
+          children: [
+            // Shrinks instead of overflowing at the largest font size.
+            const Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Wordmark(),
+              ),
+            ),
+            ?widget.headerAction,
+          ],
+        ),
         const SizedBox(height: Space.l),
         WeekStrip(
           onOpenWeek: widget.onOpenWeek,

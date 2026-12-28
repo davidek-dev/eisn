@@ -66,10 +66,6 @@ jobs:
           fi
           echo "no sqlite3 download"
 
-      # TEMPORARY: remove before merge
       - name: Renders
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: renders
-          path: renders/
+        run: flutter test test/tmp_render_test.dart

@@ -65,13 +65,15 @@ bool _checked(WidgetTester tester, String title) {
 
 void main() {
   // Tall enough for the week strip and the whole day.
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
     TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
       ..physicalSize = const Size(2400, 4800)
       ..devicePixelRatio = 3;
   });
   tearDown(
-    TestWidgetsFlutterBinding.instance.platformDispatcher.views.first.reset,
+    () => TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
+        .reset(),
   );
 
   final thursday = DateTime(2026, 12, 17, 9);

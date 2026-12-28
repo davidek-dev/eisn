@@ -55,7 +55,8 @@ void main() {
   late _Routine routine;
   late ProviderContainer container;
 
-  setUp(() {
+  // Not a setUp: the timers of the providers must live in the test's zone.
+  void create() {
     sessions = _Sessions();
     logs = FakeTrainingLogRepository();
     routine = _Routine();
@@ -70,7 +71,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-  });
+  }
 
   Future<void> pump(
     WidgetTester tester, {
@@ -78,6 +79,7 @@ void main() {
     double textScale = 1,
     Size size = const Size(412, 2400),
   }) async {
+    create();
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
@@ -227,6 +229,8 @@ void main() {
   });
 
   group('view model of any day', () {
+    setUp(create);
+
     test('ticks the routine on the shown day', () async {
       final monday = dayViewModelProvider(PlanDate(2026, 12, 14));
       container.listen(monday, (_, _) {});
@@ -268,6 +272,8 @@ void main() {
   });
 
   group('logging edge cases (EIS-67)', () {
+    setUp(create);
+
     test('a reload during the write does not store the run twice', () async {
       container.listen(todayViewModelProvider, (_, _) {});
       await container.read(todayViewModelProvider.future);

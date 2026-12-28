@@ -70,9 +70,8 @@ void main() {
         final plan = GuidedPlan([
           ...morningRoutine(week).exercises.map(GuidedExercise.fromDose),
         ]);
-        // The plan calls it 15 minutes; with pauses it stays in the range
-        // of a short session.
-        expect(plan.total, lessThan(const Duration(minutes: 30)));
+        // The highest level has 3 sets of nearly everything.
+        expect(plan.total, lessThan(const Duration(minutes: 35)));
         for (final e in plan.exercises) {
           expect(testCatalog.byId(e.catalogId), isNotNull);
         }

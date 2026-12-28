@@ -132,10 +132,11 @@ class WeekViewModel extends _$WeekViewModel {
     );
     final start = week.monday.toLocalDateTime();
     final end = week.monday.addDays(7).toLocalDateTime();
-    final (sessions, checked) = await (
-      ref.watch(trainingSessionRepositoryProvider).sessionsBetween(start, end),
-      ref.watch(morningRoutineRepositoryProvider).checkedBetween(start, end),
-    ).wait;
+    final routine = ref.watch(morningRoutineRepositoryProvider);
+    final sessions = await ref
+        .watch(trainingSessionRepositoryProvider)
+        .sessionsBetween(start, end);
+    final checked = await routine.checkedBetween(start, end);
     return WeekState(
       today: today,
       week: week,
