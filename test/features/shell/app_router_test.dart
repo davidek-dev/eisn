@@ -13,6 +13,10 @@ import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/presentation/plan_setup_screen.dart';
 import 'package:eisn/features/plan/presentation/week_screen.dart';
+import 'package:eisn/features/run/data/run_providers.dart';
+import 'package:eisn/features/run/presentation/live_run_screen.dart';
+import 'package:eisn/features/run/presentation/run_routes.dart';
+import 'package:eisn/features/run/presentation/run_screen.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:eisn/features/settings/presentation/settings_screen.dart';
 import 'package:eisn/features/shell/app_router.dart';
@@ -48,6 +52,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         testCatalogOverride,
+        runHistoryProvider.overrideWith((ref) async => const []),
         if (now != null) ...[
           planSettingsProvider.overrideWithValue(testPlanSettings),
           nowProvider.overrideWithValue(now),
@@ -165,11 +170,16 @@ void main() {
     await _pump(tester);
 
     for (final (section, title, version) in [
-      (Section.run, 'run', 'v0.3'),
       (Section.sleep, 'sleep', 'v0.2'),
       (Section.body, 'body', 'v0.4'),
     ]) {
-      await tester.tap(_icon(section.icon));
+      // A rest day shows the sleep icon in the content too.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EisnNavigationBar),
+          matching: _icon(section.icon),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -181,6 +191,46 @@ void main() {
       );
       expect(find.text('coming in $version'), findsOneWidget);
     }
+  });
+
+  group('live run', () {
+    test('has a path no section uses', () {
+      expect(Section.values.map((s) => s.path), isNot(contains(runPath)));
+    });
+
+    testWidgets('opens from the run card on the today view', (tester) async {
+      // A Thursday: a run day.
+      await _pump(tester, now: DateTime(2026, 12, 17, 9));
+
+      final start = find.text('start run');
+      await tester.scrollUntilVisible(
+        start,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Clear the bottom navigation bar, which floats over the list.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LiveRunScreen), findsOneWidget);
+      expect(find.byType(EisnNavigationBar), findsNothing);
+    });
+
+    testWidgets('opens from the run section, also on a rest day', (
+      tester,
+    ) async {
+      // A Friday: no planned run, so it is a free run.
+      await _pump(tester, location: '/run', now: DateTime(2026, 12, 18, 9));
+      expect(find.byType(RunScreen), findsOneWidget);
+      expect(find.text('free run, no intervals'), findsOneWidget);
+
+      await tester.tap(find.text('start run'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LiveRunScreen), findsOneWidget);
+    });
   });
 
   testWidgets('a deep link opens the section and highlights its tab', (

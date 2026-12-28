@@ -13,6 +13,12 @@ part 'run_providers.g.dart';
 @Riverpod(keepAlive: true)
 LocationAccess locationAccess(Ref ref) => GeolocatorLocationAccess();
 
+/// Finished runs, newest first, for the run section. Invalidated when a
+/// run has been stored.
+@riverpod
+Future<List<RunSummary>> runHistory(Ref ref) =>
+    ref.watch(runRepositoryProvider).runs();
+
 /// Builds a [RunTracker] on the real location source. Override in tests
 /// with a factory that returns a tracker on a fake source.
 typedef RunTrackerFactory =

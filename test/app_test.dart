@@ -9,6 +9,7 @@ import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/run/data/run_providers.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:eisn/features/shell/presentation/startup_providers.dart';
 import 'package:eisn/features/shell/shell_scaffold.dart';
@@ -27,6 +28,7 @@ Widget _app({DateTime? now, AccentPalette palette = Palettes.coral}) =>
         settingsRepositoryProvider.overrideWithValue(
           FakeSettingsRepository(palette),
         ),
+        runHistoryProvider.overrideWith((ref) async => const []),
         planSettingsProvider.overrideWithValue(testPlanSettings),
         // A fixed day, so the tests do not depend on the weekday they run on.
         nowProvider.overrideWithValue(now ?? DateTime(2026, 12, 23, 9)),
@@ -83,10 +85,10 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    await tester.tap(_icon(EisnIcons.run));
+    await tester.tap(_icon(EisnIcons.sleep));
     await tester.pumpAndSettle();
 
-    expect(find.text('coming in v0.3'), findsOneWidget);
+    expect(find.text('coming in v0.2'), findsOneWidget);
   });
 
   testWidgets('draws the app in coral in both modes', (tester) async {

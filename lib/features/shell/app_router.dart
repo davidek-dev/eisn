@@ -15,6 +15,7 @@ import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
 import '../run/presentation/live_run_screen.dart';
 import '../run/presentation/run_routes.dart';
+import '../run/presentation/run_screen.dart';
 import '../settings/presentation/settings_screen.dart';
 import 'placeholder_screen.dart';
 import 'section.dart';
@@ -120,6 +121,7 @@ Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
           : null,
     );
   }
+  if (section == Section.run) return const RunScreen();
   if (section == Section.strength) return const ExerciseListScreen();
   return PlaceholderScreen(
     title: section.label(AppLocalizations.of(context)),

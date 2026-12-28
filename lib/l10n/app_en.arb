@@ -1965,5 +1965,35 @@
   "runLiveOpen": "start run",
   "@runLiveOpen": {
     "description": "Button under today's run on the today view that opens the live run screen."
+  },
+  "runHistoryTitle": "past runs",
+  "@runHistoryTitle": {
+    "description": "Heading above the list of finished runs in the run section."
+  },
+  "runHistoryEmpty": "Finished runs show up here.",
+  "@runHistoryEmpty": {
+    "description": "Shown in the run section before the first finished run."
+  },
+  "runHistoryError": "could not load your runs",
+  "@runHistoryError": {
+    "description": "Shown in the run section when the finished runs cannot be read."
+  },
+  "runHistoryRow": "{distance} km / {time} / {pace} /km",
+  "@runHistoryRow": {
+    "description": "Distance, moving time and average pace of a finished run.",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "3.42"
+      },
+      "time": {
+        "type": "String",
+        "example": "25:00"
+      },
+      "pace": {
+        "type": "String",
+        "example": "7:18"
+      }
+    }
   }
 }
