@@ -22,6 +22,19 @@ Linear, team `eisn`, keys `EIS-n`.
 - Area rules load automatically from `.claude/rules/` when you touch
   matching files. Do not repeat them here.
 
+## Tickets
+
+- A ticket is for a real feature or a risky bug: lost data, wrong training
+  advice, a privacy leak, or changes outside the app. Nothing else.
+- Small things get fixed on the spot or dropped. No "polish after review"
+  tickets. `docs/polish.md` is a pick list for when you are already
+  working in an area, not a backlog.
+- At most about 10 active issues (Todo, In Progress, In Review). Ideas
+  stay in Backlog. To start something new, finish or move something first.
+- Design work is one open brief, not many small tickets: a goal, the
+  references in `docs/design/references.md`, then screenshots and owner
+  feedback. Try bold options before polishing one.
+
 ## Commands
 
 ```

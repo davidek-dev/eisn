@@ -19,14 +19,15 @@ Argument: the issue key, for example `EIS-11`.
    suggests (`gitBranchName`). Set the issue to In Progress.
 5. **Implement** with the `implementer` agent, passing the issue text and
    the plan.
-6. **Review** with the `reviewer` agent on the branch diff. Fix blockers
-   with the implementer, then review again. Findings below the threshold
-   become new Linear issues in the same project.
+6. **Review** with the `reviewer` agent on the branch diff. Fix the
+   blockers and the "fix now" findings with the implementer in the same
+   branch. Review again only if there were blockers. Create a Linear issue
+   only for findings in the "ticket" group, see "Tickets" in `CLAUDE.md`.
 7. **Pull request** with the template in `.github/pull_request_template.md`,
    title in Conventional Commits form with the issue key. Link the PR in
    Linear and set the issue to In Review.
 8. **Recap** for the owner: what changed, how it was tested, the PR link,
-   new follow-up issues. Plain words, key points first.
+   new issues if there are any. Plain words, key points first.
 
 Never merge on your own. The owner merges.
 

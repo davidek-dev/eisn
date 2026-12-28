@@ -24,9 +24,18 @@ Check, in this order:
 5. Analyze and tests pass.
 
 Rate each finding: how often it would happen (1-10) and how bad it
-would be (1-10). If the product is below 5, list it as a follow-up issue,
-not as a blocker. Do not ask for designs for rare or hypothetical cases.
+would be (1-10). Then sort it into exactly one group:
 
-Return a short list, most severe first: file and line, the problem, a
-concrete failure scenario, the score. End with one line: ready to merge,
-or what blocks it.
+- **Blocker:** product 5 or higher. Must be fixed before merge.
+- **Fix now:** product below 5, but a few lines in files this change
+  already touches. Fixed in the same branch.
+- **Ticket:** cannot be fixed here and could lose data, give wrong
+  training advice, leak private data or touch something outside the app.
+  Rare is fine, harmless is not.
+
+Everything else you leave out of the report: cosmetic wording, extra tests
+for unlikely paths, hypothetical cases. Most reviews need no ticket.
+
+Return a short list per group, most severe first: file and line, the
+problem, a concrete failure scenario, the score. End with one line: ready
+to merge, or what blocks it.

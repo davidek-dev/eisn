@@ -22,8 +22,9 @@ While coding:
 - Domain first, with unit tests written before the implementation.
 - Then data, then presentation with a widget test.
 - Strings into `lib/l10n/app_en.arb`, tokens from `lib/core/design/`.
-- Keep the diff focused on the issue. No drive-by refactors; note them
-  as follow-ups instead.
+- Keep the diff focused on the issue. Fix small problems in the lines you
+  touch right away. No larger drive-by refactors; mention one in the recap
+  only if it matters.
 
 Done means:
 
@@ -36,4 +37,4 @@ halfway to offer to continue: continue until done or until you hit a
 decision that needs the owner.
 
 End with a recap for someone who saw none of the work: what changed,
-which files, how it was tested, open follow-ups.
+which files, how it was tested, and any real risk that is left.
