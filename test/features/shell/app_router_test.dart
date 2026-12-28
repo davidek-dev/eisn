@@ -173,7 +173,13 @@ void main() {
       (Section.sleep, 'sleep', 'v0.2'),
       (Section.body, 'body', 'v0.4'),
     ]) {
-      await tester.tap(_icon(section.icon));
+      // A rest day shows the sleep icon in the content too.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EisnNavigationBar),
+          matching: _icon(section.icon),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(
