@@ -25,22 +25,32 @@ the repo. Rebuild ideas in Flutter with our own tokens.
 - Owner's brand brief for the app icon, wordmark and startup animation:
   `docs/design/brand/design-brief.md`.
 
-## Direction for the redesign: "A, night map" (owner, 2026-12-28)
+## Direction for the redesign (owner, 2026-12-28)
 
 Design canvas (private): https://claude.ai/artifact/UGmp4SQc6FRJQQsuLXup8Q
 
-The owner found the app too much tiny text and too few design elements. Of
-two directions he picked A: dark, big numbers, charts made of dots, the run
-on a stylised map.
+**Page "Round 5, one home" is the approved fallback.** The owner called it
+the cleanest round by far. Later rounds are proposals until he approves
+them; never change the round 5 page.
 
-- Liked most: the dot ring after a training, the map, the week of rings.
-- A graphic first, then one number, then at most one or two words. No
+- Home: the week on top (tap a day), one big picture to swipe (today's ring,
+  every run with pace, twelve weeks), a big start button that always stays
+  above the navigation, more tiles below when scrolling.
+- Black means looking, a full colour means it is recording. Walking breaks
+  are dark, a pause goes back to black. One colour per sport: run coral,
+  stretching and routine green, strength sand, later bike ochre and swim
+  blue. Always with the name as text, never colour alone.
+- One strong graphic per screen with calm space around it. Turning
+  everything into dots was tried and rejected (round 3).
+- Dot-matrix numbers for results. What to do next in thin plain type. No
   explaining sentences on main screens. No text below 15.
-- Dot-matrix numbers for results. What to do next (for example 8 x 1 min)
-  in thin plain type, because it has to be read quickly.
-- History everywhere: weight, body fat, sleep, running pace and feel in
-  **body**, one view that lines them up by week, statistics and routes in
-  **run**.
+- Sleep hours only make sense with how rested he feels: ask once a morning.
+- Body fat and BMI on a scale with the healthy range (sources to be added
+  in `docs/sources/` when it is built).
+- Routes: every run on the same loop, average, best, and a replay against
+  the first run.
+- Health Connect values are stored in the app on every read, so the history
+  grows beyond what Health Connect gives out.
 
 ## Scrolltide set (tweet by @himanshubuildss, 2026-12-18)
 
