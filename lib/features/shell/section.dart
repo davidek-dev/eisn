@@ -7,7 +7,7 @@ import '../../l10n/app_localizations.dart';
 /// `Section.values[i]` is the section of tab `i`.
 enum Section {
   plan('/plan', EisnIcons.plan, null),
-  run('/run', EisnIcons.run, 'v0.3'),
+  run('/run', EisnIcons.run, null),
   strength('/strength', EisnIcons.strength, 'v0.2'),
   sleep('/sleep', EisnIcons.sleep, 'v0.2'),
   body('/body', EisnIcons.body, 'v0.4');

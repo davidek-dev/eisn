@@ -186,6 +186,7 @@ class LiveRunViewModel extends _$LiveRunViewModel {
         session: tracker.session,
         runId: id,
       );
+      ref.invalidate(runHistoryProvider);
     } on Object {
       if (!ref.mounted) return;
       state = state.copyWith(
@@ -205,6 +206,7 @@ class LiveRunViewModel extends _$LiveRunViewModel {
           .saveFinished(state.session, trainingSessionId: _trainingSessionId);
       if (!ref.mounted) return;
       state = state.copyWith(saveFailed: false, runId: id);
+      ref.invalidate(runHistoryProvider);
     } on Object {
       // Stays failed; the screen still offers the retry.
     }
