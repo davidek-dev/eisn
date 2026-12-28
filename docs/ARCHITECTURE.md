@@ -77,7 +77,7 @@ lib/
     plan/
       domain/              plan engine, models (pure Dart)
       data/                repositories, persistence
-      presentation/        today view, week view
+      presentation/        day view, week strip, week and month
     run/
     strength/
     sleep/

@@ -65,7 +65,3 @@ jobs:
             exit 1
           fi
           echo "no sqlite3 download"
-
-      - name: Renders
-        if: always()
-        run: flutter test test/tmp_render_test.dart
