@@ -66,7 +66,9 @@ final class Ground {
   /// point [at]. Close enough to carry buildings, and at most 36 of them.
   List<TileId> tilesFor(double reach, {(double, double) at = (0, 0)}) {
     var z = 14;
-    if (reach * 2 > tileMeters(14) * 5) z = 13;
+    while (z > 12 && reach * 2 > tileMeters(z) * 5) {
+      z--;
+    }
     final r = reach / tileMeters(z);
     final cx = _tx(centre.lon, z) + at.$1 / tileMeters(z);
     final cy = _ty(centre.lat, z) + at.$2 / tileMeters(z);

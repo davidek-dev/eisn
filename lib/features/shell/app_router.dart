@@ -8,6 +8,7 @@ import '../../core/design/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../body/presentation/body_screen.dart';
 import '../body/presentation/together_screen.dart';
+import '../city/presentation/share_run_screen.dart';
 import '../exercises/presentation/exercise_detail_screen.dart';
 import '../exercises/presentation/exercise_list_screen.dart';
 import '../exercises/presentation/exercise_routes.dart';
@@ -177,6 +178,13 @@ GoRouter buildAppRouter({
       GoRoute(
         path: runDetailRoute,
         builder: (context, state) => RunDetailScreen(
+          id: int.tryParse(state.pathParameters['id']!) ?? -1,
+          onClose: context.pop,
+        ),
+      ),
+      GoRoute(
+        path: runShareRoute,
+        builder: (context, state) => ShareRunScreen(
           id: int.tryParse(state.pathParameters['id']!) ?? -1,
           onClose: context.pop,
         ),

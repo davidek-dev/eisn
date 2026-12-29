@@ -204,7 +204,7 @@ final class ClayModel {
         final y = (gy * step + (b - 0.5) * step * 0.7).round();
         final i = y * n + x;
         if (free[i] < 6 * scale) continue;
-        if (_noise(gx + 5000, gy) > (flat[i] & 2 != 0 ? 0.92 : 0.4)) continue;
+        if (_noise(gx + 5000, gy) > (flat[i] & 2 != 0 ? 0.92 : 0.55)) continue;
         final r = (6 + _noise(gx, gy + 5000) * 4.5) * scale;
         final reach = r.ceil();
         for (var dy = -reach; dy <= reach; dy++) {

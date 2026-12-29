@@ -21,6 +21,10 @@ class SettingsRepository {
   static const String cueSoundKey = 'cues.sound';
   static const String cueHapticsKey = 'cues.haptics';
 
+  /// Whether map tiles may be loaded from the internet (ADR 0007). The
+  /// value is `true` or `false`; nothing stored means not asked yet.
+  static const String mapOnlineKey = 'map.online';
+
   /// The stored colour theme. [Palettes.defaultPalette] when nothing is
   /// stored, or when the stored id is not on offer any more.
   Future<AccentPalette> loadPalette() async {
@@ -43,6 +47,15 @@ class SettingsRepository {
     )..where((s) => s.key.equals(key))).getSingleOrNull();
     return row?.value;
   }
+
+  /// Whether the user allowed to load map tiles. Off until allowed.
+  Future<bool> loadMapOnline() async => await _read(mapOnlineKey) == 'true';
+
+  Future<void> saveMapOnline({required bool on}) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(key: mapOnlineKey, value: '$on'),
+      );
 
   /// The stored cue settings. Sound and haptics are on until switched off.
   Future<CueSettings> loadCueSettings() async => CueSettings(

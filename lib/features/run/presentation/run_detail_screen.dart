@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -17,6 +18,7 @@ import '../domain/position_fix.dart';
 import '../domain/run_format.dart';
 import '../domain/run_interval_plan.dart';
 import '../domain/run_profile.dart';
+import 'run_routes.dart';
 
 part 'run_detail_screen.g.dart';
 
@@ -229,8 +231,18 @@ class _RunDetailState extends State<_RunDetail> {
             ),
           ],
           const SizedBox(height: 24),
-          if (widget.onHowWasIt case final next?)
+          if (widget.onHowWasIt case final next?) ...[
             NightButton(label: l10n.runHowWasIt, height: 56, onPressed: next),
+            const SizedBox(height: Space.s),
+          ],
+          if (widget.route.length > 1)
+            NightButton(
+              label: l10n.shareButton,
+              height: 56,
+              outlined: true,
+              ink: EisnNight.text,
+              onPressed: () => context.push(runSharePath(run.id)),
+            ),
         ],
       ),
     );

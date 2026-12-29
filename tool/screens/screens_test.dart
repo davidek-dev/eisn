@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:eisn/core/design/palette.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/city/data/city_providers.dart';
 import 'package:eisn/features/goals/domain/goal.dart';
 import 'package:eisn/features/goals/presentation/goal_view.dart';
 import 'package:eisn/features/guided/domain/guided_source.dart';
@@ -39,6 +40,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../test/features/city/city_sample.dart';
 import '../../test/features/exercises/test_catalog.dart';
 import '../../test/features/home_fakes.dart';
 import '../../test/features/plan/fake_training_session_repository.dart';
@@ -111,14 +113,29 @@ final health = [
   ],
 ];
 
+/// A run through the sample city.
+const cityRun = 99;
+
 class _Runs implements RunRepository {
   @override
   Future<RunSummary?> run(int id) async =>
-      runs.firstWhere((r) => r.id == id);
+      runs.firstWhere((r) => r.id == id || id == cityRun);
 
   @override
-  Future<List<PositionFix>> route(int id) async =>
-      _route(runs.firstWhere((r) => r.id == id));
+  Future<List<PositionFix>> route(int id) async {
+    if (id != cityRun) return _route(runs.firstWhere((r) => r.id == id));
+    final way = sampleRoute();
+    return [
+      for (final (i, p) in way.indexed)
+        PositionFix(
+          latitude: p.lat,
+          longitude: p.lon,
+          time: runs.first.startedAt.add(
+            Duration(milliseconds: 2040000 * i ~/ way.length),
+          ),
+        ),
+    ];
+  }
 
   List<PositionFix> _route(RunSummary run) => routeOf(run);
 
@@ -240,9 +257,15 @@ void main() {
         FakeMorningRoutineRepository(),
       ),
       settingsRepositoryProvider.overrideWithValue(
-        FakeSettingsRepository(palette),
+        FakeSettingsRepository(palette)..mapOnline = name != '40-share-ask',
       ),
     ];
+    overrides.addAll([
+      mapTilesProvider.overrideWithValue(SampleTiles()),
+      openCityStudioProvider.overrideWithValue(
+        (route, tiles) async => SampleStudio(route, tiles),
+      ),
+    ]);
     final theme = EisnTheme.dark(palette);
     Widget wrap(BuildContext context, Widget? child) => RepaintBoundary(
       key: boundary,
@@ -323,6 +346,43 @@ void main() {
     onResume: () {},
     onFinish: () {},
   );
+
+  testWidgets('share', (tester) async {
+    Future<void> drawn() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 150)),
+        );
+        await tester.pump(const Duration(milliseconds: 700));
+      }
+    }
+
+    final path = runSharePath(cityRun);
+    await show(tester, '40-share-ask', path: path);
+    await show(tester, '41-share-ring', path: path, then: drawn);
+    await show(
+      tester,
+      '42-share-near-night',
+      path: path,
+      then: () async {
+        await drawn();
+        await tester.tap(find.text('close'));
+        await tester.tap(find.bySemanticsLabel('night'));
+        await drawn();
+      },
+    );
+    await show(
+      tester,
+      '43-share-colour',
+      path: path,
+      palette: Palettes.all[2],
+      then: () async {
+        await drawn();
+        await tester.tap(find.bySemanticsLabel('your colour'));
+        await drawn();
+      },
+    );
+  });
 
   testWidgets('screens', (tester) async {
     await show(tester, '01-home', path: '/plan');

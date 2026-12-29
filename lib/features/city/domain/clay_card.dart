@@ -121,7 +121,7 @@ abstract final class ShareLayout {
     final (:step, end: _) = digitsOf(km);
     var x = _left;
     // Seen at a slant, so the rows lie further apart on the ground.
-    final down = step / (0.35 + 0.65 * math.sin(tilt));
+    final down = step / (0.15 + 0.85 * math.sin(tilt));
     final top = ground(digitsBottom) - 6 * down;
     for (final c in km.split('')) {
       for (final (row, col) in DotDigits.dots(c)) {

@@ -3270,5 +3270,83 @@
   "cuesTestGoal": "goal",
   "@cuesTestGoal": {
     "description": "Button that plays the sound of a new goal."
+  },
+  "shareTitle": "share",
+  "@shareTitle": {
+    "description": "Title of the page that turns a run into a picture."
+  },
+  "shareButton": "share",
+  "@shareButton": {
+    "description": "Button that opens the share sheet with the picture."
+  },
+  "sharePreparing": "one moment",
+  "@sharePreparing": {
+    "description": "On the share button while the large picture is made."
+  },
+  "shareAskMap": "For the picture eisn. loads a map of the area from OpenFreeMap. The server only learns which map squares you ask for, never your run. Everything within about 200 metres of your start and finish is left out of the picture.",
+  "@shareAskMap": {
+    "description": "Explains the map before it is loaded for the first time."
+  },
+  "shareLoadMap": "load the map",
+  "@shareLoadMap": {
+    "description": "Button that allows loading map tiles."
+  },
+  "shareLoading": "loading the city",
+  "@shareLoading": {
+    "description": "While map tiles are loaded."
+  },
+  "shareMapFailed": "The map did not load. Are you online?",
+  "@shareMapFailed": {
+    "description": "Shown when map tiles could not be loaded."
+  },
+  "shareAgain": "try again",
+  "@shareAgain": {
+    "description": "Button that loads the map again."
+  },
+  "shareNoRoute": "This run has no way that could be shown.",
+  "@shareNoRoute": {
+    "description": "Shown when a run has no route, or one that is too short."
+  },
+  "shareFailed": "The picture could not be shared.",
+  "@shareFailed": {
+    "description": "Message after sharing failed."
+  },
+  "sharePicture": "your run of {km} km as a cord through a small clay city",
+  "@sharePicture": {
+    "description": "Spoken description of the picture.",
+    "placeholders": {
+      "km": {
+        "type": "String",
+        "example": "3.60"
+      }
+    }
+  },
+  "shareTurnHint": "drag to turn the city",
+  "@shareTurnHint": {
+    "description": "Spoken hint for the picture."
+  },
+  "shareMapSource": "OpenFreeMap © OpenMapTiles Data from OpenStreetMap",
+  "@shareMapSource": {
+    "description": "Source of the map, required wording, do not translate."
+  },
+  "shareLookClay": "light clay",
+  "@shareLookClay": {
+    "description": "Name of a look of the picture."
+  },
+  "shareLookNight": "night",
+  "@shareLookNight": {
+    "description": "Name of a look of the picture."
+  },
+  "shareLookColor": "your colour",
+  "@shareLookColor": {
+    "description": "Name of a look of the picture, in the accent of the theme."
+  },
+  "shareWhole": "whole",
+  "@shareWhole": {
+    "description": "Shows the whole run on a round plate."
+  },
+  "shareNear": "close",
+  "@shareNear": {
+    "description": "Shows a piece of the city from close."
   }
 }

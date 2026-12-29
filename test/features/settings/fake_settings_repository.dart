@@ -13,6 +13,14 @@ class FakeSettingsRepository implements SettingsRepository {
 
   CueSettings cueSettings = const CueSettings();
 
+  bool mapOnline = false;
+
+  @override
+  Future<bool> loadMapOnline() async => mapOnline;
+
+  @override
+  Future<void> saveMapOnline({required bool on}) async => mapOnline = on;
+
   @override
   Future<CueSettings> loadCueSettings() async => cueSettings;
 
