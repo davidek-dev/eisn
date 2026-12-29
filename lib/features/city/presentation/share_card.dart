@@ -71,7 +71,7 @@ class ShareCardPainter extends CustomPainter {
     );
     final time = _say(canvas, facts.time, 20, const Offset(36, 588));
     _say(canvas, words.pace, 20, Offset(36 + time + 28, 588));
-    final small = ink.withValues(alpha: 0.65);
+    final small = ink.withValues(alpha: 0.75);
     if (near) {
       _say(canvas, 'eisn.', 13, Offset(36, bottom - 42), color: small);
     }
