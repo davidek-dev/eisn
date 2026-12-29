@@ -3348,5 +3348,71 @@
   "shareNear": "close",
   "@shareNear": {
     "description": "Shows a piece of the city from close."
+  },
+  "sameWayTitle": "same way",
+  "@sameWayTitle": {
+    "description": "Title of the page with all runs on the same route."
+  },
+  "sameWayLink": "{count} runs on this way",
+  "@sameWayLink": {
+    "description": "Opens the page with all runs on the same route.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "sameWayFirst": "{day}, your first here",
+  "@sameWayFirst": {
+    "description": "Above the replay when the chosen run is the first on this route.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "tue 15. dec"
+      }
+    }
+  },
+  "sameWayAgainst": "{day} against your first",
+  "@sameWayAgainst": {
+    "description": "Above the replay: the chosen run compared with the first on this route.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "tue 15. dec"
+      }
+    }
+  },
+  "sameWayMeters": "m",
+  "@sameWayMeters": {
+    "description": "Metres ahead of the first run or behind it."
+  },
+  "sameWayReplay": "replay the run",
+  "@sameWayReplay": {
+    "description": "Spoken name of the bar that replays the run."
+  },
+  "sameWayAverage": "average",
+  "@sameWayAverage": {
+    "description": "Average pace of all runs on the route."
+  },
+  "sameWayBest": "your best",
+  "@sameWayBest": {
+    "description": "The chosen run is the fastest on the route."
+  },
+  "sameWayThis": "this run",
+  "@sameWayThis": {
+    "description": "Pace of the chosen run."
+  },
+  "sameWayMap": "show the map",
+  "@sameWayMap": {
+    "description": "Link and title of the question whether the map may be loaded."
+  },
+  "sameWayAskMap": "eisn. loads a map of the area from OpenFreeMap. The server only learns which map squares you ask for, never your run.",
+  "@sameWayAskMap": {
+    "description": "Explains the map before it is loaded for the first time."
+  },
+  "sameWayRuns": "runs",
+  "@sameWayRuns": {
+    "description": "Label under the number of runs on the route."
   }
 }

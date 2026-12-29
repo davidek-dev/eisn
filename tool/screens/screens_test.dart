@@ -113,26 +113,37 @@ final health = [
   ],
 ];
 
-/// A run through the sample city.
+/// Runs through the sample city, each a little faster than the one before.
 const cityRun = 99;
+final cityRuns = [
+  for (var i = 0; i < 7; i++)
+    RunSummary(
+      id: cityRun - i,
+      startedAt: DateTime(2026, 12, 16 - i * 3, 18, 12),
+      finishedAt: DateTime(2026, 12, 16 - i * 3, 18, 48),
+      movingTime: Duration(seconds: 2040 + i * 45 - (i.isEven ? 0 : 70)),
+      distanceMeters: 3640,
+      hasRoute: true,
+      plan: decodeIntervals(_plan),
+    ),
+];
 
 class _Runs implements RunRepository {
   @override
   Future<RunSummary?> run(int id) async =>
-      runs.firstWhere((r) => r.id == id || id == cityRun);
+      [...runs, ...cityRuns].firstWhere((r) => r.id == id);
 
   @override
   Future<List<PositionFix>> route(int id) async {
-    if (id != cityRun) return _route(runs.firstWhere((r) => r.id == id));
+    if (id < 90) return _route(runs.firstWhere((r) => r.id == id));
+    final run = cityRuns.firstWhere((r) => r.id == id);
     final way = sampleRoute();
     return [
       for (final (i, p) in way.indexed)
         PositionFix(
           latitude: p.lat,
           longitude: p.lon,
-          time: runs.first.startedAt.add(
-            Duration(milliseconds: 2040000 * i ~/ way.length),
-          ),
+          time: run.startedAt.add(run.movingTime * (i / way.length)),
         ),
     ];
   }
@@ -222,7 +233,7 @@ void main() {
     final overrides = [
       testCatalogOverride,
       ...homeOverrides(
-        runs: runs,
+        runs: name.startsWith('44') ? cityRuns : runs,
         health: health,
         feels: {for (final r in runs) r.id: 5 + (r.id * 7) % 5},
         height: 180,
@@ -356,6 +367,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 700));
       }
     }
+
+    await show(tester, '44-same-way', path: sameWayPath(cityRun), height: 980);
+    await show(tester, '44-run-with-map', path: runDetailPath(cityRun));
 
     final path = runSharePath(cityRun);
     await show(tester, '40-share-ask', path: path);

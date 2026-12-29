@@ -13,6 +13,9 @@ import '../../../core/design/ink.dart';
 import '../../../core/design/night.dart';
 import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../city/presentation/map_drawing.dart';
+import '../../city/presentation/map_drawing_provider.dart';
+import '../../goals/data/goals_provider.dart';
 import '../data/run_repository.dart';
 import '../domain/position_fix.dart';
 import '../domain/run_format.dart';
@@ -88,7 +91,7 @@ class RunDetailScreen extends ConsumerWidget {
   }
 }
 
-class _RunDetail extends StatefulWidget {
+class _RunDetail extends ConsumerStatefulWidget {
   const _RunDetail({
     required this.run,
     required this.route,
@@ -102,10 +105,10 @@ class _RunDetail extends StatefulWidget {
   final VoidCallback? onHowWasIt;
 
   @override
-  State<_RunDetail> createState() => _RunDetailState();
+  ConsumerState<_RunDetail> createState() => _RunDetailState();
 }
 
-class _RunDetailState extends State<_RunDetail> {
+class _RunDetailState extends ConsumerState<_RunDetail> {
   late final List<RunSlice> _slices = runSlices(
     widget.route,
     moving: widget.run.movingTime,
@@ -124,6 +127,8 @@ class _RunDetailState extends State<_RunDetail> {
     final at = _at;
     final slice = at == null ? null : _slices[at];
     final running = runningPace(_slices);
+    final map = ref.watch(mapDrawingProvider(run.id)).value;
+    final again = ref.watch(sameWayRunsProvider(run.id)).value?.length ?? 0;
 
     final (third, thirdLabel) = slice == null
         ? running == null
@@ -170,12 +175,16 @@ class _RunDetailState extends State<_RunDetail> {
               child: Semantics(
                 image: true,
                 label: l10n.runRoutePicture,
-                child: CustomPaint(
-                  painter: RoutePainter(
-                    route: widget.route,
-                    slices: _slices,
-                    here: slice?.position,
-                    ink: ink,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(30),
+                  child: CustomPaint(
+                    painter: RoutePainter(
+                      route: widget.route,
+                      slices: _slices,
+                      here: slice?.position,
+                      ink: ink,
+                      map: map,
+                    ),
                   ),
                 ),
               ),
@@ -230,7 +239,20 @@ class _RunDetailState extends State<_RunDetail> {
               ),
             ),
           ],
-          const SizedBox(height: 24),
+          if (map != null) ...[
+            const SizedBox(height: Space.s),
+            Text(
+              l10n.shareMapSource,
+              style: EisnType.plain(11, color: EisnNight.quiet),
+            ),
+          ],
+          const SizedBox(height: Space.m),
+          if (again > 1)
+            NightLink(
+              text: l10n.sameWayLink(again),
+              onTap: () => context.push(sameWayPath(run.id)),
+            ),
+          const SizedBox(height: Space.s),
           if (widget.onHowWasIt case final next?) ...[
             NightButton(label: l10n.runHowWasIt, height: 56, onPressed: next),
             const SizedBox(height: Space.s),
@@ -294,6 +316,7 @@ class RoutePainter extends CustomPainter {
     this.slices = const [],
     this.here,
     this.line,
+    this.map,
   });
 
   final List<PositionFix> route;
@@ -303,6 +326,9 @@ class RoutePainter extends CustomPainter {
 
   /// Draws the whole route in one colour, for small pictures.
   final Color? line;
+
+  /// The map behind the route, null without one.
+  final MapDrawing? map;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -320,11 +346,15 @@ class RoutePainter extends CustomPainter {
       (size.width - 2 * edge) / width,
       (size.height - 2 * edge) / height,
     );
-    Offset at(PositionFix p) => Offset(
-      size.width / 2 +
-          ((p.longitude - (west + east) / 2) * squeeze) * scale,
-      size.height / 2 - (p.latitude - (south + north) / 2) * scale,
+    Offset place(double lat, double lon) => Offset(
+      size.width / 2 + ((lon - (west + east) / 2) * squeeze) * scale,
+      size.height / 2 - (lat - (south + north) / 2) * scale,
     );
+    Offset at(PositionFix p) => place(p.latitude, p.longitude);
+    if (map case final map?) {
+      final centre = map.ground.centre;
+      map.paint(canvas, place(centre.lat, centre.lon), scale / metersPerDegree);
+    }
 
     final unit = size.shortestSide / 348;
     final paint = Paint()
@@ -391,7 +421,12 @@ class RoutePainter extends CustomPainter {
       ..drawCircle(at(mark), 8.5 * unit, Paint()..color = EisnNight.text);
   }
 
+  /// Metres in one degree of latitude.
+  static const metersPerDegree = 111319.5;
+
   @override
   bool shouldRepaint(RoutePainter old) =>
-      old.here != here || old.route != route || old.ink.accent != ink.accent;
+      old.here != here ||
+      old.map != map ||
+      old.route != route || old.ink.accent != ink.accent;
 }

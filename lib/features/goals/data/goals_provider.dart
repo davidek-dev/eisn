@@ -63,31 +63,51 @@ SeenGoalsRepository seenGoalsRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 Map<int, RunFacts> runFactsCache(Ref ref) => {};
 
+/// The facts of every stored run by its id, oldest first.
+@riverpod
+Future<Map<int, RunFacts>> runFacts(Ref ref) async {
+  final cache = ref.watch(runFactsCacheProvider);
+  final repository = ref.watch(runRepositoryProvider);
+  final history = await ref.watch(runHistoryProvider.future);
+  final facts = <int, RunFacts>{};
+  for (final run in history.reversed) {
+    facts[run.id] = cache[run.id] ??= RunFacts.from(
+      startedAt: run.startedAt,
+      meters: run.distanceMeters,
+      moving: run.movingTime,
+      plan: run.intervals,
+      route: run.hasRoute ? await repository.route(run.id) : const [],
+    );
+  }
+  return facts;
+}
+
+/// All runs that took the same way as the run [id], itself included, oldest
+/// first. Empty when the run has no route.
+@riverpod
+Future<List<RunSummary>> sameWayRuns(Ref ref, int id) async {
+  final facts = await ref.watch(runFactsProvider.future);
+  final history = await ref.watch(runHistoryProvider.future);
+  final mine = facts[id];
+  if (mine == null || mine.outline.isEmpty) return const [];
+  return [
+    for (final run in history.reversed)
+      if (run.id == id || mine.sameWay(facts[run.id]!)) run,
+  ];
+}
+
 /// How far every goal is, from everything stored on the device.
 @riverpod
 Future<List<GoalProgress>> goals(Ref ref) async {
-  final cache = ref.watch(runFactsCacheProvider);
-  final repository = ref.watch(runRepositoryProvider);
   final settings = ref.watch(planSettingsProvider);
   final now = ref.watch(nowProvider.select(startOfDay));
   final health = await ref.watch(healthHistoryStoreProvider.future);
-  final history = await ref.watch(runHistoryProvider.future);
+  final facts = await ref.watch(runFactsProvider.future);
   final sessionsOf = ref.watch(trainingSessionRepositoryProvider);
   final checksOf = ref.watch(morningRoutineRepositoryProvider);
   final logsOf = ref.watch(trainingLogRepositoryProvider);
 
-  final runs = <RunFacts>[];
-  for (final run in history.reversed) {
-    runs.add(
-      cache[run.id] ??= RunFacts.from(
-        startedAt: run.startedAt,
-        meters: run.distanceMeters,
-        moving: run.movingTime,
-        plan: run.intervals,
-        route: run.hasRoute ? await repository.route(run.id) : const [],
-      ),
-    );
-  }
+  final runs = facts.values.toList();
 
   final from = DateTime(2020);
   final to = nextMidnight(now);
