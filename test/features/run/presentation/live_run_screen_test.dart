@@ -381,8 +381,8 @@ void main() {
     tester,
   ) async {
     goals = const [
-      GoalProgress(Goal.firstRun, 1),
       GoalProgress(Goal.runs, 10),
+      GoalProgress(Goal.firstRun, 1),
     ];
     await pump(tester);
     await start(tester);

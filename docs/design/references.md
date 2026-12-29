@@ -73,6 +73,19 @@ them; never change the pages of round 5 and 7.
   galaxy). Steps count totals, so a break or a rest day never takes anything
   away. "Good call" (stopping because of pain) stays single: no ladder, so
   nobody collects it. The shapes are in `tool/reference/goals/shapes.js`.
+- The seven colour themes stay, coral is the default (2026-12-29). Every
+  colour that belongs to a theme follows the choice: charts, recording
+  screens, the notification and the metal "eisn.". Only kupfr. to gold. are
+  fixed. All shades come from `lib/core/design/ink.dart`.
+- The app is dark only.
+- `tool/screens/` renders every main screen with sample data; the workflow
+  "screens" runs it.
+- Built on the branch `redesign` (2026-12-29): home, calendar, recording,
+  summary, how was it, where does it hurt, run, strength, recovery, body,
+  together, all runs, best hour, the way, goals (without "calmer", which
+  needs a pulse, and "all three", which needs swimming and riding).
+  Still open: sharing with the clay city, one route, your week, easier (needs
+  a pulse), widgets, change today, profile, reminders, first start.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
