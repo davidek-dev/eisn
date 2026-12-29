@@ -55,7 +55,7 @@ class StrengthScreen extends ConsumerStatefulWidget {
   final VoidCallback onRoutine;
   final VoidCallback onStrength;
   final VoidCallback onLibrary;
-  final ValueChanged<Exercise> onExercise;
+  final ValueChanged<ExerciseDose> onExercise;
 
   @override
   ConsumerState<StrengthScreen> createState() => _StrengthScreenState();
@@ -192,7 +192,7 @@ class _StrengthScreenState extends ConsumerState<StrengthScreen> {
           Semantics(
             button: true,
             child: InkWell(
-              onTap: () => widget.onExercise(dose.exercise),
+              onTap: () => widget.onExercise(dose),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 56),
                 child: Row(

@@ -7,21 +7,18 @@ import 'package:eisn/features/exercises/presentation/exercise_detail_screen.dart
 import 'package:eisn/features/exercises/presentation/exercise_list_screen.dart';
 import 'package:eisn/features/gallery/presentation/gallery_screen.dart';
 import 'package:eisn/features/guided/presentation/guided_screen.dart';
+import 'package:eisn/features/home/presentation/home_screen.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/presentation/plan_setup_screen.dart';
-import 'package:eisn/features/plan/presentation/week_screen.dart';
-import 'package:eisn/features/run/data/run_providers.dart';
-import 'package:eisn/features/run/presentation/live_run_screen.dart';
 import 'package:eisn/features/run/presentation/run_routes.dart';
-import 'package:eisn/features/run/presentation/run_screen.dart';
+import 'package:eisn/features/run/presentation/run_tab.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
 import 'package:eisn/features/settings/presentation/settings_screen.dart';
 import 'package:eisn/features/shell/app_router.dart';
-import 'package:eisn/features/shell/placeholder_screen.dart';
 import 'package:eisn/features/shell/section.dart';
 import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +27,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exercises/test_catalog.dart';
+import '../home_fakes.dart';
 import '../plan/fake_plan_setup_repository.dart';
 import '../plan/fake_training_session_repository.dart';
 import '../plan/test_plan_settings.dart';
@@ -58,7 +56,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         testCatalogOverride,
-        runHistoryProvider.overrideWith((ref) async => const []),
+        ...homeOverrides(),
         if (now != null) ...[
           planSettingsProvider.overrideWithValue(testPlanSettings),
           nowProvider.overrideWithValue(now),
@@ -93,12 +91,19 @@ String get _location => _router.state.uri.path;
 Finder _icon(EisnIconData icon) =>
     find.byWidgetPredicate((w) => w is EisnIcon && w.icon == icon);
 
+/// The tab of [section] in the navigation bar. The home screen has a
+/// calendar button with the same icon.
+Finder _tab(Section section) => find.descendant(
+  of: find.byType(EisnNavigationBar),
+  matching: _icon(section.icon),
+);
+
 void main() {
   testWidgets('opens on the plan section by default', (tester) async {
     await _pump(tester);
 
     expect(_location, '/plan');
-    expect(find.text('today'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   group('settings', () {
@@ -157,7 +162,7 @@ void main() {
       _router.go('/plan');
       await tester.pumpAndSettle();
 
-      expect(find.text('today'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 
@@ -165,37 +170,26 @@ void main() {
     await _pump(tester);
 
     for (final section in Section.values) {
-      await tester.tap(_icon(section.icon));
+      await tester.tap(_tab(section));
       await tester.pumpAndSettle();
 
       expect(_location, section.path);
     }
   });
 
-  testWidgets('later sections show a lowercase empty state', (tester) async {
-    await _pump(tester);
-
-    for (final (section, title, version) in [
-      (Section.sleep, 'sleep', 'v0.2'),
-      (Section.body, 'body', 'v0.4'),
+  testWidgets('every page below a section opens and goes back', (
+    tester,
+  ) async {
+    for (final (path, title) in [
+      ('/run/all', 'all runs'),
+      ('/run/hour', 'best hour'),
+      ('/run/way', 'the way'),
+      ('/body/together', 'together'),
     ]) {
-      // A rest day shows the sleep icon in the content too.
-      await tester.tap(
-        find.descendant(
-          of: find.byType(EisnNavigationBar),
-          matching: _icon(section.icon),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.descendant(
-          of: find.byType(PlaceholderScreen),
-          matching: find.text(title),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('coming in $version'), findsOneWidget);
+      await _pump(tester, location: path, now: DateTime(2026, 12, 17, 9));
+      expect(find.text(title), findsOneWidget, reason: path);
+      expect(tester.takeException(), isNull, reason: path);
+      await tester.pumpWidget(const SizedBox());
     }
   });
 
@@ -204,20 +198,11 @@ void main() {
       expect(Section.values.map((s) => s.path), isNot(contains(runPath)));
     });
 
-    testWidgets('opens from the run card on the today view', (tester) async {
+    testWidgets('opens from the start button on the home screen', (tester) async {
       // A Thursday: a run day.
       await _pump(tester, now: DateTime(2026, 12, 17, 9));
 
-      final start = find.text('start run');
-      await tester.scrollUntilVisible(
-        start,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      // Clear the bottom navigation bar, which floats over the list.
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
-      await tester.pumpAndSettle();
-      await tester.tap(start);
+      await tester.tap(find.text('start'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LiveRunScreen), findsOneWidget);
@@ -229,8 +214,7 @@ void main() {
     ) async {
       // A Friday: no planned run, so it is a free run.
       await _pump(tester, location: '/run', now: DateTime(2026, 12, 18, 9));
-      expect(find.byType(RunScreen), findsOneWidget);
-      expect(find.text('free run, no intervals'), findsOneWidget);
+      expect(find.byType(RunTab), findsOneWidget);
 
       await tester.tap(find.text('start run'));
       await tester.pumpAndSettle();
@@ -245,8 +229,8 @@ void main() {
     await _pump(tester, location: '/sleep');
 
     expect(_location, '/sleep');
-    expect(find.text('coming in v0.2'), findsOneWidget);
-    expect(find.text('today'), findsNothing);
+    expect(find.text('recovery'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
   });
 
   testWidgets('keeps the state of a section while another is shown', (
@@ -254,13 +238,13 @@ void main() {
   ) async {
     await _pump(tester);
     // The plan branch stays mounted: its element survives a round trip.
-    final before = tester.element(find.text('today'));
-    await tester.tap(_icon(EisnIcons.run));
+    final before = tester.element(find.byType(HomeScreen));
+    await tester.tap(_tab(Section.run));
     await tester.pumpAndSettle();
-    await tester.tap(_icon(EisnIcons.plan));
+    await tester.tap(_tab(Section.plan));
     await tester.pumpAndSettle();
 
-    final after = tester.element(find.text('today'));
+    final after = tester.element(find.byType(HomeScreen));
     expect(identical(before, after), isTrue);
   });
 
@@ -271,7 +255,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_location, '/plan');
-    expect(find.text('today'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('back on plan is left to the system', (tester) async {
@@ -324,6 +308,13 @@ void main() {
       tester,
     ) async {
       await _pump(tester, location: '/strength');
+      await tester.scrollUntilVisible(
+        find.text('all exercises'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('all exercises'));
+      await tester.pumpAndSettle();
       expect(find.byType(ExerciseListScreen), findsOneWidget);
 
       await tester.tap(find.text('Plank'));
@@ -333,7 +324,6 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(_location, '/strength');
       expect(find.byType(ExerciseListScreen), findsOneWidget);
     });
 
@@ -355,7 +345,11 @@ void main() {
       tester,
     ) async {
       // A Thursday: a run day with stretching after the run.
-      await _pump(tester, now: DateTime(2026, 12, 17, 9));
+      await _pump(
+        tester,
+        location: '/plan/day',
+        now: DateTime(2026, 12, 17, 9),
+      );
 
       final line = find.text('calf stretch at the wall: 2 x 30 s');
       await tester.scrollUntilVisible(
@@ -373,15 +367,18 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(_location, '/plan');
+      expect(_location, '/plan/day');
     });
 
     testWidgets('a routine row links to its exercise and back returns', (
       tester,
     ) async {
       // A Friday: a rest day with the morning routine.
-      await _pump(tester, now: DateTime(2026, 12, 18, 9));
-      expect(_location, '/plan');
+      await _pump(
+        tester,
+        location: '/plan/day',
+        now: DateTime(2026, 12, 18, 9),
+      );
 
       await tester.tap(
         find.byWidgetPredicate(
@@ -394,45 +391,29 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(_location, '/plan');
-      expect(find.text('today'), findsOneWidget);
+      expect(_location, '/plan/day');
     });
   });
 
-  testWidgets('the today view opens the week view inside the shell', (
-    tester,
-  ) async {
-    await _pump(tester);
-
-    await tester.tap(find.text('this week'));
-    await tester.pumpAndSettle();
-
-    expect(_location, '/plan/week');
-    expect(find.byType(WeekScreen), findsOneWidget);
-    // The navigation bar stays.
-    expect(_icon(Section.run.icon), findsOneWidget);
-
-    await tester.tap(find.text('back to today'));
-    await tester.pumpAndSettle();
-
-    expect(_location, '/plan');
-    expect(find.byType(WeekScreen), findsNothing);
-  });
-
-  testWidgets('a day picked in the month view shows on the plan tab', (
+  testWidgets('a day picked in the calendar opens with its details', (
     tester,
   ) async {
     await _pump(tester, now: DateTime(2026, 12, 17, 9));
 
-    await tester.tap(find.text('month'));
+    await tester.tap(find.bySemanticsLabel('calendar'));
     await tester.pumpAndSettle();
     expect(_location, '/plan/month');
-    expect(find.text('december 2026'), findsOneWidget);
+    expect(find.text('december'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel(RegExp('^saturday, december 26')));
+    await tester.tap(
+      find.bySemanticsLabel(RegExp('^Saturday, December 26')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('sat 26'), findsOneWidget);
+    await tester.tap(find.text('sat 26'));
     await tester.pumpAndSettle();
 
-    expect(_location, '/plan');
+    expect(_location, '/plan/day');
     expect(find.text('saturday'), findsOneWidget);
     expect(find.text('december 26'), findsOneWidget);
   });
@@ -442,7 +423,7 @@ void main() {
   ) async {
     await _pump(tester, now: DateTime(2026, 12, 18, 9));
 
-    await tester.tap(find.text('start routine'));
+    await tester.tap(find.text('start'));
     await tester.pumpAndSettle();
 
     expect(_location, '/guided/routine');

@@ -59,6 +59,6 @@ Future<Map<int, int>> runFeels(Ref ref) async {
       .logsFor([for (final r in runs) ?r.trainingSessionId]);
   return {
     for (final r in runs)
-      if (logs[r.trainingSessionId]?.feel case final feel?) r.id: feel,
+      r.id: ?logs[r.trainingSessionId]?.feel,
   };
 }

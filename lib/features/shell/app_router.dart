@@ -16,15 +16,15 @@ import '../guided/domain/guided_source.dart';
 import '../guided/presentation/guided_routes.dart';
 import '../guided/presentation/guided_screen.dart';
 import '../home/presentation/home_screen.dart';
-import '../plan/presentation/calendar_screen.dart';
 import '../plan/domain/exercise_catalog_id.dart';
+import '../plan/presentation/calendar_screen.dart';
 import '../plan/presentation/plan_setup_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
 import '../run/presentation/live_run_screen.dart';
 import '../run/presentation/run_detail_screen.dart';
-import '../run/presentation/run_routes.dart';
 import '../run/presentation/run_pictures.dart';
+import '../run/presentation/run_routes.dart';
 import '../run/presentation/run_tab.dart';
 import '../settings/presentation/settings_screen.dart';
 import '../sleep/presentation/sleep_screen.dart';
@@ -227,7 +227,8 @@ Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
       onRoutine: () => context.push(guidedPath(GuidedSource.routine)),
       onStrength: () => context.push(guidedPath(GuidedSource.strength)),
       onLibrary: () => context.push('${Section.strength.path}/$libraryPath'),
-      onExercise: (exercise) => context.push(exercisePath(exercise.catalogId)),
+      onExercise: (dose) =>
+          context.push(exerciseDetailPath(catalogIdOf(dose))),
     ),
   };
 }
