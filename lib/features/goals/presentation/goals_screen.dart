@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,8 @@ import '../../../core/design/ink.dart';
 import '../../../core/design/night.dart';
 import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../cues/domain/cue.dart';
+import '../../cues/presentation/cue_settings_view_model.dart';
 import '../data/goals_provider.dart';
 import '../domain/goal.dart';
 import '../domain/goal_facts.dart';
@@ -199,17 +203,21 @@ class _Tile extends StatelessWidget {
   );
 }
 
+void _playGoalCue(WidgetRef ref) => unawaited(
+  ref.read(cueSettingsViewModelProvider.notifier).playTest(Cue.goal),
+);
+
 /// One ladder: tap a metal to look at it, also the ones still to come.
-class GoalLadderScreen extends StatefulWidget {
+class GoalLadderScreen extends ConsumerStatefulWidget {
   const GoalLadderScreen({super.key, required this.progress});
 
   final GoalProgress progress;
 
   @override
-  State<GoalLadderScreen> createState() => _GoalLadderScreenState();
+  ConsumerState<GoalLadderScreen> createState() => _GoalLadderScreenState();
 }
 
-class _GoalLadderScreenState extends State<GoalLadderScreen> {
+class _GoalLadderScreenState extends ConsumerState<GoalLadderScreen> {
   late int _at = widget.progress.reached.clamp(
     0,
     widget.progress.goal.steps.length - 1,
@@ -228,6 +236,7 @@ class _GoalLadderScreenState extends State<GoalLadderScreen> {
       step: step,
       buttonLabel: l10n.commonBack,
       onDone: () => Navigator.of(context).pop(),
+      onClimb: () => _playGoalCue(ref),
       children: [
         const SizedBox(height: Space.s),
         Text(
@@ -356,6 +365,7 @@ class _NewGoalsScreenState extends ConsumerState<NewGoalsScreen> {
       step: step,
       buttonLabel: left == 0 ? l10n.runLiveDone : l10n.goalNextOne(left),
       onDone: _next,
+      onClimb: () => _playGoalCue(ref),
     );
   }
 }

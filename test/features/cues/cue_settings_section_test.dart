@@ -48,7 +48,7 @@ void main() {
       [true, true],
     );
 
-    await tester.tap(find.text('bell sound'));
+    await tester.tap(find.text('sound'));
     await tester.pumpAndSettle();
 
     expect(repository.cueSettings, const CueSettings(sound: false));
@@ -63,6 +63,7 @@ void main() {
 
     await tester.tap(find.text('walk'));
     await tester.tap(find.text('finish'));
+    await tester.pump();
 
     expect(cues.played, [
       (Cue.walk, const CueSettings(haptics: false)),
@@ -74,7 +75,7 @@ void main() {
     await pump(tester);
     repository.failSaving = true;
 
-    await tester.tap(find.text('bell sound'));
+    await tester.tap(find.text('sound'));
     await tester.pumpAndSettle();
 
     expect(

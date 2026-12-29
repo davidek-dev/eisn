@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/components/components.dart';
@@ -25,6 +24,7 @@ class LiveRunReady extends StatefulWidget {
     required this.onClose,
     required this.onPrepare,
     required this.onStart,
+    required this.onCount,
   });
 
   final IntervalPlan plan;
@@ -34,6 +34,9 @@ class LiveRunReady extends StatefulWidget {
   /// Asks for the location. The countdown only starts when it returns true.
   final Future<bool> Function() onPrepare;
   final Future<void> Function() onStart;
+
+  /// Three, two, one: called for each.
+  final VoidCallback onCount;
 
   @override
   State<LiveRunReady> createState() => _LiveRunReadyState();
@@ -59,11 +62,14 @@ class _LiveRunReadyState extends State<LiveRunReady> {
     _preparing = false;
     if (!ready || !mounted) return;
     setState(() => _count = 3);
+    widget.onCount();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       final next = _count! - 1;
-      unawaited(HapticFeedback.mediumImpact());
       setState(() => _count = next);
-      if (next > 0) return;
+      if (next > 0) {
+        widget.onCount();
+        return;
+      }
       timer.cancel();
       unawaited(widget.onStart());
     });

@@ -26,10 +26,13 @@ pocket, without stopping music or podcasts.
   vibrator (always the alarm usage, so it also buzzes in silent and Do Not
   Disturb mode, which suits a cue in a pocket) with timed patterns (run two short, walk one long, finish
   three rising).
-- **Sounds are synthesised** by `tool/sounds/generate_cues.py` (sine
-  partials with a soft attack and exponential decay, same two notes in
-  all cues), encoded as AAC (`.m4a`, plays on Android and iOS). No third
-  party material, no licence to track. About 35 kB in total.
+- **Sounds are synthesised** by `tool/sounds/generate_cues.py`, encoded as
+  AAC (`.m4a`, plays on Android and iOS). No third party material, no
+  licence to track. Since 2026-12-29 a soft electric piano with a short
+  room instead of the plain bell; two more sets (marimba, kalimba) can be
+  generated from the same tunes. About 180 kB in total.
+- **Six cues:** run, walk, finish, the 3-2-1 before the start, a kilometre
+  (only on runs without run/walk switches) and a new goal.
 - **Settings** `cues.sound` and `cues.haptics` live in `app_settings`
   (ADR 0001), both on by default.
 - **Voice announcements (TTS) are not in this change.** They need a

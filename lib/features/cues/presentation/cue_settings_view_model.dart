@@ -33,7 +33,13 @@ class CueSettingsViewModel extends _$CueSettingsViewModel {
       _apply((state.value ?? const CueSettings()).copyWith(haptics: on));
 
   /// Plays [cue] the way a run would, so the user can hear and feel it.
-  Future<void> playTest(Cue cue) => ref
-      .read(cueServiceProvider)
-      .play(cue, state.value ?? const CueSettings());
+  Future<void> playTest(Cue cue) async {
+    final CueSettings settings;
+    try {
+      settings = await future;
+    } on Object {
+      return;
+    }
+    await ref.read(cueServiceProvider).play(cue, settings);
+  }
 }

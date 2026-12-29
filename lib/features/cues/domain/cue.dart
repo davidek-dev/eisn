@@ -11,6 +11,15 @@ enum Cue {
 
   /// The plan is done.
   finish,
+
+  /// Three, two, one before the start.
+  count,
+
+  /// One more kilometre is done.
+  kilometre,
+
+  /// A new goal is reached.
+  goal,
 }
 
 /// The cue a run event calls for, or null when it is silent.

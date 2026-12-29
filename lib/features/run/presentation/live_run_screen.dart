@@ -76,6 +76,7 @@ class LiveRunScreen extends ConsumerWidget {
             ref.read(locationAccessProvider),
           ),
           onStart: () => _start(context, ref),
+          onCount: ref.read(liveRunViewModelProvider.notifier).count,
         ),
         LiveRunStage.active || LiveRunStage.saving => LiveRunActive(
           state: state,

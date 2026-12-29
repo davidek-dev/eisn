@@ -60,6 +60,14 @@ class CueSettingsSection extends ConsumerWidget {
                       label: l10n.cuesTestFinish,
                       onPressed: () => viewModel.playTest(Cue.finish),
                     ),
+                    EisnSecondaryButton(
+                      label: l10n.cuesTestKilometre,
+                      onPressed: () => viewModel.playTest(Cue.kilometre),
+                    ),
+                    EisnSecondaryButton(
+                      label: l10n.cuesTestGoal,
+                      onPressed: () => viewModel.playTest(Cue.goal),
+                    ),
                   ],
                 ),
               ],

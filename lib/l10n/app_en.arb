@@ -1678,13 +1678,13 @@
   "@cuesTitle": {
     "description": "Heading of the cue settings: the sound and vibration that tell you to run, walk or stop."
   },
-  "cuesHint": "A soft bell and a buzz tell you when to switch, also with the screen off. Music keeps playing, a little quieter for a moment.",
+  "cuesHint": "Soft notes and a buzz tell you when to switch, also with the screen off. Music keeps playing, a little quieter for a moment.",
   "@cuesHint": {
-    "description": "Explains the cue settings."
+    "description": "Explains the cues in the settings."
   },
-  "cuesSound": "bell sound",
+  "cuesSound": "sound",
   "@cuesSound": {
-    "description": "Label of the switch for the cue sound."
+    "description": "Switch for the sound of the cues."
   },
   "cuesHaptics": "vibration",
   "@cuesHaptics": {
@@ -3262,5 +3262,13 @@
         "example": "runs"
       }
     }
+  },
+  "cuesTestKilometre": "kilometre",
+  "@cuesTestKilometre": {
+    "description": "Button that plays the cue for a finished kilometre."
+  },
+  "cuesTestGoal": "goal",
+  "@cuesTestGoal": {
+    "description": "Button that plays the sound of a new goal."
   }
 }

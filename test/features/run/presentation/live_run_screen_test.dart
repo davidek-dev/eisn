@@ -216,7 +216,10 @@ void main() {
     expect(find.text('pause'), findsOneWidget);
     expect(find.text('finish'), findsOneWidget);
     // The warm-up walk starts: its cue sounds at once.
-    expect(cues.played.map((p) => p.$1), [Cue.walk]);
+    expect(cues.played.map((p) => p.$1), [
+      ...List.filled(3, Cue.count),
+      Cue.walk,
+    ]);
     expect(lock.calls, [true]);
   });
 
@@ -255,7 +258,7 @@ void main() {
 
     await run(tester, warmUp + 1);
 
-    expect(cues.played.map((p) => p.$1), [Cue.walk, Cue.run]);
+    expect(cues.played.skip(3).map((p) => p.$1), [Cue.walk, Cue.run]);
     expect(find.text('run'), findsWidgets);
   });
 
@@ -269,7 +272,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('No location signal'), findsOneWidget);
-    expect(cues.played, hasLength(1));
+    expect(cues.played.skip(3), hasLength(1));
   });
 
   testWidgets('pause and resume', (tester) async {

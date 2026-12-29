@@ -73,6 +73,7 @@ class GoalMoment extends StatefulWidget {
     required this.buttonLabel,
     required this.onDone,
     this.children = const [],
+    this.onClimb,
   });
 
   final Goal goal;
@@ -82,6 +83,10 @@ class GoalMoment extends StatefulWidget {
 
   /// Between the title and the button, for the metals of a ladder.
   final List<Widget> children;
+
+  /// Called shortly before the shock wave, so a sound that climbs for
+  /// 0.4 seconds lands on it. Not called with reduced motion.
+  final VoidCallback? onClimb;
 
   @override
   State<GoalMoment> createState() => _GoalMomentState();
@@ -96,6 +101,7 @@ class _GoalMomentState extends State<GoalMoment>
 
   /// The shock wave can be felt, once per play.
   bool _struck = false;
+  bool _climbed = false;
   bool _started = false;
 
   @override
@@ -115,6 +121,7 @@ class _GoalMomentState extends State<GoalMoment>
 
   void _play() {
     _struck = false;
+    _climbed = false;
     if (MediaQuery.disableAnimationsOf(context)) {
       _time.value = 1;
     } else {
@@ -123,7 +130,12 @@ class _GoalMomentState extends State<GoalMoment>
   }
 
   void _feel() {
-    if (_struck || _time.value * unlockLength < 58) return;
+    final at = _time.value * unlockLength;
+    if (!_climbed && at >= 51) {
+      _climbed = true;
+      if (_time.isAnimating) widget.onClimb?.call();
+    }
+    if (_struck || at < 58) return;
     _struck = true;
     if (_time.isAnimating) HapticFeedback.heavyImpact();
   }

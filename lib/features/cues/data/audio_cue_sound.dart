@@ -31,6 +31,9 @@ class AudioCueSound implements CueSound {
     Cue.run => 'sounds/cue_run.m4a',
     Cue.walk => 'sounds/cue_walk.m4a',
     Cue.finish => 'sounds/cue_finish.m4a',
+    Cue.count => 'sounds/cue_count.m4a',
+    Cue.kilometre => 'sounds/cue_kilometre.m4a',
+    Cue.goal => 'sounds/cue_goal.m4a',
   };
 
   // Created on first use, so starting the app never touches the plugin.
