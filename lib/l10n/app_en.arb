@@ -3123,22 +3123,22 @@
       }
     }
   },
-  "goalWeeks": "{count, plural, =26{half a year} =52{one year} =104{two years} other{{count} weeks}}",
+  "goalWeeks": "{count, select, 26{half a year} 52{one year} 104{two years} other{{count} weeks}}",
   "@goalWeeks": {
     "description": "Step of a goal",
     "placeholders": {
       "count": {
-        "type": "int",
+        "type": "String",
         "example": "12"
       }
     }
   },
-  "goalNonStop": "{count, plural, =60{one hour non-stop} =120{two hours non-stop} other{{count} min non-stop}}",
+  "goalNonStop": "{count, select, 60{one hour non-stop} 120{two hours non-stop} other{{count} min non-stop}}",
   "@goalNonStop": {
     "description": "Step of a goal",
     "placeholders": {
       "count": {
-        "type": "int",
+        "type": "String",
         "example": "30"
       }
     }
@@ -3213,12 +3213,12 @@
       }
     }
   },
-  "goalHours": "{count, plural, =24{a whole day} other{{count} hours}}",
+  "goalHours": "{count, select, 24{a whole day} other{{count} hours}}",
   "@goalHours": {
     "description": "Step of a goal",
     "placeholders": {
       "count": {
-        "type": "int",
+        "type": "String",
         "example": "10"
       }
     }
