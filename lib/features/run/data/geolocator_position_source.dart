@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:geolocator/geolocator.dart';
 
 import '../domain/position_fix.dart';
@@ -9,11 +11,15 @@ class RunNotificationText {
     required this.title,
     required this.body,
     required this.channelName,
+    this.color,
   });
 
   final String title;
   final String body;
   final String channelName;
+
+  /// The accent of the chosen colour theme.
+  final Color? color;
 }
 
 /// Turns a platform [Position] into a [PositionFix].
@@ -55,6 +61,7 @@ class GeolocatorPositionSource implements PositionSource {
         notificationText: notification.body,
         notificationChannelName: notification.channelName,
         notificationIcon: const AndroidResource(name: 'ic_launcher_monochrome'),
+        color: notification.color,
         enableWakeLock: true,
         setOngoing: true,
       ),

@@ -408,6 +408,15 @@ void main() {
       then: () => tester.pump(const Duration(seconds: 7)),
     );
     await show(tester, '27-routine', path: guidedPath(GuidedSource.routine));
+    await show(
+      tester,
+      '31-routine-on',
+      path: guidedPath(GuidedSource.routine),
+      then: () async {
+        await tester.tap(find.text('start'));
+        await tester.pump(const Duration(seconds: 2));
+      },
+    );
     await show(tester, '28-settings', path: settingsPath);
     await show(tester, '29-home-sea', path: '/plan', palette: Palettes.sea);
     await show(

@@ -172,6 +172,7 @@ class NightValue extends StatelessWidget {
     this.unitSize = EisnType.small,
     this.color = EisnNight.text,
     this.unitColor,
+    this.alignment = Alignment.centerLeft,
   });
 
   final String value;
@@ -180,11 +181,12 @@ class NightValue extends StatelessWidget {
   final double unitSize;
   final Color color;
   final Color? unitColor;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => FittedBox(
     fit: BoxFit.scaleDown,
-    alignment: Alignment.centerLeft,
+    alignment: alignment,
     child: Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.baseline,

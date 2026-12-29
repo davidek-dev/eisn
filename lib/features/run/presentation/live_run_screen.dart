@@ -94,6 +94,7 @@ class LiveRunScreen extends ConsumerWidget {
       title: l10n.runNotificationTitle,
       body: l10n.runNotificationBody,
       channelName: l10n.runNotificationChannel,
+      color: Theme.of(context).colorScheme.primary,
     );
     await ref.read(liveRunViewModelProvider.notifier).start(notification);
   }
@@ -138,11 +139,15 @@ class _AfterRunState extends ConsumerState<_AfterRun> {
   /// they cannot be read, they come up after the next run.
   Future<void> _leave() async {
     var goals = const <NewGoal>[];
+    // Listened to, so the provider stays alive until it has answered.
+    ref.invalidate(goalsProvider);
+    final answer = ref.listenManual(newGoalsProvider.future, (_, _) {});
     try {
-      ref.invalidate(goalsProvider);
-      goals = await ref.read(newGoalsProvider.future);
+      goals = await answer.read();
     } on Object {
       // Leave without them.
+    } finally {
+      answer.close();
     }
     if (!mounted) return;
     if (goals.isEmpty) {

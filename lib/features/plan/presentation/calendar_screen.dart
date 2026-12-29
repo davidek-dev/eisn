@@ -581,10 +581,12 @@ class _Day extends ConsumerWidget {
                   ),
                 ),
                 if (minutes > 0)
-                  Flexible(
+                  SizedBox(
+                    width: 120,
                     child: NightValue(
                       '$minutes',
                       l10n.homeMinutes,
+                      alignment: Alignment.centerRight,
                       size: EisnType.big,
                       unitSize: EisnType.body,
                     ),

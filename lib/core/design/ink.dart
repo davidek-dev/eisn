@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'contrast.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
@@ -44,6 +45,12 @@ class Shades {
   late final Color calmLow = _mix(secondary, ground, 0.4);
   late final Color calmGround = _mix(secondary, ground, 0.68);
   late final Color onCalmNext = _mix(calm, ground, 0.34);
+
+  /// Text on [color]: black or white, whichever reads better.
+  Color on(Color color) =>
+      contrastRatio(ground, color) >= contrastRatio(EisnNight.text, color)
+      ? ground
+      : EisnNight.text;
 
   /// Sleep, warm-up and other quiet things.
   late final Color rest = _mix(tertiary, Colors.white, 0.32);

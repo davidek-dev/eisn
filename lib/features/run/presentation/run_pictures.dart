@@ -314,7 +314,8 @@ class _WayScreenState extends ConsumerState<WayScreen> {
                     ),
             ),
             if (run != null)
-              Flexible(
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 130),
                 child: Text(
                   run.$2,
                   textAlign: TextAlign.end,
