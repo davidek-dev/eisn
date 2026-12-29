@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../run/data/run_providers.dart';
+import '../../run/data/run_repository.dart';
 import '../../settings/data/settings_repository.dart';
 import '../domain/city_map.dart';
 import 'city_providers.dart';

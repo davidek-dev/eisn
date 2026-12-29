@@ -13,7 +13,8 @@ Three instruments play the same small tunes:
 
 - felt:  a soft electric piano, round and warm
 - wood:  a marimba, short and clear
-- glass: a kalimba with a longer ring
+- glass: a kalimba, pure and with a short ring. The app uses this one, the
+  owner chose it (2026-12-29).
 
 All tunes use one chord (C, E, G with an added B and D at the top), so any
 two that follow each other fit together. The notes sit between C5 and D6:
@@ -64,6 +65,7 @@ def wood(freq: float, ring: float) -> np.ndarray:
 
 
 def glass(freq: float, ring: float) -> np.ndarray:
+    ring *= 0.5  # pure, but gone before the next step
     t = _time(ring * 3.5)
     out = np.sin(2 * np.pi * freq * t) * np.exp(-t / (ring * 0.9))
     # Two strings a hair apart: a slow shimmer instead of a flat tone.
@@ -147,6 +149,8 @@ def play(instrument, notes) -> np.ndarray:
     dry = np.zeros(max(i + len(tone) for i, tone in tones))
     for i, tone in tones:
         dry[i : i + len(tone)] += tone
+    if instrument is glass:
+        return room(dry, wet=0.13, seconds=0.55)
     return room(dry)
 
 
@@ -164,7 +168,7 @@ def finished(sound: np.ndarray, level: float) -> np.ndarray:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("out", type=Path)
-    parser.add_argument("--set", default="felt", choices=[*SETS, "all"])
+    parser.add_argument("--set", default="glass", choices=[*SETS, "all"])
     parser.add_argument("--mp3", action="store_true")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

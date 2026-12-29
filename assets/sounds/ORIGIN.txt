@@ -1,5 +1,5 @@
 cue_run, cue_walk, cue_finish, cue_count, cue_kilometre, cue_goal (.m4a)
 
-Synthesised by tool/sounds/generate_cues.py in this repository (the "felt"
+Synthesised by tool/sounds/generate_cues.py in this repository (the "glass"
 set). No samples, no third-party material. They are part of eisn. and fall
 under the licence of the repository (see LICENSE).
