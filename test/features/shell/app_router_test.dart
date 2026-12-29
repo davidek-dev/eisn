@@ -14,6 +14,7 @@ import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
 import 'package:eisn/features/plan/presentation/plan_setup_screen.dart';
+import 'package:eisn/features/run/presentation/live_run_screen.dart';
 import 'package:eisn/features/run/presentation/run_routes.dart';
 import 'package:eisn/features/run/presentation/run_tab.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';

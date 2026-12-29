@@ -1,4 +1,3 @@
-import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
 import 'package:eisn/core/platform/lock_screen.dart';
 import 'package:eisn/core/time/clock.dart';
