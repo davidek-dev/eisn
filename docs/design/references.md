@@ -63,10 +63,16 @@ them; never change the pages of round 5 and 7.
 - Calendar: usable comes first. The creative ones of round 8 to 10 were
   rejected ("a bit too creative"). Round 11 is a plain month grid with a bar
   per day, the chosen day below with start, move and shorter, and a list
-  view. Not approved yet.
+  view. **Approved (2026-12-29): build this one.**
 - Achievements are the biggest success of the redesign, above all their
-  animations. Round 10 and 11 add 25 with their own animation, an unlock
-  moment after the run and a wall with the next goal on top.
+  animations: every animation means something, an unlock moment after the
+  run, a wall with all goals. Such animations are welcome elsewhere, but not
+  everywhere.
+- Round 12: 14 ladders with 51 steps plus 8 single goals. A ladder shows the
+  same picture one size up per metal (10 runs are ten dots, 1000 runs a
+  galaxy). Steps count totals, so a break or a rest day never takes anything
+  away. "Good call" (stopping because of pain) stays single: no ladder, so
+  nobody collects it. The shapes are in `tool/reference/goals/shapes.js`.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
