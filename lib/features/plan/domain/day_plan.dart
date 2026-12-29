@@ -9,6 +9,7 @@ library;
 
 import 'morning_routine.dart';
 import 'morning_routine_schedule.dart';
+import 'plan_changes.dart';
 import 'plan_date.dart';
 import 'plan_settings.dart';
 import 'plan_week.dart';
@@ -67,11 +68,46 @@ const int _lastRoutineWeek = 29;
 ///
 /// [skipped] holds the run days the owner skipped; the plan adapts after
 /// them, see [generateRunWalkPlan].
+///
+/// Days the owner moved or made shorter ([PlanSettings.changes]) are applied
+/// on top of the rules.
 DayPlan dayPlanFor(
   PlanDate date,
   PlanSettings settings, {
   Set<PlanDate> skipped = const {},
 }) {
+  final changes = settings.changes;
+  if (changes.isEmpty) return _ruleDay(date, settings, skipped);
+  return _changed(
+    date,
+    _ruleDay(changes.sourceOf(date), settings, _sources(skipped, changes)),
+    changes,
+  );
+}
+
+/// The rules know a skipped training by the day it was computed for.
+Set<PlanDate> _sources(Set<PlanDate> skipped, PlanChanges changes) => {
+  for (final day in skipped) changes.sourceOf(day),
+};
+
+DayPlan _changed(PlanDate date, DayPlan source, PlanChanges changes) {
+  final run = source.runWalk;
+  return DayPlan(
+    date: date,
+    phase: source.phase,
+    runWalk: run != null && changes.shorter.contains(date)
+        ? shorterRun(run)
+        : run,
+    morningRoutine: source.morningRoutine,
+    skip: source.skip,
+  );
+}
+
+DayPlan _ruleDay(
+  PlanDate date,
+  PlanSettings settings,
+  Set<PlanDate> skipped,
+) {
   final routine = _routineFor(date, settings);
 
   if (date.isBefore(settings.runWalkStart)) {
@@ -118,6 +154,22 @@ List<DayPlan> dayPlansForWeek(
   if (monday.weekday != DateTime.monday) {
     throw ArgumentError.value(monday, 'monday', 'not a Monday');
   }
+  final changes = settings.changes;
+  if (changes.isEmpty) return _ruleWeek(monday, settings, skipped);
+  final week = _ruleWeek(monday, settings, _sources(skipped, changes));
+  // A move stays inside its week, so every source is one of these days.
+  final byDate = {for (final day in week) day.date: day};
+  return List.unmodifiable([
+    for (final day in week)
+      _changed(day.date, byDate[changes.sourceOf(day.date)] ?? day, changes),
+  ]);
+}
+
+List<DayPlan> _ruleWeek(
+  PlanDate monday,
+  PlanSettings settings,
+  Set<PlanDate> skipped,
+) {
   final sunday = monday.addDays(6);
   final Map<PlanDate, RunWalkDay> runs;
   if (sunday.isBefore(settings.runWalkStart)) {
@@ -139,7 +191,7 @@ List<DayPlan> dayPlansForWeek(
       // still have a run.
       return [
         for (var i = 0; i < 7; i++)
-          dayPlanFor(monday.addDays(i), settings, skipped: skipped),
+          _ruleDay(monday.addDays(i), settings, skipped),
       ];
     }
   }

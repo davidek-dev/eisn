@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../domain/position_fix.dart';
+import '../domain/run_draft.dart';
 import '../domain/run_interval_plan.dart';
 import '../domain/run_session.dart';
 import 'run_repository.dart';
@@ -22,6 +23,7 @@ class RunTracker {
     DateTime Function() clock = DateTime.now,
     this.maxClockSkew = const Duration(seconds: 30),
     this.tickEvery = const Duration(seconds: 1),
+    this.saveEvery = const Duration(seconds: 5),
   }) : _source = source,
        _repository = repository,
        _clock = clock,
@@ -32,6 +34,15 @@ class RunTracker {
   final DateTime Function() _clock;
   final Duration maxClockSkew;
   final Duration tickEvery;
+
+  /// How often the running recording is written to the device, so at most
+  /// this much of a run is lost when the app is closed.
+  final Duration saveEvery;
+
+  DateTime? _savedAt;
+  int _savedPoints = 0;
+  int _savedParts = 0;
+  Future<void> _writes = Future.value();
 
   RunSession _session;
   StreamSubscription<PositionFix>? _subscription;
@@ -60,6 +71,7 @@ class RunTracker {
     if (_session.state != RunSessionState.idle) return;
     _subscription = _source.fixes.listen(_onFix, onError: _onError);
     _timer = Timer.periodic(tickEvery, (_) => _emit(_session.tick(_clock())));
+    _write(_repository.clearDraft);
     _emit(_session.start(_clock()));
   }
 
@@ -81,6 +93,9 @@ class RunTracker {
     _subscription = null;
     await sub?.cancel();
     _emit(_session.finish(_clock()));
+    // The last part, in case storing the run fails.
+    _saveDraft();
+    await _writes;
     return _repository.saveFinished(
       _session,
       trainingSessionId: trainingSessionId,
@@ -109,8 +124,32 @@ class RunTracker {
     _emit(_session);
   }
 
+  /// Queues a write. A failed one is ignored: the run itself goes on, and
+  /// the next part carries the state again.
+  void _write(Future<void> Function() write) {
+    _writes = _writes.then((_) => write()).catchError((Object _) {});
+  }
+
+  void _saveDraft() {
+    final session = _session;
+    if (session.startedAt == null) return;
+    final now = _clock();
+    final seq = _savedParts++;
+    final part = RunDraft.part(session, now, from: _savedPoints);
+    _savedAt = now;
+    _savedPoints = session.route.length;
+    _write(() => _repository.saveDraftPart(seq, part));
+  }
+
   void _emit(RunSession next) {
     _session = next;
+    if (next.state == RunSessionState.running ||
+        next.state == RunSessionState.paused) {
+      final saved = _savedAt;
+      if (saved == null || _clock().difference(saved) >= saveEvery) {
+        _saveDraft();
+      }
+    }
     if (!_controller.isClosed) _controller.add(next);
   }
 }

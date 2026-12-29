@@ -2280,5 +2280,455 @@
   "guidedSaveFailed": "The training could not be saved.",
   "@guidedSaveFailed": {
     "description": "Shown when storing a finished training failed"
+  },
+  "homeOpenCalendar": "calendar",
+  "@homeOpenCalendar": {
+    "description": "Opens the calendar from the home screen"
+  },
+  "homeMinutes": "min",
+  "@homeMinutes": {
+    "description": "Unit under the length of a training"
+  },
+  "homeNoRuns": "no runs yet",
+  "@homeNoRuns": {
+    "description": "Shown instead of a date while no run is stored"
+  },
+  "homeRunsPicture": "your runs, distance and pace",
+  "@homeRunsPicture": {
+    "description": "Screen reader name of the picture of all runs"
+  },
+  "homeRunCount": "{count, plural, =1{1 run} other{{count} runs}}",
+  "@homeRunCount": {
+    "description": "Number of stored runs",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "homeTrainings": "trainings",
+  "@homeTrainings": {
+    "description": "Unit of the number of training days"
+  },
+  "homeWeeksPicture": "training on {count} days in the last twelve weeks",
+  "@homeWeeksPicture": {
+    "description": "Screen reader text of the twelve week picture",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "28"
+      }
+    }
+  },
+  "homePageDay": "the day",
+  "@homePageDay": {
+    "description": "Name of the first picture on the home screen"
+  },
+  "homePageRuns": "your runs",
+  "@homePageRuns": {
+    "description": "Name of the second picture on the home screen"
+  },
+  "homePageWeeks": "twelve weeks",
+  "@homePageWeeks": {
+    "description": "Name of the third picture on the home screen"
+  },
+  "homeRoutine": "routine",
+  "@homeRoutine": {
+    "description": "Short name of the morning routine"
+  },
+  "homeOpenDay": "see the day",
+  "@homeOpenDay": {
+    "description": "Button that opens the details of a day"
+  },
+  "homeSeeRun": "see the run",
+  "@homeSeeRun": {
+    "description": "Button that opens a finished run"
+  },
+  "homeBackToToday": "back to today",
+  "@homeBackToToday": {
+    "description": "Button shown while another day is selected"
+  },
+  "homeLogOrSkip": "log or skip",
+  "@homeLogOrSkip": {
+    "description": "Button on a past day whose run is still open"
+  },
+  "homeFreeRun": "free run",
+  "@homeFreeRun": {
+    "description": "Button that starts a run without a plan"
+  },
+  "homeGoal": "{distance} in {month}",
+  "@homeGoal": {
+    "description": "The goal of the plan",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "5 km"
+      },
+      "month": {
+        "type": "String",
+        "example": "march"
+      }
+    }
+  },
+  "homeRested": "rested?",
+  "@homeRested": {
+    "description": "Question once a morning, answered with five dots"
+  },
+  "homeRestedValue": "rested {value} of 5",
+  "@homeRestedValue": {
+    "description": "Screen reader text of one answer",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "homeKmWeek": "km in 7 days",
+  "@homeKmWeek": {
+    "description": "Unit of the distance of the last seven days"
+  },
+  "homeLongest": "longest so far",
+  "@homeLongest": {
+    "description": "Title of the longest run"
+  },
+  "homeSleep": "sleep",
+  "@homeSleep": {
+    "description": "Unit next to the hours of the last night"
+  },
+  "homeKg": "kg",
+  "@homeKg": {
+    "description": "Unit of the body weight"
+  },
+  "homeDayDone": "done",
+  "@homeDayDone": {
+    "description": "State of a day in the calendar"
+  },
+  "homeDayMissed": "missed",
+  "@homeDayMissed": {
+    "description": "State of a day in the calendar"
+  },
+  "homeDayPlanned": "planned",
+  "@homeDayPlanned": {
+    "description": "State of a day in the calendar"
+  },
+  "planRunShort": "{repeats} x {minutes} min",
+  "@planRunShort": {
+    "description": "Short name of a run with intervals",
+    "placeholders": {
+      "repeats": {
+        "type": "int",
+        "example": "8"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "1.5"
+      }
+    }
+  },
+  "planRunContinuousShort": "{minutes} min run",
+  "@planRunContinuousShort": {
+    "description": "Short name of a run without a break",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "runPerKm": "per km",
+  "@runPerKm": {
+    "description": "Unit of a pace"
+  },
+  "runRecovered": "The app was closed during your last run. The run is saved.",
+  "@runRecovered": {
+    "description": "Note after a run was rescued"
+  },
+  "runStartedAt": "start",
+  "@runStartedAt": {
+    "description": "Label under the time a run started"
+  },
+  "runWhenRunning": "when running",
+  "@runWhenRunning": {
+    "description": "Label under the average pace of the running parts"
+  },
+  "runNow": "now",
+  "@runNow": {
+    "description": "Label under the part of the run under the finger"
+  },
+  "runRoutePicture": "the route of the run",
+  "@runRoutePicture": {
+    "description": "Screen reader text of the route"
+  },
+  "runMinutePicture": "pace over the run",
+  "@runMinutePicture": {
+    "description": "Screen reader name of the pace picture"
+  },
+  "runWhole": "whole run",
+  "@runWhole": {
+    "description": "Screen reader value when no moment is chosen"
+  },
+  "runHowWasIt": "how was it?",
+  "@runHowWasIt": {
+    "description": "Question after a run, also the button that leads to it"
+  },
+  "runFeelSkip": "skip",
+  "@runFeelSkip": {
+    "description": "Closes the question without an answer"
+  },
+  "runFeelValue": "{value} of 10, {word}",
+  "@runFeelValue": {
+    "description": "Screen reader value of how a run felt",
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "example": "8"
+      },
+      "word": {
+        "type": "String",
+        "example": "good"
+      }
+    }
+  },
+  "feelAwful": "awful",
+  "@feelAwful": {
+    "description": "How a run felt, 1 to 2 of 10"
+  },
+  "feelHard": "hard",
+  "@feelHard": {
+    "description": "How a run felt, 3 to 4 of 10"
+  },
+  "feelOkay": "okay",
+  "@feelOkay": {
+    "description": "How a run felt, 5 to 6 of 10"
+  },
+  "feelGood": "good",
+  "@feelGood": {
+    "description": "How a run felt, 7 to 8 of 10"
+  },
+  "feelGreat": "great",
+  "@feelGreat": {
+    "description": "How a run felt, 9 to 10 of 10"
+  },
+  "runPain": "pain",
+  "@runPain": {
+    "description": "Heading of the question about pain"
+  },
+  "painNone": "none",
+  "@painNone": {
+    "description": "Answer to the question about pain"
+  },
+  "painLittle": "a little",
+  "@painLittle": {
+    "description": "Answer to the question about pain"
+  },
+  "painLot": "a lot",
+  "@painLot": {
+    "description": "Answer to the question about pain"
+  },
+  "painWhere": "where?",
+  "@painWhere": {
+    "description": "Title of the figure to tap where it hurts"
+  },
+  "painWhereNext": "where?",
+  "@painWhereNext": {
+    "description": "Button that leads to the figure"
+  },
+  "painHowMuch": "how much it hurts",
+  "@painHowMuch": {
+    "description": "Screen reader name of the pain scale"
+  },
+  "painSharp": "one sharp point on the bone",
+  "@painSharp": {
+    "description": "Switch below the pain scale"
+  },
+  "painRuleGood": "all good",
+  "@painRuleGood": {
+    "description": "Advice at pain 0"
+  },
+  "painRuleGo": "go on",
+  "@painRuleGo": {
+    "description": "Advice at pain 1 to 2"
+  },
+  "painRuleStop": "stop, walk tomorrow",
+  "@painRuleStop": {
+    "description": "Advice at pain 3 to 4"
+  },
+  "painRulePause": "pause, see a doctor",
+  "@painRulePause": {
+    "description": "Advice at pain 5 and more, or at one point of the bone"
+  },
+  "painNote": "{side} {part}, {strength} of 10",
+  "@painNote": {
+    "description": "Note stored with the log",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "knee"
+      },
+      "side": {
+        "type": "String",
+        "example": "right"
+      },
+      "strength": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "hurtPart": "{part, select, hip{hip} thigh{thigh} knee{knee} shin{shin} foot{foot} other{body}}",
+  "@hurtPart": {
+    "description": "Body part that hurts",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "knee"
+      }
+    }
+  },
+  "sideLeft": "left",
+  "@sideLeft": {
+    "description": "Side of the body"
+  },
+  "sideRight": "right",
+  "@sideRight": {
+    "description": "Side of the body"
+  },
+  "commonSave": "save",
+  "@commonSave": {
+    "description": "Button that stores an answer"
+  },
+  "commonBack": "back",
+  "@commonBack": {
+    "description": "Goes back one step"
+  },
+  "runReadyHint": "Lock the phone when you like, tracking goes on.",
+  "@runReadyHint": {
+    "description": "Hint before the start of a run"
+  },
+  "runCountReady": "ready?",
+  "@runCountReady": {
+    "description": "Head of the countdown"
+  },
+  "runCountGo": "go",
+  "@runCountGo": {
+    "description": "Head of the countdown at zero"
+  },
+  "runCountWait": "wait",
+  "@runCountWait": {
+    "description": "Stops the countdown"
+  },
+  "runRound": "{at} of {all}",
+  "@runRound": {
+    "description": "Which running interval is going",
+    "placeholders": {
+      "at": {
+        "type": "int",
+        "example": "4"
+      },
+      "all": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "runSwitchView": "switch between ring and big numbers",
+  "@runSwitchView": {
+    "description": "Screen reader hint on the recording screen"
+  },
+  "calListTitle": "plan",
+  "@calListTitle": {
+    "description": "Title of the list view of the calendar"
+  },
+  "calMonthBefore": "month before",
+  "@calMonthBefore": {
+    "description": "Button in the calendar"
+  },
+  "calMonthNext": "next month",
+  "@calMonthNext": {
+    "description": "Button in the calendar"
+  },
+  "calShowMonth": "show the month",
+  "@calShowMonth": {
+    "description": "Button in the calendar"
+  },
+  "calShowList": "show as a list",
+  "@calShowList": {
+    "description": "Button in the calendar"
+  },
+  "calGoalDay": "goal day",
+  "@calGoalDay": {
+    "description": "Screen reader text of the last day of the plan"
+  },
+  "calMoveHere": "move here",
+  "@calMoveHere": {
+    "description": "Screen reader text while moving a training"
+  },
+  "calMoveTo": "move to?",
+  "@calMoveTo": {
+    "description": "Question while moving a training"
+  },
+  "calMove": "move",
+  "@calMove": {
+    "description": "Button that moves a training to another day"
+  },
+  "calKeep": "keep it here",
+  "@calKeep": {
+    "description": "Stops moving a training"
+  },
+  "calShorter": "shorter",
+  "@calShorter": {
+    "description": "Button that cuts a training to about half"
+  },
+  "calAsPlanned": "as planned",
+  "@calAsPlanned": {
+    "description": "Button that takes the cut back"
+  },
+  "calSaveFailed": "The change could not be saved.",
+  "@calSaveFailed": {
+    "description": "Shown when moving or cutting a training failed"
+  },
+  "calRunLine": "{km} km, {pace} per km",
+  "@calRunLine": {
+    "description": "A finished run below the calendar",
+    "placeholders": {
+      "km": {
+        "type": "String",
+        "example": "3.4"
+      },
+      "pace": {
+        "type": "String",
+        "example": "7:08"
+      }
+    }
+  },
+  "calThisWeek": "this week",
+  "@calThisWeek": {
+    "description": "Heading in the list view"
+  },
+  "calNextWeek": "next week",
+  "@calNextWeek": {
+    "description": "Heading in the list view"
+  },
+  "calWeekFrom": "from {date}",
+  "@calWeekFrom": {
+    "description": "Heading in the list view",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "jan 11"
+      }
+    }
+  },
+  "calMinutes": "{count} min",
+  "@calMinutes": {
+    "description": "Minutes of a week or day",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "182"
+      }
+    }
   }
 }

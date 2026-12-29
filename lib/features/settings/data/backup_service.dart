@@ -39,12 +39,14 @@ class PreparedBackup {
     required List<AppSettingRow> settings,
     required List<RunRecordRow> runs,
     required List<RunRoutePointRow> points,
+    required List<HealthSampleRow> health,
   }) : _sessions = sessions,
        _logs = logs,
        _checks = checks,
        _settings = settings,
        _runs = runs,
-       _points = points;
+       _points = points,
+       _health = health;
 
   final BackupPreview preview;
   final List<TrainingSessionRow> _sessions;
@@ -53,6 +55,7 @@ class PreparedBackup {
   final List<AppSettingRow> _settings;
   final List<RunRecordRow> _runs;
   final List<RunRoutePointRow> _points;
+  final List<HealthSampleRow> _health;
 }
 
 /// Writes all user data of the app database to one JSON file and restores
@@ -73,6 +76,9 @@ class BackupService {
   static const String settingsTable = 'app_settings';
   static const String runsTable = 'run_records';
   static const String pointsTable = 'run_route_points';
+
+  /// Missing in backups made before the app kept body and sleep values.
+  static const String healthTable = 'health_samples';
 
   /// Settings with this prefix belong to the phone and are never exported
   /// or replaced.
@@ -98,6 +104,7 @@ class BackupService {
     final settings = (await _db.select(_db.appSettings).get())
         .where((s) => !s.key.startsWith(deviceSettingPrefix))
         .toList();
+    final health = await _db.select(_db.healthSamples).get();
     var runs = await _db.select(_db.runRecords).get();
     final points = includeRoutes
         ? await _db.select(_db.runRoutePoints).get()
@@ -120,6 +127,7 @@ class BackupService {
         checksTable: json(checks),
         settingsTable: json(settings),
         runsTable: json(runs),
+        healthTable: json(health),
         if (includeRoutes) pointsTable: json(points),
       },
     );
@@ -165,6 +173,10 @@ class BackupService {
         pointsTable,
         (j) => RunRoutePointRow.fromJson(j, serializer: _serializer),
       );
+      final health = read(
+        healthTable,
+        (j) => HealthSampleRow.fromJson(j, serializer: _serializer),
+      );
       _checkNames(sessions, logs);
       _checkReferences(sessions, logs, checks, settings, runs, points);
       return PreparedBackup._(
@@ -181,6 +193,7 @@ class BackupService {
         settings: settings,
         runs: runs,
         points: points,
+        health: health,
       );
     } on BackupException {
       rethrow;
@@ -251,6 +264,7 @@ class BackupService {
     return _db.transaction(() async {
       await _db.delete(_db.runRoutePoints).go();
       await _db.delete(_db.runRecords).go();
+      await _db.delete(_db.healthSamples).go();
       await _db.delete(_db.trainingLogs).go();
       await _db.delete(_db.morningRoutineChecks).go();
       await _db.delete(_db.trainingSessions).go();
@@ -264,6 +278,11 @@ class BackupService {
         batch.insertAll(_db.appSettings, backup._settings);
         batch.insertAll(_db.runRecords, backup._runs);
         batch.insertAll(_db.runRoutePoints, backup._points);
+        batch.insertAll(
+          _db.healthSamples,
+          backup._health,
+          mode: InsertMode.insertOrReplace,
+        );
       });
     });
   }

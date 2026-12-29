@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../domain/plan_date.dart';
 import '../domain/plan_settings.dart';
 import '../domain/running_goal.dart';
+import 'plan_changes_store.dart';
 import 'plan_setup_store.dart';
 
 part 'plan_settings_provider.g.dart';
@@ -47,7 +48,9 @@ final _interimBase = PlanSettings(
 @riverpod
 PlanSettings planSettings(Ref ref) {
   final setup = ref.watch(planSetupStoreProvider).value;
-  return setup == null
+  final changes = ref.watch(planChangesStoreProvider).value;
+  final base = setup == null
       ? interimPlanSettings
       : interimPlanSettings.withSetup(setup);
+  return changes == null || changes.isEmpty ? base : base.withChanges(changes);
 }

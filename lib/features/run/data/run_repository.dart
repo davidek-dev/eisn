@@ -4,6 +4,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../domain/position_fix.dart';
+import '../domain/run_draft.dart';
+import '../domain/run_interval_plan.dart';
 import '../domain/run_session.dart';
 
 part 'run_repository.g.dart';
@@ -19,6 +21,7 @@ class RunSummary {
     required this.distanceMeters,
     required this.hasRoute,
     this.trainingSessionId,
+    this.plan,
   });
 
   final int id;
@@ -28,6 +31,15 @@ class RunSummary {
   final Duration movingTime;
   final double distanceMeters;
   final bool hasRoute;
+
+  /// The plan the run followed. Null or empty for a free run.
+  final IntervalPlan? plan;
+
+  IntervalPlan get intervals => plan ?? IntervalPlan.none;
+
+  /// Average pace in seconds per kilometre, null below 10 m.
+  double? get paceSecPerKm =>
+      distanceMeters < 10 ? null : movingTime.inSeconds / distanceMeters * 1000;
 }
 
 /// Finished runs and their GPS routes, in the `run_records` and
@@ -60,10 +72,18 @@ class RunRepository {
               finishedAt: finishedAt,
               movingSeconds: session.movingTimeAt(finishedAt).inSeconds,
               distanceMeters: session.distanceMeters,
+              intervals: Value(encodeIntervals(session.plan)),
             ),
           );
-      final route = session.route;
-      await _db.batch((batch) {
+      await _insertRoute(id, session.route);
+      // The run is safe now, the parts written on the way are not needed.
+      await _db.delete(_db.runDraftParts).go();
+      return id;
+    });
+  }
+
+  Future<void> _insertRoute(int id, List<PositionFix> route) =>
+      _db.batch((batch) {
         batch.insertAll(_db.runRoutePoints, [
           for (var i = 0; i < route.length; i++)
             RunRoutePointsCompanion.insert(
@@ -77,9 +97,47 @@ class RunRepository {
             ),
         ]);
       });
-      return id;
-    });
-  }
+
+  /// Forgets the parts of an earlier recording, before a new run starts.
+  Future<void> clearDraft() => _db.delete(_db.runDraftParts).go();
+
+  /// Stores one part of the running recording, see [RunDraft].
+  Future<void> saveDraftPart(int seq, String payload) => _db
+      .into(_db.runDraftParts)
+      .insertOnConflictUpdate(
+        RunDraftPartsCompanion.insert(seq: Value(seq), payload: payload),
+      );
+
+  /// Turns a recording that never got finished into a stored run: the app
+  /// was closed in the middle, or storing it failed. Returns the run id, or
+  /// null when there is nothing to recover. Call it only while no run is
+  /// going.
+  Future<int?> recoverDraft() => _db.transaction(() async {
+    final rows = await (_db.select(
+      _db.runDraftParts,
+    )..orderBy([(p) => OrderingTerm.asc(p.seq)])).get();
+    if (rows.isEmpty) return null;
+    final draft = RunDraft.join([for (final row in rows) row.payload]);
+    int? id;
+    // Started by accident: no distance and less than a minute.
+    if (draft != null &&
+        (draft.distanceMeters >= 10 || draft.moving.inSeconds >= 60)) {
+      id = await _db
+          .into(_db.runRecords)
+          .insert(
+            RunRecordsCompanion.insert(
+              startedAt: draft.startedAt,
+              finishedAt: draft.at,
+              movingSeconds: draft.moving.inSeconds,
+              distanceMeters: draft.distanceMeters,
+              intervals: Value(draft.intervals),
+            ),
+          );
+      await _insertRoute(id, draft.route);
+    }
+    await _db.delete(_db.runDraftParts).go();
+    return id;
+  });
 
   /// All finished runs, newest first.
   Future<List<RunSummary>> runs() async {
@@ -139,6 +197,7 @@ class RunRepository {
     movingTime: Duration(seconds: r.movingSeconds),
     distanceMeters: r.distanceMeters,
     hasRoute: r.routeDeletedAt == null,
+    plan: decodeIntervals(r.intervals),
   );
 }
 

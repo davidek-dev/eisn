@@ -36,3 +36,15 @@ RunTrackerFactory runTrackerFactory(Ref ref) {
     plan: plan,
   );
 }
+
+/// Id of a run that was rescued at this start of the app, null when there is
+/// none or the owner has seen the note.
+@Riverpod(keepAlive: true)
+class RecoveredRun extends _$RecoveredRun {
+  @override
+  int? build() => null;
+
+  void show(int id) => state = id;
+
+  void seen() => state = null;
+}

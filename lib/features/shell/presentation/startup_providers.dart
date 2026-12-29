@@ -8,8 +8,11 @@ import '../../../core/design/tokens.dart';
 import '../../../core/design/typography.dart';
 import '../../../core/startup/preload.dart';
 import '../../exercises/data/exercise_catalog_provider.dart';
+import '../../plan/data/plan_changes_store.dart';
 import '../../plan/data/plan_setup_store.dart';
 import '../../plan/presentation/today_view_model.dart';
+import '../../run/data/run_providers.dart';
+import '../../run/data/run_repository.dart';
 import '../../settings/presentation/theme_view_model.dart';
 
 part 'startup_providers.g.dart';
@@ -74,12 +77,20 @@ List<PreloadTask> preloadTasks(Ref ref) {
       // query does not pay for it.
       () => ref.read(appDatabaseProvider).customSelect('SELECT 1').get(),
     ),
+    // A run that was cut off by closing the app is stored now (EIS-109).
+    PreloadTask('run recovery', () async {
+      final id = await ref.read(runRepositoryProvider).recoverDraft();
+      if (id != null) ref.read(recoveredRunProvider.notifier).show(id);
+    }),
     // `main` has read the theme already; this keeps it loaded when the app
     // starts another way. The provider is `keepAlive`, so it needs no hold.
     PreloadTask('theme', () => ref.read(themeViewModelProvider.future)),
     // The stored plan, before the today view reads its settings. keepAlive,
     // so no hold is needed.
-    PreloadTask('plan', () => ref.read(planSetupStoreProvider.future)),
+    PreloadTask('plan', () async {
+      await ref.read(planSetupStoreProvider.future);
+      await ref.read(planChangesStoreProvider.future);
+    }),
     PreloadTask('today', () {
       hold.keep(ref, todayViewModelProvider);
       return ref.read(todayViewModelProvider.future);

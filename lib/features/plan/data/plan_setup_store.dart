@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/plan_setup.dart';
+import 'plan_changes_store.dart';
 import 'plan_setup_repository.dart';
 
 part 'plan_setup_store.g.dart';
@@ -23,6 +24,8 @@ class PlanSetupStore extends _$PlanSetupStore {
     state = AsyncData(setup);
     try {
       await ref.read(planSetupRepositoryProvider).save(setup);
+      // Moved days belong to the plan they were made in.
+      await ref.read(planChangesStoreProvider.notifier).clear();
     } on Object {
       state = previous;
       rethrow;

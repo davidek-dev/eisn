@@ -13,11 +13,13 @@ import '../gallery/presentation/gallery_screen.dart';
 import '../guided/domain/guided_source.dart';
 import '../guided/presentation/guided_routes.dart';
 import '../guided/presentation/guided_screen.dart';
-import '../plan/presentation/month_screen.dart';
+import '../home/presentation/home_screen.dart';
+import '../plan/presentation/calendar_screen.dart';
 import '../plan/presentation/plan_setup_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
 import '../run/presentation/live_run_screen.dart';
+import '../run/presentation/run_detail_screen.dart';
 import '../run/presentation/run_routes.dart';
 import '../run/presentation/run_screen.dart';
 import '../settings/presentation/settings_screen.dart';
@@ -30,7 +32,10 @@ part 'app_router.g.dart';
 /// Path of the week view below the plan section.
 const weekPath = 'week';
 
-/// Path of the month view below the plan section.
+/// Path of one day with its details below the plan section.
+const dayPath = 'day';
+
+/// Path of the calendar below the plan section.
 const monthPath = 'month';
 
 /// The app router. One branch per [Section], so every tab keeps its own
@@ -85,7 +90,24 @@ GoRouter buildAppRouter({
                       GoRoute(
                         path: monthPath,
                         builder: (context, state) =>
-                            MonthScreen(onBack: context.pop),
+                            CalendarScreen(
+                              onBack: context.pop,
+                              onOpenDay: () => context.push(
+                                '${Section.plan.path}/$dayPath',
+                              ),
+                              onStart: ({required routine}) => context.push(
+                                routine
+                                    ? guidedPath(GuidedSource.routine)
+                                    : runPath,
+                              ),
+                              onOpenRun: (id) =>
+                                  context.push(runDetailPath(id)),
+                            ),
+                      ),
+                      GoRoute(
+                        path: dayPath,
+                        builder: (context, state) =>
+                            TodayScreen(onBack: context.pop),
                       ),
                     ],
                   ],
@@ -102,6 +124,14 @@ GoRouter buildAppRouter({
       ),
       // The live run: above the shell, nothing but the run in reach.
       GoRoute(path: runPath, builder: (context, _) => const LiveRunScreen()),
+      // A stored run, above the shell like the live run.
+      GoRoute(
+        path: runDetailRoute,
+        builder: (context, state) => RunDetailScreen(
+          id: int.tryParse(state.pathParameters['id']!) ?? -1,
+          onClose: context.pop,
+        ),
+      ),
       // A guided training: above the shell, like the live run.
       GoRoute(
         path: guidedRoute,
@@ -122,14 +152,13 @@ GoRouter buildAppRouter({
 
 Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
   if (section == Section.plan) {
-    return TodayScreen(
-      headerAction: EisnIconButton(
-        icon: EisnIcons.account,
-        label: AppLocalizations.of(context).settingsOpen,
-        onPressed: () => context.push(settingsPath),
-      ),
-      onOpenWeek: () => context.push('${Section.plan.path}/$weekPath'),
-      onOpenMonth: () => context.push('${Section.plan.path}/$monthPath'),
+    return HomeScreen(
+      onOpenCalendar: () => context.push('${Section.plan.path}/$monthPath'),
+      onOpenDay: () => context.push('${Section.plan.path}/$dayPath'),
+      onOpenSettings: () => context.push(settingsPath),
+      onOpenSleep: () => context.go(Section.sleep.path),
+      onOpenBody: () => context.go(Section.body.path),
+      onOpenRuns: () => context.go(Section.run.path),
       // Debug builds only: the way into the component gallery.
       footer: showGallery
           ? Padding(
