@@ -137,7 +137,9 @@ class _GoalMomentState extends State<GoalMoment>
     }
     if (_struck || at < 58) return;
     _struck = true;
-    if (_time.isAnimating) HapticFeedback.heavyImpact();
+    if (_time.isAnimating && widget.onClimb == null) {
+      HapticFeedback.heavyImpact();
+    }
   }
 
   @override

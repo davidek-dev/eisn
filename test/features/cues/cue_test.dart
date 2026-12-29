@@ -117,11 +117,11 @@ void main() {
       }
     });
 
-    test('the three vibration patterns differ and start without delay', () {
+    test('the vibration patterns differ and start without delay', () {
       final patterns = [
         for (final cue in Cue.values) VibrationCueHaptics.patternFor(cue),
       ];
-      expect(patterns.toSet(), hasLength(3));
+      expect(patterns.toSet(), hasLength(Cue.values.length));
       for (final pattern in patterns) {
         expect(pattern.first, 0);
         expect(pattern.length.isEven, isTrue);
