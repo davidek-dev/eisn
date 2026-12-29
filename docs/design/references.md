@@ -51,10 +51,18 @@ them; never change the pages of round 5 and 7.
 - Calm beats complete: small type steps, no faint dots without meaning,
   few cards (round 7).
 - Graphs nobody else has, drawn from his own data, are what excites him most.
-- Round 9 (proposals, not approved yet): the run as a turnable clay city
-  (`tool/reference/clay_city/`), milestones in five metals (kupfr., bronz.,
-  silbr., gold., eisn.), a lock screen with the whole training as dots around
-  the edge, and two calendars (every day its own ring, or a skyline).
+- Milestones in five metals (kupfr., bronz., silbr., gold., eisn.) are a
+  favourite, because every animation means something. He wants more of them,
+  several per metal. Never reward training through pain or skipping rest.
+- He likes the lock screen that fills the whole display (round 9). Test
+  branch: `lock-screen-test` (PR #51), not checked on the phone yet.
+- He likes the clay city, most of all the close-up with the light on the
+  facades. The first card did not carry the eisn. look enough.
+- None of the calendars of round 8 and 9 convinced him; the bars came closest.
+- Round 10 (proposals, not approved yet): the city inside the training ring
+  with numbers as real balls, the close-up card, 11 new achievements and a
+  wall of goals, and three calendars (clay towers, ridges, bars built from
+  the training itself). Fast renderer: `tool/reference/clay_city/fast.c`.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
