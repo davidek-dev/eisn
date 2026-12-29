@@ -158,7 +158,7 @@ void main() {
   testWidgets('fits at 200 % text size', (tester) async {
     final before = FlutterError.onError;
     FlutterError.onError = (details) =>
-        problems.add(details.toStringDeep().split('\n').take(60).join('\n'));
+        problems.add(details.toDiagnosticsNode().toStringDeep().split('\n').take(60).join('\n'));
     addTearDown(() => FlutterError.onError = before);
     await pump(tester, textScale: 2);
     await tester.pumpAndSettle();
