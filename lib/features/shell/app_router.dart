@@ -12,6 +12,7 @@ import '../exercises/presentation/exercise_detail_screen.dart';
 import '../exercises/presentation/exercise_list_screen.dart';
 import '../exercises/presentation/exercise_routes.dart';
 import '../gallery/presentation/gallery_screen.dart';
+import '../goals/presentation/goals_screen.dart';
 import '../guided/domain/guided_source.dart';
 import '../guided/presentation/guided_routes.dart';
 import '../guided/presentation/guided_screen.dart';
@@ -40,6 +41,9 @@ const hourPath = 'hour';
 const wayPath = 'way';
 const libraryPath = 'library';
 const togetherPath = 'together';
+
+/// Location of the goals, above the shell.
+const goalsPath = '/goals';
 
 /// Path of the week view below the plan section.
 const weekPath = 'week';
@@ -165,6 +169,10 @@ GoRouter buildAppRouter({
       ),
       // The live run: above the shell, nothing but the run in reach.
       GoRoute(path: runPath, builder: (context, _) => const LiveRunScreen()),
+      GoRoute(
+        path: goalsPath,
+        builder: (context, _) => GoalsScreen(onBack: context.pop),
+      ),
       // A stored run, above the shell like the live run.
       GoRoute(
         path: runDetailRoute,
@@ -197,6 +205,7 @@ Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
       onOpenCalendar: () => context.push('${Section.plan.path}/$monthPath'),
       onOpenDay: () => context.push('${Section.plan.path}/$dayPath'),
       onOpenSettings: () => context.push(settingsPath),
+      onOpenGoals: () => context.push(goalsPath),
       onOpenSleep: () => context.go(Section.sleep.path),
       onOpenBody: () => context.go(Section.body.path),
       onOpenRuns: () => context.go(Section.run.path),

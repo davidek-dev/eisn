@@ -111,8 +111,49 @@ abstract final class EisnType {
       ).copyWith(height: 1, letterSpacing: -size * 0.05);
 }
 
-/// The five metals of the goals: quiet, lit and hot. The highest one,
-/// "eisn.", has no metal of its own: it takes the accent of the theme.
+/// The metals of the goals: waiting, quiet, lit and hot. Fixed, except the
+/// highest one: "eisn." takes the accent of the theme.
 abstract final class EisnMetals {
   static const goldLight = Color(0xFFE2B04A);
+
+  static const List<Color> kupfr = [
+    Color(0xFF4A2C21),
+    Color(0xFF7E4632),
+    Color(0xFFD98A6E),
+    Color(0xFFFFE6DB),
+  ];
+  static const List<Color> bronz = [
+    Color(0xFF3A2E17),
+    Color(0xFF7A5F2E),
+    Color(0xFFCFA558),
+    Color(0xFFFFF1CC),
+  ];
+  static const List<Color> silbr = [
+    Color(0xFF33373C),
+    Color(0xFF737A82),
+    Color(0xFFC4CBD1),
+    Color(0xFFFFFFFF),
+  ];
+  static const List<Color> gold = [
+    Color(0xFF4A3405),
+    Color(0xFF9A6A08),
+    Color(0xFFF2B52C),
+    Color(0xFFFFF6D0),
+  ];
+
+  /// "eisn." on black.
+  static List<Color> eisn(Shades shades) => [
+    shades.walkGround,
+    shades.accentMid,
+    shades.accent,
+    const Color(0xFFFFFFFF),
+  ];
+
+  /// "eisn." on a full accent ground, while it is unlocked.
+  static List<Color> eisnOnAccent(Shades shades) => [
+    shades.onAccentNext,
+    shades.accentLow,
+    shades.ground,
+    const Color(0xFFFFFFFF),
+  ];
 }

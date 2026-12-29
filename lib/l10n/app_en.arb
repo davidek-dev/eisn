@@ -3036,5 +3036,231 @@
   "strengthLibrary": "all exercises",
   "@strengthLibrary": {
     "description": "Opens the exercise library"
+  },
+  "goalsTitle": "goals",
+  "@goalsTitle": {
+    "description": "Title of the page with all goals"
+  },
+  "goalsOnce": "only once",
+  "@goalsOnce": {
+    "description": "Heading of the goals without steps"
+  },
+  "goalsError": "The goals could not be loaded.",
+  "@goalsError": {
+    "description": "Shown when reading the goals failed"
+  },
+  "goalNext": "next: {goal}",
+  "@goalNext": {
+    "description": "The goal closest to being reached",
+    "placeholders": {
+      "goal": {
+        "type": "String",
+        "example": "5 km"
+      }
+    }
+  },
+  "goalNextOne": "{count, plural, =1{one more} other{{count} more}}",
+  "@goalNextOne": {
+    "description": "Button to the next new goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "goalPlayAgain": "play again",
+  "@goalPlayAgain": {
+    "description": "Screen reader hint on the picture of a goal"
+  },
+  "goalDone": "done",
+  "@goalDone": {
+    "description": "State of a reached goal"
+  },
+  "goalLater": "one step at a time",
+  "@goalLater": {
+    "description": "State of a goal behind the next one"
+  },
+  "goalNothingYet": "nothing measured yet",
+  "@goalNothingYet": {
+    "description": "State of a goal without a value"
+  },
+  "goalOf": "{amount} of {all}",
+  "@goalOf": {
+    "description": "How far a goal is",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "16"
+      },
+      "all": {
+        "type": "String",
+        "example": "50"
+      }
+    }
+  },
+  "goalBest": "{seconds} s at best",
+  "@goalBest": {
+    "description": "Best value of the goal like a clock",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "10"
+      }
+    }
+  },
+  "goalLongDistance": "long distance",
+  "@goalLongDistance": {
+    "description": "Highest step of the distance goal"
+  },
+  "goalRuns": "{count} runs",
+  "@goalRuns": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalWeeks": "{count, plural, =26{half a year} =52{one year} =104{two years} other{{count} weeks}}",
+  "@goalWeeks": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "goalNonStop": "{count, plural, =60{one hour non-stop} =120{two hours non-stop} other{{count} min non-stop}}",
+  "@goalNonStop": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "goalPlace": "{metal, select, bronz{lübeck} silbr{berlin} gold{rome} eisn{new york} other{}}",
+  "@goalPlace": {
+    "description": "City of a step",
+    "placeholders": {
+      "metal": {
+        "type": "String",
+        "example": "gold"
+      }
+    }
+  },
+  "goalFromHamburg": "{km} km from hamburg",
+  "@goalFromHamburg": {
+    "description": "Line below a city",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "example": "255"
+      }
+    }
+  },
+  "goalRoutes": "{count} routes",
+  "@goalRoutes": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalTimes": "{count} times",
+  "@goalTimes": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalNightRuns": "{count, plural, =1{first night run} other{{count} night runs}}",
+  "@goalNightRuns": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalEarlyRuns": "{count, plural, =1{first early run} other{{count} early runs}}",
+  "@goalEarlyRuns": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalRoutines": "{count} routines",
+  "@goalRoutines": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalHours": "{count, plural, =24{a whole day} other{{count} hours}}",
+  "@goalHours": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalWithin": "within {count} s",
+  "@goalWithin": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "goalNights": "{count} good nights",
+  "@goalNights": {
+    "description": "Step of a goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "goalNames": "{goal, select, distance{distance} runs{runs} weeks{weeks} nonStop{non-stop} places{places} newWays{new ways} sameLoop{same loop} afterDark{after dark} beforeSunrise{before sunrise} routine{routine} hours{hours} likeAClock{like a clock} wellRested{well rested} firstRun{first run} goodCall{good call} fullWeek{full week} comeback{comeback} newYear{first of january} fasterAtTheEnd{faster at the end} other{}}",
+  "@goalNames": {
+    "description": "Name of a goal",
+    "placeholders": {
+      "goal": {
+        "type": "String",
+        "example": "runs"
+      }
+    }
+  },
+  "goalLines": "{goal, select, distance{in one run} runs{one dot for every run} weeks{one ray for every week} nonStop{without a walking break} newWays{each one starts at home} sameLoop{the same loop} afterDark{the moon grows} beforeSunrise{the sun climbs} routine{one stone for every routine} hours{of running} likeAClock{all intervals the same} wellRested{before a run} firstRun{it starts here} goodCall{you stopped when it hurt} fullWeek{every planned run of a week} comeback{back after a break} newYear{the year starts with a run} fasterAtTheEnd{the second half was faster} other{}}",
+  "@goalLines": {
+    "description": "Line below the title of a goal",
+    "placeholders": {
+      "goal": {
+        "type": "String",
+        "example": "runs"
+      }
+    }
   }
 }

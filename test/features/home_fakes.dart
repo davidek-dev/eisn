@@ -1,4 +1,6 @@
 import 'package:eisn/features/body/data/body_height.dart';
+import 'package:eisn/features/goals/data/goals_provider.dart';
+import 'package:eisn/features/goals/domain/goal.dart';
 import 'package:eisn/features/health/data/health_data_source.dart';
 import 'package:eisn/features/health/data/health_history_repository.dart';
 import 'package:eisn/features/health/domain/health_history.dart';
@@ -56,6 +58,18 @@ class FakeBodyHeightRepository implements BodyHeightRepository {
   Future<void> save(int centimetres) async => height = centimetres;
 }
 
+class FakeSeenGoalsRepository implements SeenGoalsRepository {
+  FakeSeenGoalsRepository([this.seen = const {}]);
+
+  Set<String> seen;
+
+  @override
+  Future<Set<String>> load() async => {...seen};
+
+  @override
+  Future<void> save(Set<String> ids) async => seen = ids;
+}
+
 /// Overrides for everything the home screen reads besides the plan, so no
 /// test opens the real database.
 List<Override> homeOverrides({
@@ -64,6 +78,8 @@ List<Override> homeOverrides({
   Map<int, int> feels = const {},
   FakePlanChangesRepository? changes,
   int? height,
+  List<GoalProgress> goals = const [],
+  FakeSeenGoalsRepository? seen,
 }) => [
   runHistoryProvider.overrideWith((ref) async => runs),
   runFeelsProvider.overrideWith((ref) async => feels),
@@ -73,6 +89,10 @@ List<Override> homeOverrides({
   planChangesRepositoryProvider.overrideWithValue(
     changes ?? FakePlanChangesRepository(),
   ),
+  seenGoalsRepositoryProvider.overrideWithValue(
+    seen ?? FakeSeenGoalsRepository(),
+  ),
+  goalsProvider.overrideWith((ref) async => goals),
   bodyHeightRepositoryProvider.overrideWithValue(
     FakeBodyHeightRepository(height),
   ),

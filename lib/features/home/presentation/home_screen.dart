@@ -15,6 +15,9 @@ import '../../../core/design/night.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/design/wordmark.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../goals/data/goals_provider.dart';
+import '../../goals/domain/goal_facts.dart';
+import '../../goals/presentation/goal_view.dart';
 import '../../guided/domain/guided_source.dart';
 import '../../guided/presentation/guided_routes.dart';
 import '../../health/data/health_history_repository.dart';
@@ -44,6 +47,7 @@ class HomeScreen extends ConsumerStatefulWidget {
     required this.onOpenSleep,
     required this.onOpenBody,
     required this.onOpenRuns,
+    required this.onOpenGoals,
     this.footer,
   });
 
@@ -55,6 +59,7 @@ class HomeScreen extends ConsumerStatefulWidget {
   final VoidCallback onOpenSleep;
   final VoidCallback onOpenBody;
   final VoidCallback onOpenRuns;
+  final VoidCallback onOpenGoals;
   final Widget? footer;
 
   @override
@@ -224,6 +229,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onOpenRuns: widget.onOpenRuns,
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                nightGutter,
+                Space.m,
+                nightGutter,
+                0,
+              ),
+              child: _GoalTile(onTap: widget.onOpenGoals),
+            ),
             if (widget.footer case final footer?)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: nightGutter),
@@ -380,6 +394,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return l10n.homeGoal(
       l10n.raceName(distance),
       DateFormat.MMMM().format(end.toLocalDateTime()).toLowerCase(),
+    );
+  }
+}
+
+/// The goal closest to being reached, leading to all of them.
+class _GoalTile extends ConsumerWidget {
+  const _GoalTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final goals = ref.watch(goalsProvider).value;
+    final next = goals == null ? null : nextGoal(goals);
+    final step = next?.next;
+    return NightTile(
+      onTap: onTap,
+      child: Row(
+        children: [
+          if (step != null) ...[
+            SizedBox.square(
+              dimension: 72,
+              child: GoalPicture(
+                goal: next!.goal,
+                metal: step.metal,
+                progress: next.share,
+                reached: true,
+              ),
+            ),
+            const SizedBox(width: Space.m),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  step == null
+                      ? l10n.goalsTitle
+                      : l10n.goalNext(l10n.goalStepTitle(next!.goal, step)),
+                  style: EisnType.plain(EisnType.lead),
+                ),
+                if (step != null)
+                  Text(
+                    l10n.goalProgressText(next!),
+                    style: EisnType.plain(
+                      EisnType.small,
+                      color: EisnNight.quiet,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

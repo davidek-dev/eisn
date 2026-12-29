@@ -790,11 +790,13 @@ class _PlanList extends ConsumerWidget {
                       state.week.days.fold(0, (sum, d) => sum + _minutes(d)),
                     ),
                   ])
-                    Text(
-                      t,
-                      style: EisnType.plain(
-                        EisnType.small,
-                        color: EisnNight.quiet,
+                    Flexible(
+                      child: Text(
+                        t,
+                        style: EisnType.plain(
+                          EisnType.small,
+                          color: EisnNight.quiet,
+                        ),
                       ),
                     ),
                 ],

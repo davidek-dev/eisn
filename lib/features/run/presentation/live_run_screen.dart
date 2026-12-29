@@ -9,6 +9,8 @@ import '../../../core/design/night.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/platform/lock_screen.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../goals/data/goals_provider.dart';
+import '../../goals/presentation/goals_screen.dart';
 import '../../plan/domain/training_log.dart';
 import '../../plan/presentation/run_names.dart';
 import '../../plan/presentation/today_view_model.dart';
@@ -127,7 +129,28 @@ class _AfterRun extends ConsumerStatefulWidget {
 class _AfterRunState extends ConsumerState<_AfterRun> {
   bool _asking = false;
 
-  void _leave() => Navigator.of(context).maybePop();
+  /// Goals this run reached, shown before leaving.
+  List<NewGoal> _goals = const [];
+
+  void _close() => Navigator.of(context).maybePop();
+
+  /// Shows the new goals first, if there are any. Never blocks leaving: when
+  /// they cannot be read, they come up after the next run.
+  Future<void> _leave() async {
+    var goals = const <NewGoal>[];
+    try {
+      ref.invalidate(goalsProvider);
+      goals = await ref.read(newGoalsProvider.future);
+    } on Object {
+      // Leave without them.
+    }
+    if (!mounted) return;
+    if (goals.isEmpty) {
+      _close();
+    } else {
+      setState(() => _goals = goals);
+    }
+  }
 
   Future<void> _save(int feel, PainLevel pain, Hurt? hurt) async {
     final l10n = AppLocalizations.of(context);
@@ -153,7 +176,7 @@ class _AfterRunState extends ConsumerState<_AfterRun> {
         );
     if (!mounted) return;
     if (saved) {
-      _leave();
+      await _leave();
     } else {
       showEisnToast(context, message: l10n.planLogSaveFailed);
     }
@@ -194,6 +217,9 @@ class _AfterRunState extends ConsumerState<_AfterRun> {
           ),
         ),
       );
+    }
+    if (_goals.isNotEmpty) {
+      return NewGoalsScreen(goals: _goals, onDone: _close);
     }
     if (_asking) return HowWasIt(onSave: _save, onSkip: _leave);
     return RunDetailScreen(

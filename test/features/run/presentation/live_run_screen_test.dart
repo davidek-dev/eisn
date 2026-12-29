@@ -3,6 +3,8 @@ import 'package:eisn/core/platform/lock_screen.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/features/cues/data/cue_providers.dart';
 import 'package:eisn/features/cues/domain/cue.dart';
+import 'package:eisn/features/goals/data/goals_provider.dart';
+import 'package:eisn/features/goals/domain/goal.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
@@ -26,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../cues/fake_cue_service.dart';
+import '../../home_fakes.dart';
 import '../../plan/fake_training_session_repository.dart';
 import '../../plan/test_plan_settings.dart';
 import '../../settings/fake_settings_repository.dart';
@@ -96,6 +99,7 @@ void main() {
   late _FakeLockScreen lock;
   late FakeTrainingSessionRepository sessions;
   late FakeLocationAccess access;
+  List<GoalProgress> goals = const [];
   late ProviderContainer container;
 
   // Invented fixes: 4.4 m north per second, nowhere near a real place.
@@ -120,6 +124,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     wall = morning;
+    addTearDown(() => goals = const []);
     source = FakePositionSource();
     cues = FakeCueService();
     runs = _FakeRunRepository();
@@ -141,6 +146,10 @@ void main() {
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         cueServiceProvider.overrideWithValue(cues),
         lockScreenProvider.overrideWithValue(lock),
+        seenGoalsRepositoryProvider.overrideWithValue(
+          FakeSeenGoalsRepository(),
+        ),
+        goalsProvider.overrideWith((ref) async => goals),
         locationAccessProvider.overrideWithValue(access),
         runRepositoryProvider.overrideWithValue(runs),
         runTrackerFactoryProvider.overrideWithValue(
@@ -366,6 +375,39 @@ void main() {
     final log = container.read(todayViewModelProvider).value?.runLogEntry;
     expect(log?.pain, PainLevel.red);
     expect(log?.note, 'right knee, 3 of 10');
+  });
+
+  testWidgets('a new goal plays before leaving, then once more never', (
+    tester,
+  ) async {
+    goals = const [
+      GoalProgress(Goal.firstRun, 1),
+      GoalProgress(Goal.runs, 10),
+    ];
+    await pump(tester);
+    await start(tester);
+    await run(tester, 12);
+    await tester.tap(find.text('finish'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('finish')),
+    );
+    await settleSave(tester);
+    await tester.tap(find.text('how was it?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('10 runs'), findsOneWidget);
+    await tester.tap(find.text('one more'));
+    await tester.pumpAndSettle();
+    expect(find.text('first run'), findsOneWidget);
+    await tester.tap(find.text('done'));
+    await tester.pumpAndSettle();
+    expect(await container.read(seenGoalsRepositoryProvider).load(), {
+      'firstRun.kupfr',
+      'runs.kupfr',
+    });
   });
 
   testWidgets('the countdown can be stopped', (tester) async {
