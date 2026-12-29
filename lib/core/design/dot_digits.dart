@@ -13,6 +13,22 @@ abstract final class DotDigits {
     '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
   };
 
+  /// Columns of [c]: 5 for a digit, 1 for the decimal point.
+  static int width(String c) => c == '.' ? 1 : 5;
+
+  /// The lit dots of a digit or a decimal point, as row and column.
+  static Iterable<(int, int)> dots(String c) sync* {
+    if (c == '.') {
+      yield (6, 0);
+      return;
+    }
+    for (var row = 0; row < 7; row++) {
+      for (var column = 0; column < 5; column++) {
+        if (lit(c, row, column)) yield (row, column);
+      }
+    }
+  }
+
   /// Whether the dot in [row] and [column] of [digit] is lit.
   static bool lit(String digit, int row, int column) =>
       _rows[digit]![row][column] == '1';
