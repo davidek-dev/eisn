@@ -131,6 +131,11 @@ class RunRecords extends Table {
 
   /// Set when the user deleted the route. Null while the route is kept.
   DateTimeColumn get routeDeletedAt => dateTime().nullable()();
+
+  /// The interval plan the run followed, so the summary can tell running
+  /// from walking later. Written by `encodeIntervals`; null for a free run
+  /// and for runs stored before version 7.
+  TextColumn get intervals => text().nullable()();
 }
 
 /// The GPS fixes of one run, in order (EIS-85). Health data, local only.
@@ -158,6 +163,40 @@ class RunRoutePoints extends Table {
   Set<Column> get primaryKey => {runId, seq};
 }
 
+/// Body and recovery values, one row per kind and moment. Health data: it
+/// stays on the device (ADR 0001).
+///
+/// Health Connect only gives out 30 days, so every value it returns is kept
+/// here and the history grows. `kind` holds a name of `HealthSampleKind`
+/// (`weight` in kg, `bodyFat` in percent, `sleep` in hours, `rested` from 1
+/// to 5); the mapping lives in the repository.
+@DataClassName('HealthSampleRow')
+class HealthSamples extends Table {
+  TextColumn get kind => text()();
+
+  DateTimeColumn get at => dateTime()();
+
+  RealColumn get value => real()();
+
+  @override
+  Set<Column> get primaryKey => {kind, at};
+}
+
+/// The run that is being recorded, in parts of a few seconds each (EIS-109).
+/// Empty while no run is going. When the app is closed in the middle of a
+/// run, or storing the finished run fails, the next start builds the run
+/// from these rows. Health data, local only.
+@DataClassName('RunDraftPartRow')
+class RunDraftParts extends Table {
+  IntColumn get seq => integer()();
+
+  /// JSON written by `RunDraft`.
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {seq};
+}
+
 /// The single on-device database of eisn. (ADR 0001).
 ///
 /// Bump [schemaVersion] for every schema change, then run
@@ -171,6 +210,8 @@ class RunRoutePoints extends Table {
     CalendarEvents,
     RunRecords,
     RunRoutePoints,
+    HealthSamples,
+    RunDraftParts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -181,7 +222,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'eisn'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -202,6 +243,11 @@ class AppDatabase extends _$AppDatabase {
       from5To6: (m, schema) async {
         await m.createTable(schema.runRecords);
         await m.createTable(schema.runRoutePoints);
+      },
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.runRecords, schema.runRecords.intervals);
+        await m.createTable(schema.healthSamples);
+        await m.createTable(schema.runDraftParts);
       },
     ),
   );
