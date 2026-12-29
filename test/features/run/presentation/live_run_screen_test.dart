@@ -1,5 +1,6 @@
 import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/core/platform/lock_screen.dart';
 import 'package:eisn/core/time/clock.dart';
 import 'package:eisn/core/widgets/live/live.dart';
 import 'package:eisn/features/cues/data/cue_providers.dart';
@@ -45,6 +46,14 @@ class _FakeRunRepository implements RunRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Remembers whether the app may show above the lock screen.
+class _FakeLockScreen implements LockScreen {
+  final List<bool> calls = [];
+
+  @override
+  Future<void> showApp({required bool on}) async => calls.add(on);
+}
+
 void main() {
   // Thursday 17.12.2026: a main run with a warm-up walk first.
   final morning = DateTime(2026, 12, 17, 9);
@@ -52,6 +61,7 @@ void main() {
   late FakePositionSource source;
   late FakeCueService cues;
   late _FakeRunRepository runs;
+  late _FakeLockScreen lock;
   late FakeTrainingSessionRepository sessions;
   late FakeLocationAccess access;
   late ProviderContainer container;
@@ -81,6 +91,7 @@ void main() {
     source = FakePositionSource();
     cues = FakeCueService();
     runs = _FakeRunRepository();
+    lock = _FakeLockScreen();
     sessions = FakeTrainingSessionRepository();
     access = FakeLocationAccess(LocationAccessStatus.granted);
     container = ProviderContainer(
@@ -97,6 +108,7 @@ void main() {
         nowProvider.overrideWithValue(morning),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         cueServiceProvider.overrideWithValue(cues),
+        lockScreenProvider.overrideWithValue(lock),
         locationAccessProvider.overrideWithValue(access),
         runRepositoryProvider.overrideWithValue(runs),
         runTrackerFactoryProvider.overrideWithValue(
@@ -161,6 +173,7 @@ void main() {
     // The warm-up walk starts: its cue sounds at once.
     expect(cues.played.map((p) => p.$1), [Cue.walk]);
     expect(find.byType(LiveBlockHeader), findsOneWidget);
+    expect(lock.calls, [true]);
   });
 
   testWidgets('does not start without the location permission', (tester) async {
@@ -268,6 +281,9 @@ void main() {
     expect(cues.played.last.$1, Cue.finish);
     // The location service is stopped.
     expect(source.listening, isFalse);
+    // The summary does not show on a locked phone.
+    expect(lock.calls.first, isTrue);
+    expect(lock.calls.last, isFalse);
     expect(find.text('log how it went'), findsOneWidget);
   });
 
