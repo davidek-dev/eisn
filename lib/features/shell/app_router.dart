@@ -4,30 +4,42 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/design/components/components.dart';
-import '../../core/design/icons.dart';
 import '../../core/design/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../body/presentation/body_screen.dart';
+import '../body/presentation/together_screen.dart';
 import '../exercises/presentation/exercise_detail_screen.dart';
 import '../exercises/presentation/exercise_list_screen.dart';
+import '../exercises/presentation/exercise_routes.dart';
 import '../gallery/presentation/gallery_screen.dart';
 import '../guided/domain/guided_source.dart';
 import '../guided/presentation/guided_routes.dart';
 import '../guided/presentation/guided_screen.dart';
 import '../home/presentation/home_screen.dart';
 import '../plan/presentation/calendar_screen.dart';
+import '../plan/domain/exercise_catalog_id.dart';
 import '../plan/presentation/plan_setup_screen.dart';
 import '../plan/presentation/today_screen.dart';
 import '../plan/presentation/week_screen.dart';
 import '../run/presentation/live_run_screen.dart';
 import '../run/presentation/run_detail_screen.dart';
 import '../run/presentation/run_routes.dart';
-import '../run/presentation/run_screen.dart';
+import '../run/presentation/run_pictures.dart';
+import '../run/presentation/run_tab.dart';
 import '../settings/presentation/settings_screen.dart';
-import 'placeholder_screen.dart';
+import '../sleep/presentation/sleep_screen.dart';
+import '../strength/presentation/strength_screen.dart';
 import 'section.dart';
 import 'shell_scaffold.dart';
 
 part 'app_router.g.dart';
+
+/// Paths below the run, strength and body sections.
+const ringsPath = 'all';
+const hourPath = 'hour';
+const wayPath = 'way';
+const libraryPath = 'library';
+const togetherPath = 'together';
 
 /// Path of the week view below the plan section.
 const weekPath = 'week';
@@ -73,6 +85,35 @@ GoRouter buildAppRouter({
                   routes: [
                     // The exercise detail opens above the shell, so back
                     // returns to the list or to the today view.
+                    if (section == Section.body)
+                      GoRoute(
+                        path: togetherPath,
+                        builder: (context, state) =>
+                            TogetherScreen(onBack: context.pop),
+                      ),
+                    if (section == Section.run) ...[
+                      GoRoute(
+                        path: ringsPath,
+                        builder: (context, state) =>
+                            RingsScreen(onBack: context.pop),
+                      ),
+                      GoRoute(
+                        path: hourPath,
+                        builder: (context, state) =>
+                            BestHourScreen(onBack: context.pop),
+                      ),
+                      GoRoute(
+                        path: wayPath,
+                        builder: (context, state) =>
+                            WayScreen(onBack: context.pop),
+                      ),
+                    ],
+                    // Before the exercise detail, which matches any path.
+                    if (section == Section.strength)
+                      GoRoute(
+                        path: libraryPath,
+                        builder: (context, state) => const ExerciseListScreen(),
+                      ),
                     if (section == Section.strength)
                       GoRoute(
                         path: ':id',
@@ -171,10 +212,22 @@ Widget _sectionScreen(BuildContext context, Section section, bool showGallery) {
           : null,
     );
   }
-  if (section == Section.run) return const RunScreen();
-  if (section == Section.strength) return const ExerciseListScreen();
-  return PlaceholderScreen(
-    title: section.label(AppLocalizations.of(context)),
-    version: section.availableIn!,
-  );
+  return switch (section) {
+    Section.run => RunTab(
+      onAllRuns: () => context.push('${Section.run.path}/$ringsPath'),
+      onBestHour: () => context.push('${Section.run.path}/$hourPath'),
+      onWay: () => context.push('${Section.run.path}/$wayPath'),
+    ),
+    Section.sleep => SleepScreen(onConnect: () => context.push(settingsPath)),
+    Section.body => BodyScreen(
+      onTogether: () => context.push('${Section.body.path}/$togetherPath'),
+      onConnect: () => context.push(settingsPath),
+    ),
+    _ => StrengthScreen(
+      onRoutine: () => context.push(guidedPath(GuidedSource.routine)),
+      onStrength: () => context.push(guidedPath(GuidedSource.strength)),
+      onLibrary: () => context.push('${Section.strength.path}/$libraryPath'),
+      onExercise: (exercise) => context.push(exercisePath(exercise.catalogId)),
+    ),
+  };
 }

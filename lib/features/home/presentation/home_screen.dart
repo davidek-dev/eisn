@@ -111,7 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final selected = ref.watch(selectedDayProvider);
     final day = ref.watch(dayViewModelProvider(selected));
     // Today stays loaded while another day is shown.
@@ -267,7 +267,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     DayState? shown,
   ) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     if (day.hasError && !day.isLoading) {
       return Center(
         child: Text(l10n.planLoadError, style: EisnType.plain(EisnType.body)),
@@ -317,7 +317,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _action(BuildContext context, DayState day, List<RunSummary> runs) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     NightButton quiet(String label, VoidCallback onPressed) => NightButton(
       label: label,
       color: EisnNight.selected,
@@ -401,7 +401,7 @@ class _Tiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final health =
         ref.watch(healthHistoryStoreProvider).value ?? HealthHistory.empty;
     final now =

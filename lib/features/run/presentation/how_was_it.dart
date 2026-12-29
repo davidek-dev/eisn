@@ -51,7 +51,7 @@ class _HowWasItState extends State<HowWasIt> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     if (_where) {
       return WhereItHurts(
         initialStrength: _pain == PainLevel.red ? 6 : 3,

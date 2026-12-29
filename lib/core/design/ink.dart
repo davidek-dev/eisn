@@ -10,14 +10,14 @@ import 'typography.dart';
 /// charts, recording screens and the highest goal follow the theme. Only the
 /// greys and the four metals ([EisnNight], [EisnMetals]) are fixed.
 @immutable
-class Ink {
-  Ink._(ColorScheme scheme)
+class Shades {
+  Shades._(ColorScheme scheme)
     : accent = scheme.primary,
       ground = EisnColors.darkBackground,
       secondary = scheme.secondary,
       tertiary = scheme.tertiary;
 
-  factory Ink.of(BuildContext context) => Ink._(Theme.of(context).colorScheme);
+  factory Shades.of(BuildContext context) => Shades._(Theme.of(context).colorScheme);
 
   final Color accent;
   final Color ground;

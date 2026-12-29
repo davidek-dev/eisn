@@ -116,7 +116,7 @@ class _RunsPanelState extends State<RunsPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final runs = widget.runs.take(_shown).toList().reversed.toList();
     final at = runs.isEmpty
         ? -1
@@ -298,7 +298,7 @@ class WeeksPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final monday = today.addDays(1 - today.weekday - 7 * (homeWeeks - 1));
     return Padding(
       padding: const EdgeInsets.fromLTRB(nightGutter, 28, nightGutter, 0),

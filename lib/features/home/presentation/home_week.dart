@@ -116,7 +116,7 @@ class _WeekDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final date = day.date.toLocalDateTime();
     final run = day.runWalk;
     final empty = run == null && day.morningRoutine == null;

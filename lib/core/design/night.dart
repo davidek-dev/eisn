@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'glyphs.dart';
 import 'icons.dart';
 import 'ink.dart';
 import 'tokens.dart';
@@ -253,7 +254,7 @@ class RestedDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -288,4 +289,34 @@ class RestedDots extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A quiet line that leads to another page.
+class NightLink extends StatelessWidget {
+  const NightLink({super.key, required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(text, style: EisnType.plain(EisnType.body)),
+            ),
+            EisnIcon(
+              EisnGlyphs.chevronRight,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

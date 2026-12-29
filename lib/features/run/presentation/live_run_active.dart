@@ -65,7 +65,7 @@ class _LiveRunActiveState extends State<LiveRunActive> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final state = widget.state;
     final session = state.session;
     final plan = session.plan;

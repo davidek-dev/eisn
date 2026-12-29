@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../plan/data/training_log_repository.dart';
 import '../domain/run_interval_plan.dart';
 import 'geolocator_location_access.dart';
 import 'geolocator_position_source.dart';
@@ -47,4 +48,17 @@ class RecoveredRun extends _$RecoveredRun {
   void show(int id) => state = id;
 
   void seen() => state = null;
+}
+
+/// How every logged run felt, 1 to 10, by run id.
+@riverpod
+Future<Map<int, int>> runFeels(Ref ref) async {
+  final runs = await ref.watch(runHistoryProvider.future);
+  final logs = await ref
+      .watch(trainingLogRepositoryProvider)
+      .logsFor([for (final r in runs) ?r.trainingSessionId]);
+  return {
+    for (final r in runs)
+      if (logs[r.trainingSessionId]?.feel case final feel?) r.id: feel,
+  };
 }

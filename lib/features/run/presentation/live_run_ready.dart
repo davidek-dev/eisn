@@ -77,7 +77,7 @@ class _LiveRunReadyState extends State<LiveRunReady> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final count = _count;
     if (count == null) {
       final minutes = (widget.plan.totalDuration.inSeconds / 60).round();

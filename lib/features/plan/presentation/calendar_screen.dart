@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -83,7 +84,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final bottom = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(nightGutter, Space.m, nightGutter, 0),
+      padding: const EdgeInsets.fromLTRB(nightGutter, Space.m, nightGutter, 0),
       child: Column(
         children: [
           NightHead(
@@ -183,7 +184,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 
   Future<void> _pick(PlanDate day) async {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final from = _picked ?? ref.read(selectedDayProvider) ?? _today;
     final move = _moving && canMove(from, day, _today, _goal);
     setState(() {
@@ -339,7 +340,7 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final run = plan?.runWalk;
     final minutes = _minutes(plan);
     final filled = today || goal;
@@ -505,7 +506,7 @@ class _Day extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final state = ref
         .watch(weekViewModelProvider(_weekOffset(day, today)))
         .value;
@@ -691,7 +692,7 @@ class StripPainter extends CustomPainter {
 
   final DayPlan plan;
   final HomeDayLook look;
-  final Ink ink;
+  final Shades ink;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -764,7 +765,7 @@ class _PlanList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     return ListView(
       padding: EdgeInsets.only(bottom: bottom + Space.m),
       children: [

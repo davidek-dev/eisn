@@ -2730,5 +2730,311 @@
         "example": "182"
       }
     }
+  },
+  "sleepTitle": "recovery",
+  "@sleepTitle": {
+    "description": "Title of the sleep section"
+  },
+  "sleepNothing": "No sleep data yet. It comes from Health Connect.",
+  "@sleepNothing": {
+    "description": "Shown while no night is stored"
+  },
+  "sleepHours": "h",
+  "@sleepHours": {
+    "description": "Unit of the hours of sleep"
+  },
+  "sleepPicture": "{count} nights: hours of sleep to the right, how rested you felt upwards",
+  "@sleepPicture": {
+    "description": "Screen reader text of the nights",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "28"
+      }
+    }
+  },
+  "sleepLearning": "Answer rested? every morning and this shows how much sleep you need. {count, plural, =0{} =1{1 night so far.} other{{count} nights so far.}}",
+  "@sleepLearning": {
+    "description": "Shown until there are enough nights",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "sleepBestFrom": "you feel best from",
+  "@sleepBestFrom": {
+    "description": "Text before the hours from which the owner feels rested"
+  },
+  "sleepConnect": "connect health connect",
+  "@sleepConnect": {
+    "description": "Button that opens the settings"
+  },
+  "restedWord": "{value, select, 1{worn out} 2{tired} 3{okay} 4{rested} 5{fully rested} other{}}",
+  "@restedWord": {
+    "description": "How rested the owner felt, 1 to 5",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "bodyMonth": "1 m",
+  "@bodyMonth": {
+    "description": "Time range of the weight"
+  },
+  "bodyMonths": "3 m",
+  "@bodyMonths": {
+    "description": "Time range of the weight"
+  },
+  "bodyYear": "1 y",
+  "@bodyYear": {
+    "description": "Time range of the weight"
+  },
+  "bodyAll": "all",
+  "@bodyAll": {
+    "description": "Time range of the weight"
+  },
+  "bodyNothing": "No weight yet. It comes from Health Connect.",
+  "@bodyNothing": {
+    "description": "Shown while no weight is stored"
+  },
+  "bodyWeightPicture": "weight from {from} to {to} kg",
+  "@bodyWeightPicture": {
+    "description": "Screen reader text of the weight",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "87.3"
+      },
+      "to": {
+        "type": "String",
+        "example": "84.2"
+      }
+    }
+  },
+  "bodyFat": "body fat",
+  "@bodyFat": {
+    "description": "Name of the body fat scale"
+  },
+  "bodyBmi": "BMI",
+  "@bodyBmi": {
+    "description": "Name of the BMI scale"
+  },
+  "bodyScalePicture": "{name} {value}, healthy range {low} to {high}",
+  "@bodyScalePicture": {
+    "description": "Screen reader text of a scale",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "BMI"
+      },
+      "value": {
+        "type": "String",
+        "example": "24.6"
+      },
+      "low": {
+        "type": "String",
+        "example": "18.5"
+      },
+      "high": {
+        "type": "String",
+        "example": "25"
+      }
+    }
+  },
+  "bodyHeight": "height",
+  "@bodyHeight": {
+    "description": "Name of the height setting"
+  },
+  "bodyHeightAdd": "add your height",
+  "@bodyHeightAdd": {
+    "description": "Button that asks for the height"
+  },
+  "bodyHeightWhy": "Your height is needed for the BMI. It stays on this phone.",
+  "@bodyHeightWhy": {
+    "description": "Shown until the height is entered"
+  },
+  "bodyHeightValue": "{cm} cm",
+  "@bodyHeightValue": {
+    "description": "A height",
+    "placeholders": {
+      "cm": {
+        "type": "int",
+        "example": "180"
+      }
+    }
+  },
+  "bodyTogether": "see it together",
+  "@bodyTogether": {
+    "description": "Opens all trends below each other"
+  },
+  "togetherTitle": "together",
+  "@togetherTitle": {
+    "description": "Title of the page with all trends"
+  },
+  "togetherWeight": "weight",
+  "@togetherWeight": {
+    "description": "Name of a trend"
+  },
+  "togetherFeel": "feel",
+  "@togetherFeel": {
+    "description": "How runs felt, 1 to 10"
+  },
+  "togetherWeeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
+  "@togetherWeeksAgo": {
+    "description": "A week in the past",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "runKmInYear": "km in {year}",
+  "@runKmInYear": {
+    "description": "Unit in the middle of the year ring",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2026"
+      }
+    }
+  },
+  "runKmInWeek": "km from {date}",
+  "@runKmInWeek": {
+    "description": "Unit in the middle of the year ring",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "dec 14"
+      }
+    }
+  },
+  "runYearPicture": "the year as a ring, one ray per week",
+  "@runYearPicture": {
+    "description": "Screen reader name of the year ring"
+  },
+  "ringsTitle": "all runs",
+  "@ringsTitle": {
+    "description": "Title of the page with all runs as rings"
+  },
+  "ringsNumber": "run {number}",
+  "@ringsNumber": {
+    "description": "Number of a run",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "ringsSince": "since run 1",
+  "@ringsSince": {
+    "description": "Label under how much longer a run is than the first"
+  },
+  "hourTitle": "best hour",
+  "@hourTitle": {
+    "description": "Title of the page about the time of day"
+  },
+  "hourEmpty": "Answer how was it? after a run and this shows when running feels best.",
+  "@hourEmpty": {
+    "description": "Shown while no run has a feeling"
+  },
+  "hourPicture": "a clock with every run, {part} is marked",
+  "@hourPicture": {
+    "description": "Screen reader text of the clock",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "evening"
+      }
+    }
+  },
+  "hourRuns": "runs",
+  "@hourRuns": {
+    "description": "Label under a number of runs"
+  },
+  "dayPart": "{part, select, morning{morning} noon{noon} evening{evening} other{}}",
+  "@dayPart": {
+    "description": "Part of the day",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "evening"
+      }
+    }
+  },
+  "wayTitle": "the way",
+  "@wayTitle": {
+    "description": "Title of the page with the whole plan"
+  },
+  "wayInWeeks": "{count, plural, =1{in 1 week} other{in {count} weeks}}",
+  "@wayInWeeks": {
+    "description": "A week in the future",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "wayToGo": "{count, plural, =1{week to go} other{weeks to go}}",
+  "@wayToGo": {
+    "description": "Unit of the weeks until the goal",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "wayRunning": "min of running",
+  "@wayRunning": {
+    "description": "Unit of the planned running of a week"
+  },
+  "wayWeek": "week {at} of {all}",
+  "@wayWeek": {
+    "description": "Which week of the plan",
+    "placeholders": {
+      "at": {
+        "type": "int",
+        "example": "12"
+      },
+      "all": {
+        "type": "int",
+        "example": "26"
+      }
+    }
+  },
+  "strengthPicture": "four fans, one per group, longer means more minutes in four weeks",
+  "@strengthPicture": {
+    "description": "Screen reader text of the strength picture"
+  },
+  "strengthMinutesOf": "min of {group}",
+  "@strengthMinutesOf": {
+    "description": "Unit in the middle of the strength picture",
+    "placeholders": {
+      "group": {
+        "type": "String",
+        "example": "core"
+      }
+    }
+  },
+  "strengthGroup": "{group, select, core{core} legs{legs} move{move} balance{balance} other{}}",
+  "@strengthGroup": {
+    "description": "Name of an exercise group",
+    "placeholders": {
+      "group": {
+        "type": "String",
+        "example": "core"
+      }
+    }
+  },
+  "strengthLibrary": "all exercises",
+  "@strengthLibrary": {
+    "description": "Opens the exercise library"
   }
 }

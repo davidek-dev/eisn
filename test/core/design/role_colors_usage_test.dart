@@ -32,6 +32,7 @@ void main() {
     'lib/features/home/presentation/home_panels.dart',
     'lib/features/home/presentation/home_screen.dart',
     'lib/features/home/presentation/home_week.dart',
+    'lib/features/strength/presentation/strength_screen.dart',
   };
 
   final roleColor = RegExp(

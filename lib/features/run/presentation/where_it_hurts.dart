@@ -152,7 +152,7 @@ class _WhereItHurtsState extends State<WhereItHurts> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final level = _hurt.level;
     final tone = switch (level) {
       PainLevel.red => ink.accent,

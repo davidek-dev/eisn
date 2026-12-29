@@ -117,7 +117,7 @@ class _RunDetailState extends State<_RunDetail> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ink = Ink.of(context);
+    final ink = Shades.of(context);
     final run = widget.run;
     final at = _at;
     final slice = at == null ? null : _slices[at];
@@ -237,7 +237,7 @@ class _RunDetailState extends State<_RunDetail> {
   }
 
   /// One column per slice, higher is faster.
-  List<Dot> _paceDots(Ink ink) {
+  List<Dot> _paceDots(Shades ink) {
     final paces = [for (final s in _slices) s.paceSecPerKm];
     final known = paces.nonNulls.where((p) => p < 1500).toList();
     if (known.isEmpty) return const [];
@@ -287,7 +287,7 @@ class RoutePainter extends CustomPainter {
   final List<PositionFix> route;
   final List<RunSlice> slices;
   final PositionFix? here;
-  final Ink ink;
+  final Shades ink;
 
   /// Draws the whole route in one colour, for small pictures.
   final Color? line;
