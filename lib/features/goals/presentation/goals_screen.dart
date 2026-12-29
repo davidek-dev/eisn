@@ -10,6 +10,7 @@ import '../../../core/design/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/goals_provider.dart';
 import '../domain/goal.dart';
+import '../domain/goal_facts.dart';
 import 'goal_view.dart';
 
 /// All goals: the next one on top, then one tile per ladder and the ones
