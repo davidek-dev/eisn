@@ -88,7 +88,7 @@ Future<void> main(List<String> args) async {
         body[j + 2] = image.rgba[i + 2];
       }
       File('${out.path}/$name.ppm').writeAsBytesSync([
-        ...ascii.encode('P6 ${image.width} ${image.height} 255\n'),
+        ...ascii.encode('P6\n${image.width} ${image.height}\n255\n'),
         ...body,
       ]);
     }
