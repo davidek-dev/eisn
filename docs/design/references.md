@@ -58,11 +58,15 @@ them; never change the pages of round 5 and 7.
   branch: `lock-screen-test` (PR #51), not checked on the phone yet.
 - He likes the clay city, most of all the close-up with the light on the
   facades. The first card did not carry the eisn. look enough.
-- None of the calendars of round 8 and 9 convinced him; the bars came closest.
-- Round 10 (proposals, not approved yet): the city inside the training ring
-  with numbers as real balls, the close-up card, 11 new achievements and a
-  wall of goals, and three calendars (clay towers, ridges, bars built from
-  the training itself). Fast renderer: `tool/reference/clay_city/fast.c`.
+- Sharing: both cards of round 10 (city inside the training ring, close-up)
+  are approved. The light clay look is the default, by far his favourite.
+- Calendar: usable comes first. The creative ones of round 8 to 10 were
+  rejected ("a bit too creative"). Round 11 is a plain month grid with a bar
+  per day, the chosen day below with start, move and shorter, and a list
+  view. Not approved yet.
+- Achievements are the biggest success of the redesign, above all their
+  animations. Round 10 and 11 add 25 with their own animation, an unlock
+  moment after the run and a wall with the next goal on top.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No
