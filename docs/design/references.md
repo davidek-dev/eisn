@@ -90,6 +90,11 @@ them; never change the pages of round 5 and 7.
   against the first) are built too. Sounds: he chose "glass", pure, with a
   short ring. Voices: English Kokoro "Heart" is his best so far, no German
   one yet.
+  Spoken coach, decided 2026-12-29: the model runs in the app and speaks
+  freely. 100 MB or somewhat more is fine, several times that is not. The
+  app ships without a voice and loads only the one for the chosen language;
+  switching the language removes the other. He picks the exact model before
+  anything is built in, and wants clearly better ones than the first round.
   Still open: your week, easier (needs
   a pulse), widgets, change today, profile, reminders, first start.
 - One strong graphic per screen with calm space around it. Turning
