@@ -30,6 +30,7 @@ import 'package:eisn/features/run/presentation/run_detail_screen.dart';
 import 'package:eisn/features/run/presentation/run_routes.dart';
 import 'package:eisn/features/run/presentation/where_it_hurts.dart';
 import 'package:eisn/features/settings/data/settings_repository.dart';
+import 'package:eisn/features/settings/presentation/settings_screen.dart';
 import 'package:eisn/features/shell/app_router.dart';
 import 'package:eisn/l10n/app_localizations.dart';
 import 'package:flutter/rendering.dart';
