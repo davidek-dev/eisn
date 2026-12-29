@@ -14,6 +14,8 @@ void main() {
     'lib/core/design/tokens.dart',
     'lib/core/design/theme.dart',
     'lib/core/design/palette.dart',
+    // Mixes every shade of the redesign from the roles.
+    'lib/core/design/ink.dart',
   };
 
   /// Files checked by hand to use the role colours for graphics only.
@@ -26,6 +28,11 @@ void main() {
     // Dots, rings and ticks under a calendar day. The shape carries the
     // meaning and screen readers get it as text.
     'lib/features/plan/presentation/week_days_row.dart',
+    // Dots and rings in pictures; text beside them is neutral.
+    'lib/features/home/presentation/home_panels.dart',
+    'lib/features/home/presentation/home_screen.dart',
+    'lib/features/home/presentation/home_week.dart',
+    'lib/features/strength/presentation/strength_screen.dart',
   };
 
   final roleColor = RegExp(

@@ -32,6 +32,11 @@
          and without it the service fails when a run starts. -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
 
+    <!-- Map tiles for the shared picture (ADR 0007). Nothing is loaded
+         until the user allows it on the share screen, and nothing about
+         the user or a run is ever sent. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="eisn."
         android:name="${applicationName}"

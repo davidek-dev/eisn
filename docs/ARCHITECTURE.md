@@ -131,8 +131,9 @@ eisn. only reads, and asks for six permissions, each declared in
 | `READ_SLEEP` | sleep sessions |
 
 No write permissions, no location, no activity recognition, no
-background or history permission: Health Connect shares 30 days. Nothing
-read is stored yet. The privacy rationale that Health Connect links to is
+background or history permission: Health Connect shares 30 days. Weight,
+body fat and sleep are kept in `health_samples` on every read, so the history
+grows beyond that. Workouts are not stored. The privacy rationale that Health Connect links to is
 the text above the connect button in the settings. Before a Play Store
 release a public privacy policy is needed as well.
 

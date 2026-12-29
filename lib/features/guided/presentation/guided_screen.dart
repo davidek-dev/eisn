@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/components/components.dart';
 import '../../../core/design/glyphs.dart';
+import '../../../core/design/ink.dart';
+import '../../../core/design/motion.dart';
+import '../../../core/design/theme.dart';
 import '../../../core/design/tokens.dart';
 import '../../../core/widgets/live/live.dart';
 import '../../../l10n/app_localizations.dart';
@@ -71,16 +74,28 @@ class _GuidedScreenState extends ConsumerState<GuidedScreen> {
     }
 
     final canLeave = !state.started || state.session.isFinished;
+    // A full colour means recording, a pause goes back to black.
+    final recording = state.started && state.session.isRunning;
+    final shades = Shades.of(context);
     return PopScope(
       canPop: canLeave,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmFinish(context);
       },
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: EisnGlassAppBar(title: title),
+      child: AnimatedTheme(
+        duration: Motion.of(context, Motion.base),
+        data: recording
+            ? EisnTheme.recording(
+                Theme.of(context),
+                shades.calm,
+                shades.on(shades.calm),
+              )
+            : Theme.of(context),
+        child: Scaffold(
+        extendBodyBehindAppBar: !recording,
+        appBar: recording ? null : EisnGlassAppBar(title: title),
         body: SafeArea(
-          top: false,
+          top: recording,
           child: !state.started
               ? _Overview(state: state, onStart: _model.start)
               : state.session.isFinished
@@ -92,6 +107,7 @@ class _GuidedScreenState extends ConsumerState<GuidedScreen> {
                   onDone: () => Navigator.of(context).maybePop(),
                 )
               : _Active(state: state, model: _model),
+        ),
         ),
       ),
     );

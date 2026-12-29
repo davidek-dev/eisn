@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../plan/data/training_log_repository.dart';
 import '../domain/run_interval_plan.dart';
 import 'geolocator_location_access.dart';
 import 'geolocator_position_source.dart';
@@ -35,4 +36,29 @@ RunTrackerFactory runTrackerFactory(Ref ref) {
     repository: repository,
     plan: plan,
   );
+}
+
+/// Id of a run that was rescued at this start of the app, null when there is
+/// none or the owner has seen the note.
+@Riverpod(keepAlive: true)
+class RecoveredRun extends _$RecoveredRun {
+  @override
+  int? build() => null;
+
+  void show(int id) => state = id;
+
+  void seen() => state = null;
+}
+
+/// How every logged run felt, 1 to 10, by run id.
+@riverpod
+Future<Map<int, int>> runFeels(Ref ref) async {
+  final runs = await ref.watch(runHistoryProvider.future);
+  final logs = await ref
+      .watch(trainingLogRepositoryProvider)
+      .logsFor([for (final r in runs) ?r.trainingSessionId]);
+  return {
+    for (final r in runs)
+      r.id: ?logs[r.trainingSessionId]?.feel,
+  };
 }

@@ -22,8 +22,9 @@ class EisnApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: EisnTheme.light(palette),
-      darkTheme: EisnTheme.dark(palette),
+      // The design is dark only (owner, 2026-12-29): black means looking, a
+      // full colour means recording.
+      theme: EisnTheme.dark(palette),
       routerConfig: ref.watch(appRouterProvider),
       // The router stays mounted under the startup animation, which hands
       // over to it once the preload is done.

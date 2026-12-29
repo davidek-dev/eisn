@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/time/clock.dart';
 import '../../calendar/presentation/calendar_sync_provider.dart';
 import '../../cues/presentation/cue_settings_view_model.dart';
+import '../../plan/data/plan_changes_store.dart';
 import '../../plan/data/plan_setup_store.dart';
 import '../../plan/data/training_log_repository.dart';
 import '../../plan/presentation/plan_setup_view_model.dart';
@@ -97,6 +98,7 @@ class BackupViewModel extends _$BackupViewModel {
       ..invalidate(themeViewModelProvider)
       ..invalidate(cueSettingsViewModelProvider)
       ..invalidate(planSetupStoreProvider)
+      ..invalidate(planChangesStoreProvider)
       ..invalidate(planSetupViewModelProvider)
       ..invalidate(todayViewModelProvider)
       ..invalidate(weekViewModelProvider)

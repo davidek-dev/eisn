@@ -41,6 +41,7 @@ class TodayScreen extends ConsumerStatefulWidget {
     this.headerAction,
     this.onOpenWeek,
     this.onOpenMonth,
+    this.onBack,
   });
 
   final Widget? footer;
@@ -51,6 +52,10 @@ class TodayScreen extends ConsumerStatefulWidget {
 
   /// Opens the month view. The entry point is hidden when null.
   final VoidCallback? onOpenMonth;
+
+  /// Shows only the chosen day with a back button, below the home screen,
+  /// which has the wordmark and the week already.
+  final VoidCallback? onBack;
 
   @override
   ConsumerState<TodayScreen> createState() => _TodayScreenState();
@@ -99,6 +104,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         Space.l + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
+        if (widget.onBack case final onBack?)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: EisnIconButton(
+              icon: EisnGlyphs.chevronLeft,
+              label: l10n.commonBack,
+              onPressed: onBack,
+            ),
+          )
+        else ...[
         Row(
           children: [
             // Shrinks instead of overflowing at the largest font size.
@@ -117,6 +132,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           onOpenWeek: widget.onOpenWeek,
           onOpenMonth: widget.onOpenMonth,
         ),
+        ],
         const SizedBox(height: Space.l),
         Text(
           selected == null

@@ -123,6 +123,9 @@ class LiveRunViewModel extends _$LiveRunViewModel {
   StreamSubscription<RunSession>? _subscription;
   RunSession? _handled;
   bool _finishCuePlayed = false;
+
+  /// Whole kilometres done so far.
+  int _kilometres = 0;
   int? _trainingSessionId;
 
   @override
@@ -158,6 +161,14 @@ class LiveRunViewModel extends _$LiveRunViewModel {
     _subscription = tracker.sessions.listen(_onSession);
     state = state.copyWith(stage: LiveRunStage.active);
     tracker.start();
+    // Without a plan no block starts, so the go is said here.
+    if (state.session.plan.isEmpty) _playCue(Cue.run);
+  }
+
+  /// One step of the countdown before [start].
+  Future<void> count() async {
+    await ref.read(cueSettingsViewModelProvider.future);
+    if (ref.mounted) _playCue(Cue.count);
   }
 
   void pause() => _tracker?.pause();
@@ -241,12 +252,24 @@ class LiveRunViewModel extends _$LiveRunViewModel {
         if (cue == Cue.finish) _finishCuePlayed = true;
         _playCue(cue);
       }
+      _countKilometres(session);
     }
     state = state.copyWith(
       session: session,
       now: tracker.now,
       locationLost: tracker.error != null,
     );
+  }
+
+  /// A cue for every whole kilometre, only on runs without switches between
+  /// running and walking: there it would be one signal too many.
+  void _countKilometres(RunSession session) {
+    final done = session.distanceMeters ~/ 1000;
+    if (done <= _kilometres) return;
+    _kilometres = done;
+    final blocks = session.plan.segments.where((s) => s.phase == RunPhase.run);
+    if (blocks.length > 1 || session.events.isNotEmpty) return;
+    _playCue(Cue.kilometre);
   }
 
   void _playCue(Cue cue) {

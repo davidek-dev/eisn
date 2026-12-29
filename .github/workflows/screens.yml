@@ -1,0 +1,35 @@
+name: screens
+
+# Pictures of the main screens with sample data, to compare with the design.
+on:
+  workflow_dispatch:
+  push:
+    branches: [redesign]
+    paths: ["tool/screens/**", "lib/**"]
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get && flutter gen-l10n
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: FLUTTER_ROOT=$(dirname $(dirname $(which flutter))) flutter test tool/screens/screens_test.dart
+      - name: Pictures
+        if: always()
+        run: |
+          sudo apt-get install -y webp > /dev/null
+          cd build/screens && for f in *.png; do cwebp -quiet -q 72 $f -o ${f%.png}.webp; done
+          tar cz *.webp | base64 -w 180 | sed 's/^/B64:/'

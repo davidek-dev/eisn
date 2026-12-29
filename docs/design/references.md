@@ -73,6 +73,34 @@ them; never change the pages of round 5 and 7.
   galaxy). Steps count totals, so a break or a rest day never takes anything
   away. "Good call" (stopping because of pain) stays single: no ladder, so
   nobody collects it. The shapes are in `tool/reference/goals/shapes.js`.
+- The seven colour themes stay, coral is the default (2026-12-29). Every
+  colour that belongs to a theme follows the choice: charts, recording
+  screens, the notification and the metal "eisn.". Only kupfr. to gold. are
+  fixed. All shades come from `lib/core/design/ink.dart`.
+- The app is dark only.
+- `tool/screens/` renders every main screen with sample data; the workflow
+  "screens" runs it.
+- Built on the branch `redesign` (2026-12-29): home, calendar, recording,
+  summary, how was it, where does it hurt, run, strength, recovery, body,
+  together, all runs, best hour, the way, goals (without "calmer", which
+  needs a pulse, and "all three", which needs swimming and riding).
+  Also built: sharing with the clay city (`lib/features/city/`, ADR 0007) and
+  new cue sounds. The spoken coach waits for his choice of voices.
+  The map behind a run and "same way" (all runs on one route, replay
+  against the first) are built too. Sounds: he chose "glass", pure, with a
+  short ring. Voices: English Kokoro "Heart" is his best so far, no German
+  one yet.
+  Spoken coach, decided 2026-12-29: the model runs in the app and speaks
+  freely. 100 MB or somewhat more is fine, several times that is not. The
+  app ships without a voice and loads only the one for the chosen language;
+  switching the language removes the other. He picks the exact model before
+  anything is built in, and wants clearly better ones than the first round.
+  German, round 2: Kartoffel-TinyVoca (CC BY 4.0, about 27 MB) is by far his
+  favourite. Best voices: m22 "casual male" (v0.2) and s06 (v0.3), then
+  s13 (v0.6), f06 and f01 (v0.2). The final pick is still open.
+  One version for all voices, the newest (0.3.3), to keep it simple.
+  Still open: your week, easier (needs
+  a pulse), widgets, change today, profile, reminders, first start.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).
 - Dot-matrix numbers for results. What to do next in thin plain type. No

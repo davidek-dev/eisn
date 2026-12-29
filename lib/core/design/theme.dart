@@ -36,6 +36,27 @@ abstract final class EisnTheme {
     tertiary: palette.light.tertiary,
   );
 
+  /// [base] on the full colour [ground] with everything in [ink], while a
+  /// training is recorded.
+  static ThemeData recording(ThemeData base, Color ground, Color ink) {
+    final soft = Color.lerp(ink, ground, 0.72)!;
+    return base.copyWith(
+      scaffoldBackgroundColor: ground,
+      colorScheme: base.colorScheme.copyWith(
+        primary: ink,
+        onPrimary: ground,
+        secondary: ink,
+        tertiary: ink,
+        surface: ground,
+        onSurface: ink,
+        onSurfaceVariant: ink,
+        outlineVariant: soft,
+      ),
+      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+      extensions: [NumberTheme.withColor(ink)],
+    );
+  }
+
   static ThemeData _build({
     required Brightness brightness,
     required Color background,

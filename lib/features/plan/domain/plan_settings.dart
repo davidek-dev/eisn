@@ -1,4 +1,5 @@
 import 'pace_model.dart';
+import 'plan_changes.dart';
 import 'plan_date.dart';
 import 'plan_length.dart';
 import 'plan_setup.dart';
@@ -20,6 +21,7 @@ final class PlanSettings {
     required this.fiveKmTime,
     this.goalDistance,
     this.endDate,
+    this.changes = PlanChanges.none,
   }) : runDays = Set.unmodifiable(runDays) {
     if (week1Monday.weekday != DateTime.monday) {
       throw ArgumentError.value(week1Monday, 'week1Monday', 'not a Monday');
@@ -58,6 +60,9 @@ final class PlanSettings {
   /// [goalDistance].
   final PlanDate? endDate;
 
+  /// Single days the owner moved or made shorter.
+  final PlanChanges changes;
+
   /// The progression after the reference tables, or null without a goal.
   RunWalkExtension? get extension {
     final distance = goalDistance;
@@ -85,6 +90,17 @@ final class PlanSettings {
     fiveKmTime: fiveKmTime,
     goalDistance: distance,
     endDate: end,
+  );
+
+  /// These settings with the owner's changes to single days.
+  PlanSettings withChanges(PlanChanges changes) => PlanSettings(
+    week1Monday: week1Monday,
+    runWalkStart: runWalkStart,
+    runDays: runDays,
+    fiveKmTime: fiveKmTime,
+    goalDistance: goalDistance,
+    endDate: endDate,
+    changes: changes,
   );
 
   /// These settings with the run days and the start of the progression of

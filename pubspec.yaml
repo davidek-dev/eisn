@@ -24,6 +24,7 @@ dependencies:
   intl: any
   material_ui: ^1.11.0
   riverpod_annotation: ^4.0.8
+  share_plus: ^13.2.0
   vibration: ^3.3.0
 
 dev_dependencies:

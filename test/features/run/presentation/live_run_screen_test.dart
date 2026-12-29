@@ -1,19 +1,23 @@
-import 'package:eisn/core/design/components/components.dart';
 import 'package:eisn/core/design/theme.dart';
+import 'package:eisn/core/platform/lock_screen.dart';
 import 'package:eisn/core/time/clock.dart';
-import 'package:eisn/core/widgets/live/live.dart';
 import 'package:eisn/features/cues/data/cue_providers.dart';
 import 'package:eisn/features/cues/domain/cue.dart';
+import 'package:eisn/features/goals/data/goals_provider.dart';
+import 'package:eisn/features/goals/domain/goal.dart';
 import 'package:eisn/features/plan/data/morning_routine_repository.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/training_log_repository.dart';
 import 'package:eisn/features/plan/data/training_session_repository.dart';
+import 'package:eisn/features/plan/domain/training_log.dart';
 import 'package:eisn/features/plan/domain/training_session.dart';
+import 'package:eisn/features/plan/presentation/today_view_model.dart';
 import 'package:eisn/features/run/data/location_access.dart';
 import 'package:eisn/features/run/data/run_providers.dart';
 import 'package:eisn/features/run/data/run_repository.dart';
 import 'package:eisn/features/run/data/run_tracker.dart';
 import 'package:eisn/features/run/domain/position_fix.dart';
+import 'package:eisn/features/run/domain/run_draft.dart';
 import 'package:eisn/features/run/domain/run_session.dart';
 import 'package:eisn/features/run/presentation/live_run_screen.dart';
 import 'package:eisn/features/run/presentation/live_run_view_model.dart';
@@ -24,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../cues/fake_cue_service.dart';
+import '../../home_fakes.dart';
 import '../../plan/fake_training_session_repository.dart';
 import '../../plan/test_plan_settings.dart';
 import '../../settings/fake_settings_repository.dart';
@@ -41,8 +46,47 @@ class _FakeRunRepository implements RunRepository {
     return saved.length;
   }
 
+  /// The parts of the running recording, in order.
+  final List<String> parts = [];
+
+  @override
+  Future<void> clearDraft() async => parts.clear();
+
+  @override
+  Future<void> saveDraftPart(int seq, String payload) async =>
+      parts.add(payload);
+
+  @override
+  Future<RunSummary?> run(int id) async {
+    final (session, sessionId) = saved[id - 1];
+    return RunSummary(
+      id: id,
+      trainingSessionId: sessionId,
+      startedAt: session.startedAt!,
+      finishedAt: session.finishedAt!,
+      movingTime: session.movingTimeAt(session.finishedAt!),
+      distanceMeters: session.distanceMeters,
+      hasRoute: true,
+      plan: session.plan,
+    );
+  }
+
+  @override
+  Future<List<PositionFix>> route(int id) async => saved[id - 1].$1.route;
+
+  @override
+  Future<List<RunSummary>> runs() async => const [];
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Remembers whether the app may show above the lock screen.
+class _FakeLockScreen implements LockScreen {
+  final List<bool> calls = [];
+
+  @override
+  Future<void> showApp({required bool on}) async => calls.add(on);
 }
 
 void main() {
@@ -52,8 +96,10 @@ void main() {
   late FakePositionSource source;
   late FakeCueService cues;
   late _FakeRunRepository runs;
+  late _FakeLockScreen lock;
   late FakeTrainingSessionRepository sessions;
   late FakeLocationAccess access;
+  List<GoalProgress> goals = const [];
   late ProviderContainer container;
 
   // Invented fixes: 4.4 m north per second, nowhere near a real place.
@@ -78,9 +124,11 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     wall = morning;
+    addTearDown(() => goals = const []);
     source = FakePositionSource();
     cues = FakeCueService();
     runs = _FakeRunRepository();
+    lock = _FakeLockScreen();
     sessions = FakeTrainingSessionRepository();
     access = FakeLocationAccess(LocationAccessStatus.granted);
     container = ProviderContainer(
@@ -97,6 +145,11 @@ void main() {
         nowProvider.overrideWithValue(morning),
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         cueServiceProvider.overrideWithValue(cues),
+        lockScreenProvider.overrideWithValue(lock),
+        seenGoalsRepositoryProvider.overrideWithValue(
+          FakeSeenGoalsRepository(),
+        ),
+        goalsProvider.overrideWith((ref) async => goals),
         locationAccessProvider.overrideWithValue(access),
         runRepositoryProvider.overrideWithValue(runs),
         runTrackerFactoryProvider.overrideWithValue(
@@ -144,12 +197,16 @@ void main() {
   Future<void> start(WidgetTester tester) async {
     await tester.tap(find.text('start'));
     await tester.pumpAndSettle();
+    // Three, two, one.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle();
   }
 
   testWidgets('ready: shows the plan and starts the run', (tester) async {
     await pump(tester);
     expect(find.text('start'), findsOneWidget);
-    expect(find.byType(LiveBlockStrip), findsOneWidget);
     expect(source.listening, isFalse);
 
     await start(tester);
@@ -159,8 +216,11 @@ void main() {
     expect(find.text('pause'), findsOneWidget);
     expect(find.text('finish'), findsOneWidget);
     // The warm-up walk starts: its cue sounds at once.
-    expect(cues.played.map((p) => p.$1), [Cue.walk]);
-    expect(find.byType(LiveBlockHeader), findsOneWidget);
+    expect(cues.played.map((p) => p.$1), [
+      ...List.filled(3, Cue.count),
+      Cue.walk,
+    ]);
+    expect(lock.calls, [true]);
   });
 
   testWidgets('does not start without the location permission', (tester) async {
@@ -183,7 +243,8 @@ void main() {
     await start(tester);
     await run(tester, 20);
 
-    expect(find.text('0:20'), findsOneWidget);
+    // The ring shows what is left of the warm-up walk.
+    expect(find.text('4:40'), findsOneWidget);
     expect(state().session.distanceMeters, greaterThan(40));
     expect(find.text('0.08'), findsOneWidget);
     expect(find.text('walk'), findsWidgets);
@@ -197,7 +258,7 @@ void main() {
 
     await run(tester, warmUp + 1);
 
-    expect(cues.played.map((p) => p.$1), [Cue.walk, Cue.run]);
+    expect(cues.played.skip(3).map((p) => p.$1), [Cue.walk, Cue.run]);
     expect(find.text('run'), findsWidgets);
   });
 
@@ -208,10 +269,10 @@ void main() {
     await start(tester);
     await run(tester, 3);
     source.fail(StateError('location off'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.byType(EisnBanner), findsOneWidget);
-    expect(cues.played, hasLength(1));
+    expect(find.textContaining('No location signal'), findsOneWidget);
+    expect(cues.played.skip(3), hasLength(1));
   });
 
   testWidgets('pause and resume', (tester) async {
@@ -257,7 +318,6 @@ void main() {
 
     await settleSave(tester);
     expect(state().stage, LiveRunStage.finished);
-    expect(find.text('run done'), findsOneWidget);
     // Stored once, linked to today's run in the training log, and the
     // finish cue sounded.
     expect(runs.saved, hasLength(1));
@@ -268,7 +328,113 @@ void main() {
     expect(cues.played.last.$1, Cue.finish);
     // The location service is stopped.
     expect(source.listening, isFalse);
-    expect(find.text('log how it went'), findsOneWidget);
+    // The summary does not show on a locked phone.
+    expect(lock.calls.first, isTrue);
+    expect(lock.calls.last, isFalse);
+
+    // How it felt goes into the training log.
+    await tester.tap(find.text('how was it?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('save'));
+    await tester.pumpAndSettle();
+    expect(
+      container
+          .read(todayViewModelProvider)
+          .value
+          ?.runLogEntry
+          ?.feel,
+      7,
+    );
+  });
+
+  testWidgets('pain leads to the figure and is stored with its place', (
+    tester,
+  ) async {
+    await pump(tester);
+    await start(tester);
+    await run(tester, 12);
+    await tester.tap(find.text('finish'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('finish')),
+    );
+    await settleSave(tester);
+    await tester.tap(find.text('how was it?'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('a little'));
+    await tester.pump();
+    await tester.tap(find.text('where?'));
+    await tester.pumpAndSettle();
+    expect(find.text('knee'), findsOneWidget);
+    expect(find.text('stop, walk tomorrow'), findsOneWidget);
+    // One sharp point on the bone always means pause.
+    await tester.tap(find.text('one sharp point on the bone'));
+    await tester.pumpAndSettle();
+    expect(find.text('pause, see a doctor'), findsOneWidget);
+
+    await tester.tap(find.text('save'));
+    await tester.pumpAndSettle();
+    final log = container.read(todayViewModelProvider).value?.runLogEntry;
+    expect(log?.pain, PainLevel.red);
+    expect(log?.note, 'right knee, 3 of 10');
+  });
+
+  testWidgets('a new goal plays before leaving, then once more never', (
+    tester,
+  ) async {
+    goals = const [
+      GoalProgress(Goal.runs, 10),
+      GoalProgress(Goal.firstRun, 1),
+    ];
+    await pump(tester);
+    await start(tester);
+    await run(tester, 12);
+    await tester.tap(find.text('finish'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('finish')),
+    );
+    await settleSave(tester);
+    await tester.tap(find.text('how was it?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('10 runs'), findsOneWidget);
+    await tester.tap(find.text('one more'));
+    await tester.pumpAndSettle();
+    expect(find.text('first run'), findsOneWidget);
+    await tester.tap(find.text('done'));
+    await tester.pumpAndSettle();
+    expect(await container.read(seenGoalsRepositoryProvider).load(), {
+      'firstRun.kupfr',
+      'runs.kupfr',
+    });
+  });
+
+  testWidgets('the countdown can be stopped', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('start'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('wait'));
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(state().stage, LiveRunStage.ready);
+    expect(source.listening, isFalse);
+  });
+
+  testWidgets('the recording is written to the device on the way', (
+    tester,
+  ) async {
+    await pump(tester);
+    await start(tester);
+    await run(tester, 12);
+    final draft = RunDraft.join(runs.parts);
+    expect(draft, isNotNull);
+    expect(draft!.distanceMeters, greaterThan(20));
+    expect(draft.route, isNotEmpty);
   });
 
   testWidgets('a run without distance is stored but not logged as done', (
