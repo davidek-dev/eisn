@@ -26,9 +26,17 @@ class MainActivity : FlutterFragmentActivity() {
     // the user can see that tracking is on (EIS-85).
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Keeps the screen on during a guided training (EIS-21).
+        // Keeps the screen on during a guided training (EIS-21) and shows
+        // the app above the lock screen during a run.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.davidek.eisn/screen")
             .setMethodCallHandler { call, result ->
+                if (call.method == "showOverLock") {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                        setShowWhenLocked(call.arguments == true)
+                    }
+                    result.success(null)
+                    return@setMethodCallHandler
+                }
                 if (call.method != "keepOn") {
                     result.notImplemented()
                     return@setMethodCallHandler

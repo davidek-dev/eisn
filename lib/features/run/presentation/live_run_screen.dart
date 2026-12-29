@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/design/components/components.dart';
 import '../../../core/design/glyphs.dart';
 import '../../../core/design/tokens.dart';
+import '../../../core/platform/lock_screen.dart';
 import '../../../core/widgets/live/live.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../plan/domain/training_log.dart';
@@ -40,6 +43,13 @@ class LiveRunScreen extends ConsumerWidget {
         body: const Center(child: EisnDotLoader()),
       );
     }
+    // Only while a run is going: the lock screen covers the app again before
+    // the summary, so nothing but the live numbers shows on a locked phone.
+    ref.listen(liveRunViewModelProvider.select((s) => s.stage), (_, stage) {
+      unawaited(
+        ref.read(lockScreenProvider).showApp(on: stage == LiveRunStage.active),
+      );
+    });
     final state = ref.watch(liveRunViewModelProvider);
     final model = ref.read(liveRunViewModelProvider.notifier);
     final canLeave =
