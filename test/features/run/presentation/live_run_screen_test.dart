@@ -257,7 +257,7 @@ void main() {
     await start(tester);
     await run(tester, 3);
     source.fail(StateError('location off'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.textContaining('No location signal'), findsOneWidget);
     expect(cues.played, hasLength(1));

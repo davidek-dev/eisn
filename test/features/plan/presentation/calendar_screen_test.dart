@@ -18,6 +18,9 @@ import '../fake_training_session_repository.dart';
 import '../test_plan_settings.dart';
 
 void main() {
+  final problems = <String>[];
+  void noOverflow() => expect(problems, isEmpty);
+
   late FakePlanChangesRepository changes;
   late List<String> opened;
 
@@ -153,10 +156,16 @@ void main() {
   });
 
   testWidgets('fits at 200 % text size', (tester) async {
+    final before = FlutterError.onError;
+    FlutterError.onError = (details) =>
+        problems.add(details.toStringDeep().split('\n').take(60).join('\n'));
+    addTearDown(() => FlutterError.onError = before);
     await pump(tester, textScale: 2);
-    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    FlutterError.onError = before;
+    noOverflow();
     await tester.tap(find.bySemanticsLabel('show as a list'));
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    noOverflow();
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:eisn/core/time/clock.dart';
+import 'package:eisn/features/plan/data/plan_changes_store.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/plan_setup_store.dart';
@@ -11,6 +12,7 @@ import 'package:eisn/features/plan/presentation/plan_setup_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../home_fakes.dart';
 import '../fake_plan_setup_repository.dart';
 
 void main() {
@@ -20,6 +22,7 @@ void main() {
   Future<ProviderContainer> container() async {
     final c = ProviderContainer.test(
       overrides: [
+        planChangesRepositoryProvider.overrideWithValue(FakePlanChangesRepository()),
         planSetupRepositoryProvider.overrideWithValue(repository),
         // Monday evening: the start is the local day, not the time.
         nowProvider.overrideWithValue(DateTime(2026, 12, 21, 22, 30)),
@@ -132,6 +135,7 @@ void main() {
     final slow = _SlowRepository(gate.future);
     final c = ProviderContainer.test(
       overrides: [
+        planChangesRepositoryProvider.overrideWithValue(FakePlanChangesRepository()),
         planSetupRepositoryProvider.overrideWithValue(slow),
         nowProvider.overrideWithValue(DateTime(2026, 12, 21, 9)),
       ],

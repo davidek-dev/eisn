@@ -1,3 +1,4 @@
+import 'package:eisn/features/plan/data/plan_changes_store.dart';
 import 'package:eisn/features/plan/data/plan_settings_provider.dart';
 import 'package:eisn/features/plan/data/plan_setup_repository.dart';
 import 'package:eisn/features/plan/data/plan_setup_store.dart';
@@ -8,6 +9,7 @@ import 'package:eisn/features/plan/domain/running_goal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../home_fakes.dart';
 import '../fake_plan_setup_repository.dart';
 
 void main() {
@@ -18,7 +20,7 @@ void main() {
 
   ProviderContainer containerWith(FakePlanSetupRepository repository) =>
       ProviderContainer.test(
-        overrides: [planSetupRepositoryProvider.overrideWithValue(repository)],
+        overrides: [planChangesRepositoryProvider.overrideWithValue(FakePlanChangesRepository()),planSetupRepositoryProvider.overrideWithValue(repository)],
       );
 
   test('runs on the interim plan while no plan was created', () async {
