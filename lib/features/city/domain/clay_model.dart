@@ -115,13 +115,15 @@ final class ClayModel {
     }
     for (var i = 0; i < cells; i++) {
       final f = flat[i];
-      (z[i], material[i]) = f & 8 != 0
-          ? (0, Clay.road)
+      final (height, kind) = f & 8 != 0
+          ? (0.0, Clay.road)
           : f & 4 != 0
-          ? (-7, Clay.water)
+          ? (-7.0, Clay.water)
           : f & 3 != 0
           ? (1.6, Clay.green)
           : (0.8, Clay.ground);
+      z[i] = height;
+      material[i] = kind;
     }
 
     _build(map, place, edge);
