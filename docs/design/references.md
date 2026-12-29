@@ -98,6 +98,7 @@ them; never change the pages of round 5 and 7.
   German, round 2: Kartoffel-TinyVoca (CC BY 4.0, about 27 MB) is by far his
   favourite. Best voices: m22 "casual male" (v0.2) and s06 (v0.3), then
   s13 (v0.6), f06 and f01 (v0.2). The final pick is still open.
+  One version for all voices, the newest (0.3.3), to keep it simple.
   Still open: your week, easier (needs
   a pulse), widgets, change today, profile, reminders, first start.
 - One strong graphic per screen with calm space around it. Turning
