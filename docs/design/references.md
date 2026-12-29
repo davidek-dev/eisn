@@ -86,7 +86,11 @@ them; never change the pages of round 5 and 7.
   needs a pulse, and "all three", which needs swimming and riding).
   Also built: sharing with the clay city (`lib/features/city/`, ADR 0007) and
   new cue sounds. The spoken coach waits for his choice of voices.
-  Still open: one route, your week, easier (needs
+  The map behind a run and "same way" (all runs on one route, replay
+  against the first) are built too. Sounds: he chose "glass", pure, with a
+  short ring. Voices: English Kokoro "Heart" is his best so far, no German
+  one yet.
+  Still open: your week, easier (needs
   a pulse), widgets, change today, profile, reminders, first start.
 - One strong graphic per screen with calm space around it. Turning
   everything into dots was tried and rejected (round 3).

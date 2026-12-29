@@ -428,7 +428,7 @@ class _ReplayPainter extends CustomPainter {
     }
     final squeeze = math.cos((south + north) / 2 * math.pi / 180);
     // Room for the back button above and the fade below.
-    final box = Rect.fromLTRB(40, 90, size.width - 40, size.height - 70);
+    final box = Rect.fromLTRB(40, 90, size.width - 40, size.height - 100);
     final scale = math.min(
       box.width / math.max((east - west) * squeeze, 1e-6),
       box.height / math.max(north - south, 1e-6),
